@@ -750,6 +750,8 @@ export interface components {
             pausedSince?: string;
             session?: components["schemas"]["ArcadeSessionDto"];
             activities?: components["schemas"]["BoardActivityDto"][];
+            /** Format: int32 */
+            maxCatchUpCycles?: number;
         };
         ActivityDto: {
             /** Format: int64 */

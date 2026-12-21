@@ -127,8 +127,18 @@ which scroll to their card. Not in any queue: a quiet `surface` card instead of 
 ### Queue sheet
 
 Opened from a card's title or "See all": the full queue, playing then waiting. Tapping a player shows their
-details: cycles tonight, forgiven cycles, catch-ups, skipped turns, and one sentence saying why they are where
-they are. "How is the order decided?" explains the fair queue in three sentences.
+numbers: cycles tonight, forgiven cycles, catch-ups, skipped turns (numbers only, no sentence). "How is the order
+decided?" explains the fair queue in four short lines, with the maximum catch-up the board reports:
+
+- **Fewer cycles tonight on this game, earlier in line.** Same number: first come, first served.
+- **Behind the others? You catch up, but one cycle at most.** You're never counted more than one cycle behind
+  whoever has played this game the most tonight.
+- **Anything further behind is forgiven: those cycles count as played, so they're lost.** That way nobody
+  arriving late takes several turns in a row.
+- **The admin can put someone first** for their next turn.
+
+(With a maximum catch-up of 0, the second and third lines become one: "You don't catch up. Any gap … is forgiven:
+those cycles count as played, so they're lost.")
 
 ### "Your turn"
 
@@ -140,6 +150,8 @@ A sheet that cannot be dismissed by tapping outside: the activity, a countdown r
 - The gathering is an **event** ("Start the event", "End the event"), never an "evening": it may be an afternoon.
 - Buttons say what happens: "Join the queue", "Accept my turn", "Done playing", "End the event".
 - Second person, short sentences, no jargon on player screens ("cycles" and "forgiven" only in details).
+- Forgiven cycles are what they are for the player: **counted as played, so lost**. Never present them as a
+  favour, and never as "far behind" (it depends on the setting).
 
 ## Never
 

@@ -226,12 +226,22 @@ try {
   await sheet.getByRole('button', { name: new RegExp(cid.username) }).click()
   const cidDetails = await sheet.getByLabel(`${cid.username}'s details`).innerText()
   check(
-    "a player's details show cycles tonight, forgiven cycles, catch-ups and why",
+    "a player's details show their numbers only: cycles tonight, forgiven cycles, catch-ups, skipped",
     /0\s*cycles tonight/.test(cidDetails) &&
       /1\s*forgiven/.test(cidDetails) &&
       /1\s*catch-up/.test(cidDetails) &&
-      cidDetails.includes("far behind the event's pace"),
+      /0\s*skipped/.test(cidDetails) &&
+      !/[.]/.test(cidDetails),
     cidDetails,
+  )
+  await sheet.getByText('How is the order decided?').click()
+  const rules = await sheet.locator('details').innerText()
+  check(
+    'the order explanation uses the maximum catch-up in use and says forgiven cycles are lost',
+    rules.includes('You catch up, but one cycle at most') &&
+      rules.includes("those cycles count as played, so they're lost") &&
+      !rules.includes('far behind'),
+    rules,
   )
   await sheet.getByRole('button', { name: new RegExp(ann.username) }).click()
   const annDetails = await sheet.getByLabel(`${ann.username}'s details`).innerText()

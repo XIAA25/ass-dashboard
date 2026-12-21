@@ -8,8 +8,8 @@ import { Countdown, Elapsed } from './Timers'
 
 /**
  * The full queue of one activity (DESIGN.md, Queue sheet): who plays, who is offered a seat, everyone waiting.
- * Tapping a player shows their details: cycles tonight, forgiven cycles, catch-ups, skipped turns, and why they
- * are where they are. These numbers live here, never on the board.
+ * Tapping a player shows their numbers: cycles tonight, forgiven cycles, catch-ups, skipped turns. These numbers
+ * live here, never on the board. "How is the order decided?" explains the fair queue with the K in use.
  */
 export function QueueSheet({
   activity,
@@ -18,6 +18,7 @@ export function QueueSheet({
   open,
   busy,
   error,
+  maxCatchUpCycles,
   onAction,
   onClose,
 }: {
@@ -27,6 +28,8 @@ export function QueueSheet({
   open: boolean
   busy: boolean
   error: unknown
+  /** The fair queue's maximum catch-up (K), from the board. */
+  maxCatchUpCycles: number
   onAction: (action: 'join' | 'leave' | 'accept' | 'done') => void
   onClose: () => void
 }) {
@@ -113,16 +116,11 @@ export function QueueSheet({
           </ol>
         </section>
 
-        <details className="group rounded-xl text-[15px]">
+        <details className="rounded-xl">
           <summary className="list-none text-[13px] font-semibold text-secondary-ink hover:underline">
             How is the order decided?
           </summary>
-          <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
-            Players who have played less tonight go first; with the same count, first come, first served.
-            Someone who arrives far behind the event's pace has part of the gap forgiven, so they catch up for
-            a turn instead of taking many in a row. The admin can also move someone to the front for their
-            next turn.
-          </p>
+          <OrderRules maxCatchUpCycles={maxCatchUpCycles} />
         </details>
       </div>
     </Sheet>
@@ -191,26 +189,48 @@ function PlayerDetails({ player }: { player: QueuePlayer }) {
           </div>
         ))}
       </div>
-      <p className="text-[13px] leading-relaxed text-fg-muted">{explanation(player)}</p>
     </div>
   )
 }
 
-function explanation(player: QueuePlayer): string {
-  const sentences: string[] = []
-  if (player.forgivenCycles > 0) {
-    sentences.push(
-      `${player.username} arrived far behind the event's pace, so ${player.forgivenCycles} ${player.forgivenCycles === 1 ? 'cycle was' : 'cycles were'} forgiven.`,
-    )
-  }
-  if (player.catchUps > 0) {
-    sentences.push(
-      `They went ahead of someone ${player.catchUps === 1 ? 'once' : `${player.catchUps} times`} for having played less.`,
-    )
-  }
-  if (player.prioritized) sentences.push('The admin moved them to the front for their next turn.')
-  if (sentences.length === 0) {
-    sentences.push(`${player.username} takes turns in the usual order: fewer cycles first, then first come.`)
-  }
-  return sentences.join(' ')
+/**
+ * The fair queue in four lines, with the maximum catch-up in use. Forgiven cycles are presented as what they are
+ * for the player: cycles counted as played, so lost (queue spec Q-D13).
+ */
+function OrderRules({ maxCatchUpCycles }: { maxCatchUpCycles: number }) {
+  const cycles = (count: number) => (count === 1 ? 'one cycle' : `${count} cycles`)
+  return (
+    <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[13px] leading-relaxed text-fg-muted">
+      <li>
+        <strong className="font-semibold text-fg">Fewer cycles tonight on this game, earlier in line.</strong>{' '}
+        Same number: first come, first served.
+      </li>
+      {maxCatchUpCycles > 0 ? (
+        <>
+          <li>
+            <strong className="font-semibold text-fg">
+              Behind the others? You catch up, but {cycles(maxCatchUpCycles)} at most.
+            </strong>{' '}
+            You're never counted more than {cycles(maxCatchUpCycles)} behind whoever has played this game the
+            most tonight.
+          </li>
+          <li>
+            <strong className="font-semibold text-fg">
+              Anything further behind is forgiven: those cycles count as played, so they're lost.
+            </strong>{' '}
+            That way nobody arriving late takes several turns in a row.
+          </li>
+        </>
+      ) : (
+        <li>
+          <strong className="font-semibold text-fg">You don't catch up.</strong> Any gap with whoever has
+          played this game the most tonight is forgiven: those cycles count as played, so they're lost.
+        </li>
+      )}
+      <li>
+        <strong className="font-semibold text-fg">The admin can put someone first</strong> for their next
+        turn.
+      </li>
+    </ul>
+  )
 }

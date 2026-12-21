@@ -49,4 +49,6 @@ export type Board = {
   pausedSince: string | null
   session: ArcadeSession | null
   activities: BoardActivity[]
+  /** The fair queue's maximum catch-up (K): the order explanation uses it. */
+  maxCatchUpCycles: number
 }
