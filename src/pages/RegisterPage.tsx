@@ -47,35 +47,37 @@ export function RegisterPage() {
           maxLength={32}
           pattern="[A-Za-z0-9_.\-]+"
           title="3 to 32 letters, digits, _ . or -"
+          hint="3 to 32 letters, digits, _ . or -"
           required
         />
         <TextField
           id="password"
-          label="Password (at least 8 characters)"
+          label="Password"
           type="password"
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           minLength={8}
+          hint="At least 8 characters"
           required
         />
-        <label htmlFor="metaGameOptIn" className="flex items-start gap-2 text-sm text-zinc-700">
+        <label htmlFor="metaGameOptIn" className="flex min-h-11 items-center gap-3 text-[15px] text-fg">
           <input
             id="metaGameOptIn"
             type="checkbox"
             checked={metaGameOptIn}
             onChange={(event) => setMetaGameOptIn(event.target.checked)}
-            className="mt-0.5 size-4 accent-brand"
+            className="size-5 shrink-0 accent-primary"
           />
           <span>Take part in the gacha and the achievements</span>
         </label>
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" size="lg" disabled={submitting}>
           {submitting ? 'Creating your account…' : 'Create account'}
         </Button>
-        <p className="text-center text-sm text-zinc-600">
+        <p className="text-center text-[13px] text-fg-subtle">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand-strong underline">
+          <Link to="/login" className="font-semibold text-secondary-ink hover:underline">
             Log in
           </Link>
         </p>

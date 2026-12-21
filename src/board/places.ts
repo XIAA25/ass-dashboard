@@ -38,3 +38,36 @@ export function playingActivityOf(board: Board, userId: number): BoardActivity |
 export function queuesOpen(board: Board): boolean {
   return board.session !== null && board.pausedSince === null
 }
+
+/**
+ * The one place the status block shows (DESIGN.md): a turn offer first, then the activity being played, then the
+ * best place in line. The others are shown as small chips.
+ */
+export function mainPlace(places: Place[]): Place | null {
+  return (
+    places.find((place) => place.kind === 'offered') ??
+    places.find((place) => place.kind === 'playing') ??
+    places
+      .filter((place): place is Extract<Place, { kind: 'waiting' }> => place.kind === 'waiting')
+      .sort((a, b) => a.position - b.position)[0] ??
+    null
+  )
+}
+
+/** The one action a card offers in the player's state on that activity. */
+export function actionFor(place: Place | null): {
+  action: 'join' | 'leave' | 'accept' | 'done'
+  label: string
+  variant: 'primary' | 'secondary'
+} {
+  switch (place?.kind) {
+    case 'waiting':
+      return { action: 'leave', label: 'Leave the queue', variant: 'secondary' }
+    case 'offered':
+      return { action: 'accept', label: 'Accept my turn', variant: 'primary' }
+    case 'playing':
+      return { action: 'done', label: 'Done playing', variant: 'primary' }
+    default:
+      return { action: 'join', label: 'Join the queue', variant: 'primary' }
+  }
+}

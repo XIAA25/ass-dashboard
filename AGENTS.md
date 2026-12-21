@@ -29,9 +29,10 @@ follows the reference project's dashboards. Read versions from `package.json`.
 - `src/auth/`: the login gate and admin-only routes
 - `src/board/`: the home screen: activity cards, the player's status, the "your turn" dialog, the admin's evening
   controls, and the pure functions saying where a player is (`places.ts`)
-- `src/components/`: the app shell and shared UI (`ui.tsx`)
+- `src/components/`: the app shell; `src/components/ui/`: the component set of DESIGN.md
 - `src/pages/`: one component per screen
-- `src/theme/`: the branding (colours, name, logo) and how it is applied
+- `src/theme/`: the branding (colours, name, logo) and each player's theme (light, dark, device), and how they
+  are applied
 - `src/lib/`: small helpers with no screen of their own (server time, durations)
 - `e2e/`: end-to-end tests in a real browser against the running stack
 
@@ -52,25 +53,31 @@ follows the reference project's dashboards. Read versions from `package.json`.
 - **Timers use the server's time** (`now` in the board and queue views), never the device's clock alone.
 - **Hiding a button is comfort, not security**: the backend checks every permission again.
 
-### Branding and colours (BLOCKER)
+### Design system (BLOCKER)
 
-The admin sets the arcade's name, main colour and logo (`/api/branding`), and every screen must follow them.
+**[DESIGN.md](DESIGN.md) is the design reference**: principles, tokens, components, layout, words. A screen that
+needs something it does not describe extends DESIGN.md first, then the code.
 
-- Anything that carries the arcade's identity uses the **theme tokens** from `src/index.css`: `bg-brand`,
-  `text-on-brand`, `bg-brand-strong` (hover, active), `bg-brand-soft` (tinted backgrounds), `bg-brand-muted`,
-  `text-brand-strong` (links), `ring-brand-muted`, `outline-brand`, `accent-brand`.
-- **Never** write a fixed colour (`bg-blue-600`, `#2563eb`, an inline `style` colour) for a brand element.
-  Neutral greys (Tailwind's `zinc` scale) and status colours (red for errors) are not brand colours and stay
-  fixed.
-- Text on a brand surface is always `text-on-brand`: its colour is chosen for contrast with the admin's colour.
-- New shades are derived from `--color-brand` in `index.css` with `color-mix()`, never added as fixed values.
+- Build screens from `src/components/ui/` only; do not restyle a component from the outside.
+- Colours only through the tokens of `src/index.css`: neutrals (`bg`, `surface`, `surface-2`, `border`,
+  `border-strong`, `fg`, `fg-muted`, `fg-subtle`), brand (`primary`, `on-primary`, `primary-hover`,
+  `primary-soft`, `primary-ink`, and the same for `secondary`), status (`success`, `warning`, `danger` and their
+  `-soft`). **Never** a fixed colour (`bg-blue-600`, `#2563eb`, an inline `style` colour).
+- `primary` is for what a player acts on, `secondary` for information (DESIGN.md, principle 1).
+- Text on a brand surface is `text-on-primary` / `text-on-secondary` (chosen for contrast). Brand colours used
+  as text on a surface are `text-primary-ink` / `text-secondary-ink`.
+- New shades are derived in `index.css` with `color-mix()` from the raw variables, never added as fixed values.
+- Both themes must work: check new screens in light and dark. A container can preview other colours or another
+  theme with `brandVariables(...)` and `data-theme` (the branding page does).
 - The name and logo come from `useBranding()`; show them with `BrandMark`.
-- To preview a colour on part of a page only, set `brandStyle(colour)` on a container.
 
 ### End-to-end tests
 
-- They run against a real installation, which may be in use: a test **never assumes a fresh installation** and
-  **puts back what it changes** (the branding as it found it, its activities switched off).
+- Prefer the **test stack** (`e2e/compose.e2e.yml` in the stack repository: dashboard on port 8081), started with
+  `docker compose -p ass-e2e -f docker-compose.yml -f e2e/compose.e2e.yml up --build -d` from the stack root,
+  then `BASE_URL=http://localhost:8081 npm run e2e`. It has its own database: nothing in use is touched.
+- On a real installation, which may be in use, a test **never assumes a fresh installation** and **puts back
+  what it changes** (the branding as it found it, its activities switched off).
 - A test never ends an evening it did not start: it refuses to run while one is running unless told otherwise
   (`ALLOW_ENDING_SESSION=1`, on a test stack).
 - Wait for the screen a step needs (its heading, its region) before typing: route changes render as transitions,
@@ -99,4 +106,4 @@ The admin sets the arcade's name, main colour and logo (`/api/branding`), and ev
 ## Ready to merge
 
 `npm run build`, `npm run format:check` and `npm run e2e` (against a stack built from the same commits) pass.
-Screens are checked at phone width (390 px) as well as on a desktop.
+Screens are checked at phone width (390 px) and on a desktop, in the light and the dark theme.

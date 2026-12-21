@@ -1,0 +1,150 @@
+# Design system
+
+The dashboard has one look, used the same way on every screen. This document is the reference: a screen that
+needs something not described here extends this document first, then the code.
+
+Mockups: the "Arcade dashboard redesign" canvas (2026-12-21). Rules for the code: [AGENTS.md](AGENTS.md).
+
+## Principles
+
+1. **Quiet surfaces, one loud colour.** The arcade's **primary** colour marks only what a player acts on (the
+   main button, "your turn", their status). The **secondary** colour marks information (a catch-up, a player's
+   own row, links). Everything else is calm neutrals.
+2. **One glance, one action.** Each card answers "who plays, who is next, what can I do" and has one main
+   button. Details (cycles, forgiven cycles, skips) are one tap away, never on the board.
+3. **Nothing jumps.** A card keeps its structure and height when people join or leave: the board shows the next
+   three in line in reserved space, and the full queue opens in a sheet.
+4. **Any brand works.** Colours come from the admin's branding; shades and text colours are derived, so a
+   bright yellow or a dark navy both stay readable.
+5. **Phone first.** Most players hold a phone. Touch targets are at least 44 px; sheets come up from the bottom.
+
+## Themes
+
+Each player chooses **Light**, **Dark** or **Same as my device** (the default) from the theme menu in the header.
+The choice is kept on their device (`localStorage`, key `ass.theme`) and applied before the first render. The
+admin's brand colours are the same in both themes; neutrals and derived shades change.
+
+## Tokens
+
+Tokens are CSS variables (`src/index.css`), exposed as Tailwind colours. Components use **only** these.
+
+### Neutrals (per theme)
+
+| Token           | Use                                                    | Light     | Dark      |
+| --------------- | ------------------------------------------------------ | --------- | --------- |
+| `bg`            | Page background                                        | `#F7F7F8` | `#0F0F13` |
+| `surface`       | Cards, header, sheets                                  | `#FFFFFF` | `#1A1A21` |
+| `surface-2`     | Subtle fills: avatars, selected nav, stat tiles        | `#EFEFF2` | `#24242C` |
+| `border`        | Card and header borders                                | `#E6E6EA` | `#2C2C36` |
+| `border-strong` | Outlined buttons, inputs                               | `#D9D9DF` | `#3A3A46` |
+| `fg`            | Text                                                   | `#17171C` | `#F2F2F5` |
+| `fg-muted`      | Secondary text                                         | `#4A4A55` | `#C9C9D1` |
+| `fg-subtle`     | Labels, positions, captions (still 4.5:1 on `surface`) | `#6B6B76` | `#A1A1AD` |
+
+### Brand (set by the admin, same in both themes)
+
+| Token                                             | Derived from                                            | Use                                                    |
+| ------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
+| `primary`                                         | the admin's main colour                                 | Main buttons, the status block, "your turn", seat dots |
+| `on-primary`                                      | black or white, whichever contrasts more with `primary` | Text and icons on `primary`                            |
+| `primary-hover`                                   | `primary` mixed toward `fg`                             | Hover and pressed states                               |
+| `primary-soft`                                    | `primary` mixed into `surface`                          | Tinted backgrounds (the Priority chip)                 |
+| `primary-ink`                                     | `primary` mixed toward `fg`                             | `primary` used as text on `surface`                    |
+| `secondary`                                       | the admin's second colour                               | Accents                                                |
+| `on-secondary`, `secondary-soft`, `secondary-ink` | as for primary                                          | Caught-up chip, the player's own row, links, focus     |
+
+`-ink` and `-soft` mix with the theme's `fg` and `surface`, so they stay readable in both themes.
+
+### Status (fixed)
+
+`success` (green: event running), `warning` (amber: paused), `danger` (red: errors, ending the event), each with
+a `-soft` background.
+
+### Type
+
+| Style   | Font                           | Size / weight                                     | Use                                        |
+| ------- | ------------------------------ | ------------------------------------------------- | ------------------------------------------ |
+| Display | Space Grotesk                  | 28 / 700                                          | Page titles, the status block's main line  |
+| Title   | Space Grotesk                  | 18 / 600                                          | Card titles (activity names), sheet titles |
+| Body    | Inter                          | 15 / 400-500                                      | Everything people read                     |
+| Small   | Inter                          | 13                                                | Secondary details                          |
+| Label   | Inter                          | 12 / 600, uppercase, tracking 0.08em, `fg-subtle` | Section labels ("Playing", "Up next")      |
+| Timer   | Space Grotesk, tabular figures | 15 / 600                                          | Times played, countdowns                   |
+
+Both fonts are bundled with the app (`@fontsource`): an arcade's network may have no internet.
+
+### Space, shape, depth
+
+- Spacing steps: 4, 8, 12, 16, 24, 32 px.
+- Radius: 8 px small controls, 12 px buttons and inputs, 16 px cards, 24 px sheets, full for chips and avatars.
+- Borders separate; shadows only lift what floats (sheets, menus, dialogs).
+- Touch targets at least 44 px high.
+
+## Components
+
+All in `src/components/ui/`. A screen composes them; it does not restyle them.
+
+| Component                 | What it is                                                                                | Rules                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `Button`                  | `primary`, `secondary` (outlined), `ghost`, `danger`; sizes `md` (44 px) and `lg` (52 px) | One `primary` per card, sheet or form                                |
+| `IconButton`              | A 40 px square button with an icon                                                        | Always an `aria-label`                                               |
+| `Chip`                    | `caught-up` (secondary), `priority` (primary), `neutral`                                  | Only for what changes a player's place                               |
+| `Avatar`                  | Initials in a circle                                                                      | `secondary-soft` for the logged-in player, `surface-2` for others    |
+| `SeatDots`                | One dot per seat: filled = taken, ring = free                                             | Always with an `aria-label` ("2 of 3 seats taken")                   |
+| `Card`                    | `surface`, `border`, 16 px radius, 16-18 px padding                                       | Content is a vertical stack                                          |
+| `Sheet`                   | A bottom sheet on phones, a centred dialog from `sm` up                                   | Title, body, actions at the bottom; Escape and the backdrop close it |
+| `Menu`                    | A small popover list (theme, account)                                                     | Closes on choice, Escape and outside click                           |
+| `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                            |
+| `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                         |
+| `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                            |
+| `Spinner`                 | Ring in `primary`                                                                         | With a label                                                         |
+
+## Layout
+
+- Page: `bg`, content `max-width` 1120 px, 16 px side padding on phones, 24 px from `sm`.
+- Header: 56 px on phones, 64 px from `sm`, `surface` with a bottom border: logo and name, then navigation
+  (admins), then the theme and account menus.
+- Board: one column on phones, two from `sm`, three from `lg`. Cards in a row are the **same height**
+  (grid `stretch`); inside a card, "Up next" and the button sit at the bottom (`margin-top: auto`), so they line
+  up across the row.
+
+### Activity card (fixed structure)
+
+1. Title row: activity name (Title) and `SeatDots`.
+2. **Playing**: one row per seat in use (avatar, name, time played); a turn offer shows as a row with "Offered"
+   and its countdown. Nobody: "No one is playing".
+3. **Up next**: label with the number waiting and "See all"; then exactly **three reserved rows** (position,
+   name, `Caught up` / `Priority` chips). Empty rows keep their space. The player's own row is tinted
+   `secondary-soft`.
+4. One full-width button: Join the queue / Leave the queue / Accept my turn / Done playing.
+
+### Status block
+
+At the top of the board, **always one place**: the turn offer if there is one, else the activity being played,
+else the best place in line. The other queues the player is in follow as small chips ("Also in line: SDVX #3"),
+which scroll to their card. Not in any queue: a quiet `surface` card instead of the `primary` block.
+
+### Queue sheet
+
+Opened from a card's title or "See all": the full queue, playing then waiting. Tapping a player shows their
+details: cycles tonight, forgiven cycles, catch-ups, skipped turns, and one sentence saying why they are where
+they are. "How is the order decided?" explains the fair queue in three sentences.
+
+### "Your turn"
+
+A sheet that cannot be dismissed by tapping outside: the activity, a countdown ring in `primary`, "Accept my turn"
+(`lg`, primary) and "Skip this turn". When accepting ends a play elsewhere, a `secondary-soft` note says so.
+
+## Words
+
+- The gathering is an **event** ("Start the event", "End the event"), never an "evening": it may be an afternoon.
+- Buttons say what happens: "Join the queue", "Accept my turn", "Done playing", "End the event".
+- Second person, short sentences, no jargon on player screens ("cycles" and "forgiven" only in details).
+
+## Never
+
+- A fixed colour for anything brand-related, or `primary` on information (use `secondary`).
+- More than one primary button in a card, sheet or form.
+- A list that grows the board: long lists live in a sheet.
+- Emoji as icons; icons are inline SVG with `currentColor`.
+- Text below 12 px, or contrast below 4.5:1 (3:1 for 24 px and up).

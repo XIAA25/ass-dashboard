@@ -7,7 +7,8 @@ It talks to the backend ([ass-orchestrator](https://github.com/XIAA25/ass-orches
 API, served from the same origin: in production nginx serves the app and forwards `/api` to the backend; in
 development the Vite dev server does the same.
 
-The admin can brand the installation (name, main colour, logo) from the dashboard; every screen follows it.
+The admin can brand the installation (name, primary and secondary colours, logo) from the dashboard; every screen
+follows it, in the light or dark theme each player picks.
 
 ## Running it
 
@@ -23,7 +24,8 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-See [AGENTS.md](AGENTS.md) for the commands and the rules the code follows.
+See [DESIGN.md](DESIGN.md) for the design system (tokens, components, layout) and [AGENTS.md](AGENTS.md) for
+the commands and the rules the code follows.
 
 ## License
 

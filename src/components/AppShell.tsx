@@ -1,24 +1,33 @@
 import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { logout, useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
 import { isAdmin } from '../api/types'
 import { DEFAULT_BRANDING } from '../theme/branding'
-import { BrandMark } from './ui'
+import { useThemePreference, type ThemePreference } from '../theme/theme'
+import { Avatar, BrandMark, DeviceIcon, Menu, MenuItem, MoonIcon, SunIcon } from './ui'
 
-/** The frame around every logged-in screen: the arcade's name and logo, the navigation, logout. */
+const THEMES: { value: ThemePreference; label: string; icon: ReactNode }[] = [
+  { value: 'light', label: 'Light', icon: <SunIcon size={18} /> },
+  { value: 'dark', label: 'Dark', icon: <MoonIcon size={18} /> },
+  { value: 'system', label: 'Same as my device', icon: <DeviceIcon size={18} /> },
+]
+
+/** The frame of every logged-in screen (DESIGN.md, Layout): the arcade's mark, admin navigation, theme, account. */
 export function AppShell({ children }: { children: ReactNode }) {
-  const me = useMe()
+  const me = useMe().data
   const branding = useBranding().data ?? DEFAULT_BRANDING
+  const [theme, setTheme] = useThemePreference()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const admin = me !== undefined && isAdmin(me)
 
   async function handleLogout() {
     try {
       await logout()
     } finally {
-      // Forget everything loaded for this user, whatever the server answered.
+      // Forget everything loaded for this user, whatever the server answered; the branding stays.
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'branding' })
       navigate('/login', { replace: true })
     }
@@ -26,26 +35,67 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-brand text-on-brand">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <NavLink to="/" aria-label="Home">
+      <header className="sticky top-0 z-30 border-b border-border bg-surface">
+        <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-3 px-4 sm:h-16 sm:gap-6 sm:px-6">
+          <Link to="/" aria-label="Board" className="min-w-0 rounded-lg">
             <BrandMark name={branding.name} logoUrl={branding.logoUrl} />
-          </NavLink>
-          <nav className="flex items-center gap-1 text-sm font-medium">
-            <HeaderLink to="/">Home</HeaderLink>
-            {me.data && isAdmin(me.data) && <HeaderLink to="/admin/branding">Branding</HeaderLink>}
-            <span className="ml-3 opacity-80">{me.data?.username}</span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="ml-2 rounded-lg px-3 py-1.5 hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-on-brand"
-            >
-              Log out
-            </button>
+          </Link>
+          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 sm:flex">
+            {admin && (
+              <>
+                <HeaderLink to="/">Board</HeaderLink>
+                <HeaderLink to="/admin/branding">Branding</HeaderLink>
+              </>
+            )}
           </nav>
+          <span className="flex-1 sm:hidden" />
+          <Menu label="Theme" button={THEMES.find((option) => option.value === theme)?.icon}>
+            {(close) =>
+              THEMES.map((option) => (
+                <MenuItem
+                  key={option.value}
+                  icon={option.icon}
+                  checked={theme === option.value}
+                  onSelect={() => {
+                    setTheme(option.value)
+                    close()
+                  }}
+                >
+                  {option.label}
+                </MenuItem>
+              ))
+            }
+          </Menu>
+          <Menu label="Account" button={me ? <Avatar name={me.username} me size={34} /> : null}>
+            {(close) => (
+              <>
+                <p className="px-3 pt-2 pb-1 text-[13px] text-fg-subtle">
+                  Logged in as <span className="font-semibold text-fg">{me?.username}</span>
+                </p>
+                {admin && (
+                  <MenuItem
+                    onSelect={() => {
+                      close()
+                      navigate('/admin/branding')
+                    }}
+                  >
+                    Branding
+                  </MenuItem>
+                )}
+                <MenuItem
+                  onSelect={() => {
+                    close()
+                    void handleLogout()
+                  }}
+                >
+                  Log out
+                </MenuItem>
+              </>
+            )}
+          </Menu>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-4 sm:px-6 sm:py-6">{children}</main>
     </div>
   )
 }
@@ -56,7 +106,9 @@ function HeaderLink({ to, children }: { to: string; children: ReactNode }) {
       to={to}
       end
       className={({ isActive }) =>
-        `rounded-lg px-3 py-1.5 hover:bg-brand-strong ${isActive ? 'bg-brand-strong' : ''}`
+        `inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+          isActive ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+        }`
       }
     >
       {children}

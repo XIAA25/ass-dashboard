@@ -53,12 +53,12 @@ export function LoginPage() {
           required
         />
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" size="lg" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </Button>
-        <p className="text-center text-sm text-zinc-600">
+        <p className="text-center text-[13px] text-fg-subtle">
           New here?{' '}
-          <Link to="/register" className="font-semibold text-brand-strong underline">
+          <Link to="/register" className="font-semibold text-secondary-ink hover:underline">
             Create an account
           </Link>
         </p>

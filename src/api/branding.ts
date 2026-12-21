@@ -15,8 +15,12 @@ export function useBranding() {
   })
 }
 
-export function updateBranding(name: string, primaryColor: string): Promise<Branding> {
-  return apiJson<Branding>('/admin/branding', { method: 'PUT', json: { name, primaryColor } })
+export function updateBranding(
+  name: string,
+  primaryColor: string,
+  secondaryColor: string,
+): Promise<Branding> {
+  return apiJson<Branding>('/admin/branding', { method: 'PUT', json: { name, primaryColor, secondaryColor } })
 }
 
 export function uploadLogo(file: File): Promise<Branding> {

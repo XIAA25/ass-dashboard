@@ -1,41 +1,154 @@
 @import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
 
 /*
-  Theme tokens. Tailwind v4 is configured here, in CSS.
+  Tokens: see DESIGN.md. Two layers.
 
-  BRAND: the arcade's own colour, set by the admin. `--color-brand` and `--color-on-brand` are overwritten at
-  runtime on the document root by src/theme/branding.ts; the values below are only the defaults. The other brand
-  shades are derived from the main colour, so they follow it automatically. Components use these tokens
-  (`bg-brand`, `text-on-brand`, `hover:bg-brand-strong`, `bg-brand-soft`, `ring-brand`, ...) and never a fixed
-  colour for anything that should carry the arcade's identity. Neutral greys (Tailwind's `zinc` scale) and
-  status colours (red for errors) are not brand colours and stay fixed.
+  1. Raw values, set per theme below and per brand at runtime (src/theme/branding.ts sets --brand-primary,
+     --brand-on-primary, --brand-secondary, --brand-on-secondary on the document root).
+  2. Tailwind colours (`@theme inline`): every utility (`bg-surface`, `text-primary-ink`, ...) carries its formula
+     itself, so a container can override a raw value and re-theme everything inside it (the branding preview,
+     a dark preview inside a light page).
 */
-@theme {
-  --color-brand: #2563eb;
-  --color-on-brand: #ffffff;
-  --color-brand-strong: color-mix(in oklab, var(--color-brand) 82%, black);
-  --color-brand-soft: color-mix(in oklab, var(--color-brand) 12%, white);
-  --color-brand-muted: color-mix(in oklab, var(--color-brand) 35%, white);
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-2: #efeff2;
+  --border: #e6e6ea;
+  --border-strong: #d9d9df;
+  --fg: #17171c;
+  --fg-muted: #4a4a55;
+  --fg-subtle: #6b6b76;
+  --shadow: 0 16px 48px -12px rgb(15 15 19 / 0.25);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f0f13;
+  --surface: #1a1a21;
+  --surface-2: #24242c;
+  --border: #2c2c36;
+  --border-strong: #3a3a46;
+  --fg: #f2f2f5;
+  --fg-muted: #c9c9d1;
+  --fg-subtle: #a1a1ad;
+  --shadow: 0 16px 48px -12px rgb(0 0 0 / 0.6);
+}
+
+:root {
+  /* Defaults until the branding arrives (applied before the first render from the device's memory). */
+  --brand-primary: #2563eb;
+  --brand-on-primary: #ffffff;
+  --brand-secondary: #5b4bff;
+  --brand-on-secondary: #ffffff;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-primary: var(--brand-primary);
+  --color-on-primary: var(--brand-on-primary);
+  --color-primary-hover: color-mix(in oklab, var(--brand-primary) 85%, var(--fg));
+  --color-primary-soft: color-mix(in oklab, var(--brand-primary) 16%, var(--surface));
+  --color-primary-ink: color-mix(in oklab, var(--brand-primary) 55%, var(--fg));
+
+  --color-secondary: var(--brand-secondary);
+  --color-on-secondary: var(--brand-on-secondary);
+  --color-secondary-soft: color-mix(in oklab, var(--brand-secondary) 14%, var(--surface));
+  --color-secondary-ink: color-mix(in oklab, var(--brand-secondary) 55%, var(--fg));
+
+  --color-success: #16a34a;
+  --color-success-soft: color-mix(in oklab, #16a34a 14%, var(--surface));
+  --color-warning: #b45309;
+  --color-warning-soft: color-mix(in oklab, #f59e0b 18%, var(--surface));
+  --color-danger: #c4320a;
+  --color-danger-ink: color-mix(in oklab, #d92d20 70%, var(--fg));
+  --color-danger-soft: color-mix(in oklab, #d92d20 12%, var(--surface));
+
+  --shadow-float: var(--shadow);
+}
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     margin: 0;
     font-family: var(--font-sans);
-    color: var(--color-zinc-900);
-    background-color: var(--color-zinc-50);
+    font-size: 15px;
+    color: var(--fg);
+    background-color: var(--bg);
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Tailwind v4 gives buttons the arrow cursor: anything clickable shows the hand. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Anything clickable shows the hand (Tailwind v4 gives buttons the arrow). */
   button:not(:disabled),
   a[href],
   label[for],
+  summary,
   input[type='checkbox']:not(:disabled),
   input[type='file']:not(:disabled),
   input[type='color']:not(:disabled) {
     cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-secondary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Section labels: "Playing", "Up next". */
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+  }
+
+  /* Times and countdowns: figures of equal width, so they do not shake as they change. */
+  .timer {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

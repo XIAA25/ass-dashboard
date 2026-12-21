@@ -1,25 +1,28 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMe } from '../api/auth'
 import { useBoard } from '../api/board'
 import { isUnauthorized, toUserMessage } from '../api/errors'
 import { isAdmin } from '../api/types'
-import { ErrorMessage, Spinner } from '../components/ui'
+import { Banner, Button, ErrorMessage, Sheet, Spinner } from '../components/ui'
 import { serverTime, useTick } from '../lib/time'
 import { ActivityCard } from './ActivityCard'
-import { AdminControls } from './AdminControls'
-import { MyStatus } from './MyStatus'
+import { AdminEventBar } from './AdminEventBar'
 import { queuesOpen } from './places'
-import { TurnOverlay } from './TurnOverlay'
+import { QueueSheet } from './QueueSheet'
+import { StatusBlock } from './StatusBlock'
+import { TurnSheet } from './TurnSheet'
 import { useQueueActions } from './useQueueActions'
 
-/** The home screen: every activity that is on with its queue, polled every 2 seconds. */
+/** The home screen: the board, polled every 2 seconds (DESIGN.md, Layout). */
 export function BoardPage() {
   const me = useMe().data
   const board = useBoard()
   const actions = useQueueActions()
   const tick = useTick()
   const navigate = useNavigate()
+  const [detailsFor, setDetailsFor] = useState<number | null>(null)
+  const [confirmDoneFor, setConfirmDoneFor] = useState<number | null>(null)
 
   // The login lapsed and could not be refreshed: back to the login screen.
   useEffect(() => {
@@ -32,40 +35,38 @@ export function BoardPage() {
   const data = board.data
   const now = serverTime(data.now, board.dataUpdatedAt, data.pausedSince, tick)
   const open = queuesOpen(data)
-  // The overlay covers the cards, so a failed accept or skip is shown in the overlay itself.
-  const offeredActivity = data.activities.find((activity) =>
+  const admin = isAdmin(me)
+
+  // Done ends a play and frees the seat: it asks first. Every other action runs at once.
+  const act = (activityId: number, action: 'join' | 'leave' | 'accept' | 'done') => {
+    if (action === 'done') setConfirmDoneFor(activityId)
+    else void actions.run(activityId, action)
+  }
+  const detailsActivity = data.activities.find((activity) => activity.id === detailsFor)
+  const doneActivity = data.activities.find((activity) => activity.id === confirmDoneFor)
+  const offered = data.activities.find((activity) =>
     activity.offered.some((player) => player.userId === me.id),
   )
-  const offeredActivityError = offeredActivity ? actions.errorFor(offeredActivity.id) : null
 
   return (
-    <div className="flex flex-col gap-4">
-      {isAdmin(me) && <AdminControls board={data} />}
-      {data.session === null && (
-        <p
-          role="status"
-          className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-700"
-        >
-          The queues are closed. They open when the admin starts the evening.
-        </p>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      {admin && <AdminEventBar board={data} />}
+      {!admin && data.session === null && (
+        <Banner tone="info">The queues are closed. They open when the admin starts the event.</Banner>
       )}
-      {data.pausedSince !== null && (
-        <p
-          role="status"
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
-        >
-          The queues are paused: nothing moves and timers stand still until the admin resumes them.
-        </p>
+      {!admin && data.pausedSince !== null && (
+        <Banner tone="warning">
+          The queues are paused: nothing moves and timers stand still until they resume.
+        </Banner>
       )}
       {board.isError && (
-        // Keep showing the last board; say it may be out of date.
         <ErrorMessage>{toUserMessage(board.error)} Showing the last known state.</ErrorMessage>
       )}
-      <MyStatus board={data} me={me.id} now={now} />
+      <StatusBlock board={data} me={me.id} now={now} />
       {data.activities.length === 0 ? (
-        <p className="text-sm text-zinc-600">No activity is open yet.</p>
+        <Banner tone="info">No activity is open yet.</Banner>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {data.activities.map((activity) => (
             <ActivityCard
               key={activity.id}
@@ -73,19 +74,57 @@ export function BoardPage() {
               me={me.id}
               now={now}
               open={open}
-              pendingAction={actions.pending?.activityId === activity.id ? actions.pending.action : null}
-              error={actions.errorFor(activity.id)}
-              onAction={(action) => void actions.run(activity.id, action)}
+              busy={actions.pending !== null}
+              error={detailsFor === activity.id ? null : actions.errorFor(activity.id)}
+              onAction={(action) => act(activity.id, action)}
+              onOpenDetails={() => setDetailsFor(activity.id)}
             />
           ))}
         </div>
       )}
-      <TurnOverlay
+
+      {detailsActivity && (
+        <QueueSheet
+          activity={detailsActivity}
+          me={me.id}
+          now={now}
+          open={open}
+          busy={actions.pending !== null}
+          error={actions.errorFor(detailsActivity.id)}
+          onAction={(action) => act(detailsActivity.id, action)}
+          onClose={() => setDetailsFor(null)}
+        />
+      )}
+      {doneActivity && (
+        <Sheet
+          title={`End your play on ${doneActivity.name}?`}
+          onClose={() => setConfirmDoneFor(null)}
+          footer={
+            <>
+              <Button
+                size="lg"
+                onClick={() => {
+                  setConfirmDoneFor(null)
+                  void actions.run(doneActivity.id, 'done')
+                }}
+              >
+                End my play
+              </Button>
+              <Button variant="ghost" onClick={() => setConfirmDoneFor(null)}>
+                Keep playing
+              </Button>
+            </>
+          }
+        >
+          <p className="pb-2 text-[15px] text-fg-muted">Your seat goes to the next player.</p>
+        </Sheet>
+      )}
+      <TurnSheet
         board={data}
         me={me.id}
         now={now}
         busy={actions.pending !== null}
-        error={offeredActivityError}
+        error={offered ? actions.errorFor(offered.id) : null}
         onAccept={(activityId) => void actions.run(activityId, 'accept')}
         onSkip={(activityId) => void actions.run(activityId, 'skip')}
       />

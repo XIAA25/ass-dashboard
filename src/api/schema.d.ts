@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Replace the arcade's name and main colour; the logo is kept */
+        /** Replace the arcade's name and both colours; the logo is kept */
         put: operations["update"];
         post?: never;
         delete?: never;
@@ -29,7 +29,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Upload the logo: PNG, JPEG or WebP, at most 1 MB. Replaces the previous one */
+        /** Upload the logo: PNG, JPEG or WebP, at most 5 MB. Replaces the previous one */
         put: operations["setLogo"];
         post?: never;
         /** Remove the logo */
@@ -565,19 +565,29 @@ export interface components {
              */
             name: string;
             /**
-             * @description The main colour, #rrggbb
+             * @description The main colour, #rrggbb: what players act on
              * @example #f97316
              */
             primaryColor: string;
+            /**
+             * @description The second colour, #rrggbb: information accents
+             * @example #5b4bff
+             */
+            secondaryColor: string;
         };
         BrandingDto: {
             /** @example XIAA-play */
             name?: string;
             /**
-             * @description The main colour, #rrggbb
+             * @description The main colour, #rrggbb: what players act on
              * @example #f97316
              */
             primaryColor?: string;
+            /**
+             * @description The second colour, #rrggbb: information accents
+             * @example #5b4bff
+             */
+            secondaryColor?: string;
             /** @example /api/images/12 */
             logoUrl?: string;
         };
