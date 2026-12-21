@@ -1,39 +1,40 @@
 import type { Branding } from '../api/types'
 
 /**
- * Applies the arcade's branding to the whole app.
+ * Applies the arcade's branding to the whole app: the two brand colours as CSS variables on the document root
+ * (index.css derives every shade from them), the name as the tab title, the logo as the tab icon.
  *
- * Every component colours brand elements with the theme tokens of index.css (`bg-brand`, `text-on-brand`,
- * `bg-brand-strong`, `bg-brand-soft`, ...), never with a fixed colour. Those tokens read the CSS variables set
- * here on the document root, so one call re-themes every screen. The other shades are derived from the main
- * colour in CSS (color-mix), and the text colour on it is chosen here for contrast, so any colour an admin picks
- * stays readable.
- *
- * The last branding is kept on the device and applied before the first render (main.tsx), so the default
- * colours do not flash before the arcade's own appear.
+ * Components never use a fixed colour for brand elements (DESIGN.md), so one call re-themes every screen. Text
+ * on each brand colour is black or white, chosen here for contrast, so any colour an admin picks stays readable.
+ * The last branding is kept on the device and applied before the first render (main.tsx), so the defaults do not
+ * flash before the arcade's own colours.
  */
 
 export const DEFAULT_BRANDING: Branding = {
   name: 'Arcade Scheduling System',
   primaryColor: '#2563eb',
+  secondaryColor: '#5b4bff',
   logoUrl: null,
 }
 
 const STORAGE_KEY = 'ass.branding'
-const DARK_TEXT = '#111827'
+const DARK_TEXT = '#17171c'
 const LIGHT_TEXT = '#ffffff'
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 export function applyBranding(branding: Branding): void {
   const root = document.documentElement
-  root.style.setProperty('--color-brand', branding.primaryColor)
-  root.style.setProperty('--color-on-brand', textColorOn(branding.primaryColor))
+  for (const [name, value] of Object.entries(
+    brandVariables(branding.primaryColor, branding.secondaryColor),
+  )) {
+    root.style.setProperty(name, value)
+  }
   document.title = branding.name
   setFavicon(branding.logoUrl ?? '/favicon.svg')
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(branding))
   } catch {
-    // Storage can be full or disabled (private browsing): the branding still applies, it just is not remembered.
+    // Storage full or disabled (private browsing): the branding still applies, it just is not remembered.
   }
 }
 
@@ -45,6 +46,9 @@ export function rememberedBranding(): Branding {
       return {
         name: stored.name,
         primaryColor: stored.primaryColor as string,
+        secondaryColor: HEX_COLOR.test(stored.secondaryColor ?? '')
+          ? (stored.secondaryColor as string)
+          : DEFAULT_BRANDING.secondaryColor,
         logoUrl: typeof stored.logoUrl === 'string' ? stored.logoUrl : null,
       }
     }
@@ -55,19 +59,24 @@ export function rememberedBranding(): Branding {
 }
 
 /**
- * Dark or white text, whichever contrasts more with the background colour (WCAG 2 contrast ratio). A bright
- * yellow brand gets dark text, a dark blue one white text.
+ * The raw brand variables for two colours. Set on the document root by applyBranding, or as a container's style
+ * to preview unsaved colours on part of a page only.
  */
+export function brandVariables(primaryColor: string, secondaryColor: string): Record<string, string> {
+  return {
+    '--brand-primary': primaryColor,
+    '--brand-on-primary': textColorOn(primaryColor),
+    '--brand-secondary': secondaryColor,
+    '--brand-on-secondary': textColorOn(secondaryColor),
+  }
+}
+
+/** Dark or white text, whichever contrasts more with the background colour (WCAG 2 contrast ratio). */
 export function textColorOn(background: string): string {
   const backgroundLuminance = relativeLuminance(background)
   const withLight = (relativeLuminance(LIGHT_TEXT) + 0.05) / (backgroundLuminance + 0.05)
   const withDark = (backgroundLuminance + 0.05) / (relativeLuminance(DARK_TEXT) + 0.05)
   return withDark > withLight ? DARK_TEXT : LIGHT_TEXT
-}
-
-/** Style values that re-theme one part of the page only, e.g. a live preview of an unsaved colour. */
-export function brandStyle(primaryColor: string): Record<string, string> {
-  return { '--color-brand': primaryColor, '--color-on-brand': textColorOn(primaryColor) }
 }
 
 // WCAG 2 relative luminance of a #rrggbb colour.

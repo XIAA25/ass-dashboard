@@ -1,146 +1,164 @@
-import { useState } from 'react'
-import type { QueueAction } from '../api/board'
+import type { ReactNode } from 'react'
 import { toUserMessage } from '../api/errors'
-import type { BoardActivity } from '../api/types'
-import { Modal } from '../components/Modal'
-import { Button, Card, ErrorMessage } from '../components/ui'
-import { placeIn } from './places'
-import { Countdown, Elapsed, FairnessBadges, PlayerName } from './PlayerList'
+import type { BoardActivity, QueuePlayer } from '../api/types'
+import {
+  Avatar,
+  Button,
+  Card,
+  CaughtUpChip,
+  ChevronRightIcon,
+  ErrorMessage,
+  PriorityChip,
+  SeatDots,
+} from '../components/ui'
+import { actionFor, placeIn } from './places'
+import { Countdown, Elapsed } from './Timers'
+
+const UP_NEXT_ROWS = 3
 
 /**
- * One activity: seats in use, who plays, who holds an offer, the waiting order, and what the logged-in player can
- * do there. Buttons only offer what the backend allows in the player's current state; it checks again anyway.
+ * One activity, in the fixed structure of DESIGN.md: title and seats, who plays, the next three in line in
+ * reserved space, one button. The card does not grow as people join: the full queue opens in the queue sheet.
  */
 export function ActivityCard({
   activity,
   me,
   now,
   open,
-  pendingAction,
+  busy,
   error,
   onAction,
+  onOpenDetails,
 }: {
   activity: BoardActivity
   me: number
   now: number
   /** A session runs and the queues are not paused. */
   open: boolean
-  pendingAction: QueueAction | null
+  busy: boolean
   error: unknown
-  onAction: (action: QueueAction) => void
+  onAction: (action: 'join' | 'leave' | 'accept' | 'done') => void
+  onOpenDetails: () => void
 }) {
   const place = placeIn(activity, me)
-  const [confirmingDone, setConfirmingDone] = useState(false)
-  const busy = pendingAction !== null
-  const full = activity.playing.length + activity.offered.length >= activity.capacity
+  const action = actionFor(place)
+  const taken = activity.playing.length + activity.offered.length
+  const next = activity.waiting.slice(0, UP_NEXT_ROWS)
 
   return (
-    <article aria-label={activity.name}>
-      <Card className={place ? 'ring-2 ring-brand-muted' : ''}>
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <h2 className="text-lg font-semibold">{activity.name}</h2>
-          <span
-            className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-sm font-semibold text-brand-strong"
-            title="Players playing / seats"
+    <article id={`activity-${activity.id}`} aria-label={activity.name} className="scroll-mt-24">
+      <Card className={`flex h-full flex-col gap-4 ${place ? 'border-secondary/40' : ''}`}>
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onOpenDetails}
+            className="-m-1 flex min-w-0 items-center gap-1 rounded-lg p-1 text-left hover:text-secondary-ink"
           >
-            {activity.playing.length}/{activity.capacity}
-          </span>
+            <h2 className="truncate text-lg font-semibold">{activity.name}</h2>
+            <ChevronRightIcon size={16} className="shrink-0 text-fg-subtle" />
+          </button>
+          <SeatDots taken={taken} capacity={activity.capacity} />
         </div>
 
-        <section aria-label="Playing" className="mb-2 flex flex-col gap-1">
-          {activity.playing.length === 0 && activity.offered.length === 0 && (
-            <p className="text-sm text-zinc-500">{full ? 'All seats taken' : 'Free: nobody is playing'}</p>
+        <section aria-label="Playing" className="flex flex-col gap-2">
+          <span className="label">Playing</span>
+          {taken === 0 && (
+            <p className="flex h-8 items-center text-[15px] text-fg-subtle">No one is playing</p>
           )}
           {activity.playing.map((player) => (
-            <div key={player.userId} className="flex items-center justify-between gap-2">
-              <span className="text-sm">
-                ▶ <PlayerName player={player} me={me} />
-              </span>
-              {player.playStartedAt && <Elapsed since={player.playStartedAt} now={now} />}
-            </div>
+            <PlayerRow key={player.userId} player={player} me={me}>
+              {player.playStartedAt && (
+                <Elapsed since={player.playStartedAt} now={now} className="text-fg-muted" />
+              )}
+            </PlayerRow>
           ))}
           {activity.offered.map((player) => (
-            <div key={player.userId} className="flex items-center justify-between gap-2">
-              <span className="text-sm">
-                Turn offered to <PlayerName player={player} me={me} />
+            <PlayerRow key={player.userId} player={player} me={me}>
+              <span className="text-[13px] text-fg-subtle">
+                Offered ·{' '}
+                {player.offerExpiresAt && (
+                  <Countdown until={player.offerExpiresAt} now={now} className="text-fg-muted" />
+                )}
               </span>
-              {player.offerExpiresAt && <Countdown until={player.offerExpiresAt} now={now} />}
-            </div>
+            </PlayerRow>
           ))}
         </section>
 
-        {activity.waiting.length > 0 && (
-          <section aria-label="Waiting">
-            <h3 className="mt-3 mb-1 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-              Waiting ({activity.waiting.length})
-            </h3>
-            <ol className="flex flex-col gap-1.5">
-              {activity.waiting.map((player, index) => (
+        <section aria-label="Up next" className="mt-auto flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <span className="label">
+              Up next{activity.waiting.length > 0 && ` · ${activity.waiting.length} waiting`}
+            </span>
+            <button
+              type="button"
+              onClick={onOpenDetails}
+              className="rounded-md text-[13px] font-semibold text-secondary-ink hover:underline"
+            >
+              See all
+            </button>
+          </div>
+          <ol className="flex flex-col">
+            {Array.from({ length: UP_NEXT_ROWS }, (_, index) => {
+              const player = next[index]
+              if (!player) {
+                // Reserved space: the card keeps its height as people join and leave.
+                return (
+                  <li
+                    key={`empty-${index}`}
+                    aria-hidden="true"
+                    className="flex h-9 items-center px-2 text-[15px] text-fg-subtle"
+                  >
+                    {index === 0 && activity.waiting.length === 0 ? 'Nobody is waiting' : ''}
+                  </li>
+                )
+              }
+              const mine = player.userId === me
+              return (
                 <li
                   key={player.userId}
-                  className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-2 py-1 ${player.userId === me ? 'bg-brand-soft' : ''}`}
+                  className={`-mx-0 flex h-9 items-center gap-2.5 rounded-xl px-2 ${mine ? 'bg-secondary-soft' : ''}`}
                 >
-                  <span className="w-5 text-sm text-zinc-500 tabular-nums">{index + 1}.</span>
-                  <PlayerName player={player} me={me} />
-                  <FairnessBadges player={player} />
+                  <span className="timer w-4 text-[13px] text-fg-subtle">{index + 1}</span>
+                  <span
+                    className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-semibold' : 'font-medium'}`}
+                  >
+                    {player.username}
+                    {mine && <span className="font-medium text-fg-subtle"> (you)</span>}
+                  </span>
+                  {player.prioritized && <PriorityChip />}
+                  {player.catchUps > 0 && <CaughtUpChip count={player.catchUps} />}
                 </li>
-              ))}
-            </ol>
-          </section>
-        )}
+              )
+            })}
+          </ol>
+        </section>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {place === null && (
-            <Button disabled={!open || busy} onClick={() => onAction('join')}>
-              {pendingAction === 'join' ? 'Joining…' : 'Join'}
-            </Button>
-          )}
-          {place?.kind === 'waiting' && (
-            <Button variant="secondary" disabled={!open || busy} onClick={() => onAction('leave')}>
-              Leave the queue
-            </Button>
-          )}
-          {place?.kind === 'offered' && (
-            <>
-              <Button disabled={!open || busy} onClick={() => onAction('accept')}>
-                Accept my turn
-              </Button>
-              <Button variant="secondary" disabled={!open || busy} onClick={() => onAction('skip')}>
-                Skip
-              </Button>
-            </>
-          )}
-          {place?.kind === 'playing' && (
-            <Button disabled={!open || busy} onClick={() => setConfirmingDone(true)}>
-              Done playing
-            </Button>
-          )}
+        <div className="flex flex-col gap-2">
+          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+          <Button
+            variant={action.variant}
+            disabled={!open || busy}
+            onClick={() => onAction(action.action)}
+            className="w-full"
+          >
+            {action.label}
+          </Button>
         </div>
-        {error !== null && (
-          <div className="mt-3">
-            <ErrorMessage>{toUserMessage(error)}</ErrorMessage>
-          </div>
-        )}
-
-        {confirmingDone && (
-          <Modal title={`End your play on ${activity.name}?`}>
-            <p className="mb-4 text-sm text-zinc-600">Your seat goes to the next player.</p>
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setConfirmingDone(false)}>
-                Keep playing
-              </Button>
-              <Button
-                onClick={() => {
-                  setConfirmingDone(false)
-                  onAction('done')
-                }}
-              >
-                End my play
-              </Button>
-            </div>
-          </Modal>
-        )}
       </Card>
     </article>
+  )
+}
+
+function PlayerRow({ player, me, children }: { player: QueuePlayer; me: number; children: ReactNode }) {
+  const mine = player.userId === me
+  return (
+    <div className="flex h-8 items-center gap-2.5">
+      <Avatar name={player.username} me={mine} />
+      <span className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-semibold' : 'font-medium'}`}>
+        {player.username}
+        {mine && <span className="font-medium text-fg-subtle"> (you)</span>}
+      </span>
+      {children}
+    </div>
   )
 }
