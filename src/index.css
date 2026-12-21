@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/*
+  Theme tokens. Tailwind v4 is configured here, in CSS.
+
+  BRAND: the arcade's own colour, set by the admin. `--color-brand` and `--color-on-brand` are overwritten at
+  runtime on the document root by src/theme/branding.ts; the values below are only the defaults. The other brand
+  shades are derived from the main colour, so they follow it automatically. Components use these tokens
+  (`bg-brand`, `text-on-brand`, `hover:bg-brand-strong`, `bg-brand-soft`, `ring-brand`, ...) and never a fixed
+  colour for anything that should carry the arcade's identity. Neutral greys (Tailwind's `zinc` scale) and
+  status colours (red for errors) are not brand colours and stay fixed.
+*/
+@theme {
+  --color-brand: #2563eb;
+  --color-on-brand: #ffffff;
+  --color-brand-strong: color-mix(in oklab, var(--color-brand) 82%, black);
+  --color-brand-soft: color-mix(in oklab, var(--color-brand) 12%, white);
+  --color-brand-muted: color-mix(in oklab, var(--color-brand) 35%, white);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-zinc-900);
+    background-color: var(--color-zinc-50);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Tailwind v4 gives buttons the arrow cursor: anything clickable shows the hand. */
+  button:not(:disabled),
+  a[href],
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='file']:not(:disabled),
+  input[type='color']:not(:disabled) {
+    cursor: pointer;
+  }
+}

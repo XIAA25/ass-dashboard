@@ -13,3 +13,6 @@ build/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Playwright output
+e2e/out/
