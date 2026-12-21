@@ -27,9 +27,12 @@ follows the reference project's dashboards. Read versions from `package.json`.
 - `src/main.tsx`, `src/App.tsx`: entry and routes
 - `src/api/`: the HTTP layer and one file per backend area (`auth.ts`, `branding.ts`, ...)
 - `src/auth/`: the login gate and admin-only routes
+- `src/board/`: the home screen: activity cards, the player's status, the "your turn" dialog, the admin's evening
+  controls, and the pure functions saying where a player is (`places.ts`)
 - `src/components/`: the app shell and shared UI (`ui.tsx`)
 - `src/pages/`: one component per screen
 - `src/theme/`: the branding (colours, name, logo) and how it is applied
+- `src/lib/`: small helpers with no screen of their own (server time, durations)
 - `e2e/`: end-to-end tests in a real browser against the running stack
 
 ## Rules
@@ -64,6 +67,17 @@ The admin sets the arcade's name, main colour and logo (`/api/branding`), and ev
 - The name and logo come from `useBranding()`; show them with `BrandMark`.
 - To preview a colour on part of a page only, set `brandStyle(colour)` on a container.
 
+### End-to-end tests
+
+- They run against a real installation, which may be in use: a test **never assumes a fresh installation** and
+  **puts back what it changes** (the branding as it found it, its activities switched off).
+- A test never ends an evening it did not start: it refuses to run while one is running unless told otherwise
+  (`ALLOW_ENDING_SESSION=1`, on a test stack).
+- Wait for the screen a step needs (its heading, its region) before typing: route changes render as transitions,
+  so the previous screen can still be showing.
+- Use roles and labels (`getByRole('article', { name })`, `getByLabel`) rather than CSS classes, so tests follow
+  what players see.
+
 ### Code style
 
 - TypeScript strict mode; no `any`. Explicit types at module boundaries.
@@ -72,14 +86,15 @@ The admin sets the arcade's name, main colour and logo (`/api/branding`), and ev
 
 ## Commands
 
-| Command                           | What it does                                                                                                                               |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`                     | Dev server on http://localhost:5173, forwarding `/api` to http://localhost:8080 (`VITE_API_TARGET` overrides)                              |
-| `npm run build`                   | Type check, then production build into `dist/`                                                                                             |
-| `npm run typecheck`               | Type check only                                                                                                                            |
-| `npm run format` / `format:check` | Format with Prettier / check formatting                                                                                                    |
-| `npm run api:types`               | Regenerate `src/api/schema.d.ts` from the backend at http://localhost:8080                                                                 |
-| `npm run e2e`                     | End-to-end test in Chromium against the running stack (`BASE_URL`, default http://localhost). Needs `npx playwright install chromium` once |
+| Command                                | What it does                                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                          | Dev server on http://localhost:5173, forwarding `/api` to http://localhost:8080 (`VITE_API_TARGET` overrides)                                    |
+| `npm run build`                        | Type check, then production build into `dist/`                                                                                                   |
+| `npm run typecheck`                    | Type check only                                                                                                                                  |
+| `npm run format` / `format:check`      | Format with Prettier / check formatting                                                                                                          |
+| `npm run api:types`                    | Regenerate `src/api/schema.d.ts` from the backend at http://localhost:8080                                                                       |
+| `npm run e2e`                          | Both end-to-end tests in Chromium against the running stack (`BASE_URL`, default http://localhost). Needs `npx playwright install chromium` once |
+| `npm run e2e:foundation` / `e2e:queue` | One of them: login, registration and branding / the queue screens with three players and the admin                                               |
 
 ## Ready to merge
 

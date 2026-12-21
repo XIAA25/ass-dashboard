@@ -6,88 +6,69 @@
 // Covers: login and registration, the auth gate, admin-only screens, logout, staying logged in when the
 // 15-minute access cookie is gone (refresh), and the branding: name, colour, contrast of text on the colour,
 // live preview, logo upload and refusal, favicon and title, persistence, and the login screen. It changes the
-// installation's branding and restores the defaults at the end, even when a check fails. Screenshots and a
-// JSON report go to e2e/out/.
+// installation's branding and puts back the branding it found (logo included) at the end, even when a check
+// fails. Screenshots and a JSON report go to e2e/out/foundation/.
 
 import { chromium } from 'playwright'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { adminCredentials, BASE, check, css, finish, logIn, outDir, RUN } from './lib.mjs'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const OUT = join(here, 'out')
-const BASE = process.env.BASE_URL ?? 'http://localhost'
-const RUN = Date.now().toString(36).slice(-5)
-const DEFAULTS = { name: 'Arcade Scheduling System', primaryColor: '#2563eb' }
+const OUT = outDir('foundation')
 // A real 2x2 orange PNG, so the browser can actually draw it.
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4n2b5n4EBA4HQBgB3hwPk7ywvHQAAAABJRU5ErkJggg==',
   'base64',
 )
 
-const results = []
-function check(description, condition, detail = '') {
-  results.push({ description, passed: Boolean(condition), detail: condition ? '' : String(detail) })
-  console.log(`  [${condition ? 'PASS' : 'FAIL'}] ${description}${condition ? '' : `  -> ${detail}`}`)
-}
-
-function adminCredentials() {
-  const env = Object.fromEntries(
-    readFileSync(join(here, '..', '..', '.env'), 'utf8')
-      .split(/\r?\n/)
-      .filter((line) => line.includes('=') && !line.startsWith('#'))
-      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
-  )
-  return { username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD }
-}
-
-async function logIn(page, username, password) {
-  await page.goto(`${BASE}/login`)
-  await page.getByLabel('Username').fill(username)
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('button', { name: 'Log in' }).click()
-  await page.getByRole('heading', { name: /Welcome/ }).waitFor()
-}
-
-const css = (locator, property) =>
-  locator.evaluate((element, name) => getComputedStyle(element)[name], property)
-
-mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch()
 const admin = adminCredentials()
 const adminContext = await browser.newContext()
 const adminApi = adminContext.request
 
+// The installation's branding as found: what the first checks expect, and what is put back at the end, logo
+// included. The test never assumes a fresh installation: it may run on a stack the admin has already branded.
+const original = await (await adminApi.get(`${BASE}/api/branding`)).json()
+const originalLogo = original.logoUrl ? await (await adminApi.get(`${BASE}${original.logoUrl}`)).body() : null
+const rgb = (hex) =>
+  `rgb(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)})`
+
 try {
   console.log(`Dashboard E2E run ${RUN} against ${BASE}`)
   const page = await (await browser.newContext()).newPage()
 
-  // 1. The gate and the default branding.
+  // 1. The gate and the current branding.
   await page.goto(`${BASE}/`)
   await page.waitForURL('**/login')
   check('an anonymous visitor is sent to the login screen', page.url().endsWith('/login'), page.url())
   check(
-    'the login screen shows the default arcade name',
-    await page.getByText(DEFAULTS.name).isVisible(),
+    'the login screen shows the arcade name',
+    await page.getByText(original.name).isVisible(),
     await page.content(),
   )
-  check('the tab title is the arcade name', (await page.title()) === DEFAULTS.name, await page.title())
+  check('the tab title is the arcade name', (await page.title()) === original.name, await page.title())
 
   // 2. Registration logs the player in.
   const username = `e2e${RUN}`
   await page.getByRole('link', { name: 'Create an account' }).click()
+  // Route changes render as a transition: the login form stays on screen until the new one is ready, and its
+  // "Username" field would take the typing. Wait for the registration form itself.
+  await page.getByRole('heading', { name: 'Create an account' }).waitFor()
   await page.getByLabel('Username').fill(username)
   await page.getByLabel('Password (at least 8 characters)').fill('player-password')
   await page.getByRole('button', { name: 'Create account' }).click()
-  await page.getByRole('heading', { name: `Welcome, ${username}` }).waitFor()
-  check('registering logs the player in and shows the home screen', true)
+  await page.getByRole('region', { name: 'Your status' }).waitFor()
+  check(
+    'registering logs the player in and shows the board',
+    (await page.locator('header').innerText()).includes(username),
+    await page.locator('header').innerText(),
+  )
   check(
     'a player has no Branding link',
     !(await page.getByRole('link', { name: 'Branding' }).isVisible()),
     'Branding link visible',
   )
   await page.goto(`${BASE}/admin/branding`)
-  await page.getByRole('heading', { name: /Welcome/ }).waitFor()
+  await page.getByRole('region', { name: 'Your status' }).waitFor()
   check('a player opening the admin screen is sent home', !page.url().includes('/admin'), page.url())
   const board = await page.request.get(`${BASE}/api/board`)
   check(
@@ -101,7 +82,7 @@ try {
   await page.context().clearCookies()
   await page.context().addCookies(cookies.filter((cookie) => cookie.name !== 'access_token'))
   await page.goto(`${BASE}/`)
-  await page.getByRole('heading', { name: `Welcome, ${username}` }).waitFor({ timeout: 10_000 })
+  await page.getByRole('region', { name: 'Your status' }).waitFor({ timeout: 10_000 })
   const refreshed = (await page.context().cookies()).some((cookie) => cookie.name === 'access_token')
   check(
     'without the access cookie, the app refreshes the login and stays logged in',
@@ -135,7 +116,7 @@ try {
   )
   check(
     'the header keeps the saved colour until saving',
-    (await css(header, 'backgroundColor')) === 'rgb(37, 99, 235)',
+    (await css(header, 'backgroundColor')) === rgb(original.primaryColor),
     await css(header, 'backgroundColor'),
   )
 
@@ -273,15 +254,30 @@ try {
   )
 } catch (error) {
   check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))
+  // What every open page showed when it stopped, to diagnose the failure.
+  let index = 0
+  for (const context of browser.contexts()) {
+    for (const openPage of context.pages()) {
+      await openPage.screenshot({ path: join(OUT, `failure-${++index}.png`), fullPage: true }).catch(() => {})
+      console.log(`  failure screenshot ${index}: ${openPage.url()}`)
+    }
+  }
 } finally {
-  // Restore the defaults, whatever happened.
-  await adminApi.delete(`${BASE}/api/admin/branding/logo`)
-  await adminApi.put(`${BASE}/api/admin/branding`, { data: DEFAULTS })
+  // Put the branding back as it was found, whatever happened (a re-uploaded logo gets a new URL, same bytes).
+  // Logged in here rather than at the start: an admin already logged in would skip the login screen the test
+  // drives. Harmless if the test already logged in through the screen.
+  await adminApi.post(`${BASE}/api/authentication/login`, { data: admin })
+  await adminApi.put(`${BASE}/api/admin/branding`, {
+    data: { name: original.name, primaryColor: original.primaryColor },
+  })
+  if (originalLogo) {
+    await adminApi.put(`${BASE}/api/admin/branding/logo`, {
+      multipart: { file: { name: 'logo', mimeType: 'application/octet-stream', buffer: originalLogo } },
+    })
+  } else {
+    await adminApi.delete(`${BASE}/api/admin/branding/logo`)
+  }
   await browser.close()
 }
 
-const failed = results.filter((result) => !result.passed)
-writeFileSync(join(OUT, 'report.json'), JSON.stringify({ run: RUN, base: BASE, results }, null, 2))
-console.log(`\n== ${results.length - failed.length}/${results.length} checks passed`)
-console.log('DASHBOARD E2E:', failed.length === 0 ? 'PASSED' : 'FAILED')
-process.exit(failed.length === 0 ? 0 : 1)
+process.exit(finish('DASHBOARD FOUNDATION E2E', OUT))
