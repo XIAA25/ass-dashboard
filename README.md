@@ -1,14 +1,29 @@
 # ass-dashboard
 
-Frontend of the **Arcade Scheduling System**, a queueing system for home arcades (version 3 of
-[queueing-system-home-arcade-v2](https://github.com/XIAA25/queueing-system-home-arcade-v2)).
+Frontend of **the ASS** (Arcade Scheduling System), a queueing system for home arcades. A single-page app
+that players open on their phones: React, TypeScript, Vite, Tailwind CSS and TanStack Query.
 
-Nothing is implemented yet; the frontend technology is still to be chosen. The dashboard talks to the
-backend ([ass-orchestrator](https://github.com/XIAA25/ass-orchestrator)) only through its HTTP API,
-served from the same origin (`/api` is proxied to the backend).
+It talks to the backend ([ass-orchestrator](https://github.com/XIAA25/ass-orchestrator)) only through its HTTP
+API, served from the same origin: in production nginx serves the app and forwards `/api` to the backend; in
+development the Vite dev server does the same.
 
-Run the whole system from the stack repository:
-[arcade-scheduling-system](https://github.com/XIAA25/arcade-scheduling-system).
+The admin can brand the installation (name, main colour, logo) from the dashboard; every screen follows it.
+
+## Running it
+
+The whole system (database, backend, dashboard) starts from the stack repository:
+[arcade-scheduling-system](https://github.com/XIAA25/arcade-scheduling-system). Players then open
+`http://<that PC's address>/`.
+
+To work on the dashboard with live reload, start the stack (the backend must answer on http://localhost:8080),
+then:
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+See [AGENTS.md](AGENTS.md) for the commands and the rules the code follows.
 
 ## License
 

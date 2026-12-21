@@ -1,0 +1,44 @@
+import { Outlet, Route, Routes } from 'react-router'
+import { AdminRoute, AuthGate } from './auth/AuthGate'
+import { AppShell } from './components/AppShell'
+import { AdminBrandingPage } from './pages/AdminBrandingPage'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { RegisterPage } from './pages/RegisterPage'
+import { BrandingSync } from './theme/BrandingSync'
+
+export function App() {
+  return (
+    <>
+      <BrandingSync />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        {/* Everything below can assume a logged-in user: the gate renders nothing else. */}
+        <Route element={<LoggedIn />}>
+          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/admin/branding"
+            element={
+              <AdminRoute>
+                <AdminBrandingPage />
+              </AdminRoute>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </>
+  )
+}
+
+function LoggedIn() {
+  return (
+    <AuthGate>
+      <AppShell>
+        <Outlet />
+      </AppShell>
+    </AuthGate>
+  )
+}
