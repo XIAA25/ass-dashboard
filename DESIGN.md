@@ -129,11 +129,11 @@ what the admin can do for that person.
 ### Passwords
 
 A new password is always typed twice; when the two differ, a line in `danger-ink` says so and the button stays
-disabled. "Change my password" (account menu) also asks for the current one, and ends on a short "Password changed".
+disabled. "Change my password" (account menu, players only) also asks for the current one, and ends on a short "Password changed".
 "Forgot your password?" (under the login button) asks for the username, the admin's **reset code** and a new password,
 then logs in. The admin creates the code from the player's sheet: large and monospaced on `surface-2`, selected whole
 with one tap, with how long it works and a warning to send it privately. No copy button: browsers only allow it over
-HTTPS.
+HTTPS. An admin's sheet has no such button: one line says their password is the one in the `.env` file.
 
 ### Order sheet
 

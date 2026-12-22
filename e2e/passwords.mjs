@@ -3,7 +3,7 @@
 //   BASE_URL=http://localhost:8081 npm run e2e:passwords      (a test stack)
 //
 // A player changes their password; forgets it; the admin finds them on the Players page and creates a reset code; the
-// player sets a new password with it, which works once. Only touches the account it registers.
+// player sets a new password with it, which works once. The admin's own password cannot be changed. Only touches the account it registers.
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
@@ -74,7 +74,40 @@ try {
   const adminPage = await desktop.newPage()
   const admin = adminCredentials()
   await logIn(adminPage, admin.username, admin.password)
+  await adminPage.getByRole('button', { name: 'Account' }).click()
+  await adminPage.getByRole('menuitem', { name: 'Log out' }).waitFor()
+  check(
+    'the admin is not offered to change their password',
+    (await adminPage.getByRole('menuitem', { name: 'Change my password' }).count()) === 0,
+    'offered',
+  )
+  await adminPage.keyboard.press('Escape')
   await adminPage.getByRole('link', { name: 'Players' }).click()
+  await adminPage.getByLabel('Find a player').fill(admin.username)
+  await adminPage
+    .getByRole('list', { name: 'Players' })
+    .getByRole('listitem')
+    .filter({ hasText: /Admin$/ })
+    .first()
+    .getByRole('button')
+    .click()
+  const adminSheet = adminPage.getByRole('dialog', { name: admin.username })
+  await adminSheet.getByText('.env').waitFor()
+  check(
+    'the admin’s own sheet offers no reset code',
+    (await adminSheet.getByRole('button', { name: 'Create a reset code' }).count()) === 0,
+    await adminSheet.innerText(),
+  )
+  await adminPage.screenshot({ path: join(OUT, 'desktop-admin.png') })
+  await adminPage.keyboard.press('Escape')
+  const own = await (await desktop.request.get(`${BASE}/api/users/me`)).json()
+  const refusals = [
+    await desktop.request.post(`${BASE}/api/admin/users/${own.id}/password-reset-code`),
+    await desktop.request.put(`${BASE}/api/users/me/password`, {
+      data: { currentPassword: admin.password, newPassword: `${admin.password}-new` },
+    }),
+  ].map((response) => response.status())
+  check('the backend refuses both as well', refusals.join() === '409,409', refusals.join())
   await adminPage.getByLabel('Find a player').fill(USERNAME.toUpperCase())
   const rows = adminPage.getByRole('list', { name: 'Players' }).getByRole('listitem')
   check('the admin finds the player by name', (await rows.count()) === 1, await rows.count())
@@ -96,6 +129,22 @@ try {
     await page.getByLabel('New password', { exact: true }).fill(password)
     await page.getByLabel('New password again').fill(password)
   }
+  await useCode('AAAA-2222', THIRD)
+  await page.getByLabel('New password again').fill('another-password')
+  check(
+    'two different new passwords cannot be sent here either',
+    await page.getByRole('button', { name: 'Save and log in' }).isDisabled(),
+    'enabled',
+  )
+  await page.getByLabel('New password again').fill(THIRD)
+  await page.getByRole('button', { name: 'Save and log in' }).click()
+  const wrong = await page.getByRole('alert').innerText()
+  check(
+    'a wrong code is refused and changes nothing',
+    wrong.includes('the code is not right') && (await loginStatus(SECOND)) === 200,
+    wrong,
+  )
+  await page.getByRole('link', { name: 'Back to log in' }).click()
   await useCode(code.toLowerCase().replace('-', ''), THIRD)
   await page.screenshot({ path: join(OUT, 'phone-forgot-dark.png'), fullPage: true })
   const width = await page.evaluate(() => document.documentElement.scrollWidth)

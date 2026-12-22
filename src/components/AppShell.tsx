@@ -127,14 +127,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                     Discord messages
                   </MenuItem>
                 )}
-                <MenuItem
-                  onSelect={() => {
-                    close()
-                    setChangingPassword(true)
-                  }}
-                >
-                  Change my password
-                </MenuItem>
+                {/* Not for an admin: their password is the one in the installation's .env file. */}
+                {me && !admin && (
+                  <MenuItem
+                    onSelect={() => {
+                      close()
+                      setChangingPassword(true)
+                    }}
+                  >
+                    Change my password
+                  </MenuItem>
+                )}
                 <MenuItem
                   onSelect={() => {
                     close()

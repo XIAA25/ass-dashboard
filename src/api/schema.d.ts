@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Change one's own password, giving the current one */
+        /** Change one's own password, giving the current one. Not for admins: 409 */
         put: operations["changePassword"];
         post?: never;
         delete?: never;
@@ -224,7 +224,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A one-time code for a user who forgot their password; replaces an earlier code */
+        /** A one-time code for a player who forgot their password; replaces an earlier code. Not for admins: 409 */
         post: operations["createPasswordResetCode"];
         delete?: never;
         options?: never;

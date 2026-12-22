@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toUserMessage } from '../api/errors'
-import type { PasswordResetCode, User } from '../api/types'
+import { isAdmin, type PasswordResetCode, type User } from '../api/types'
 import { createPasswordResetCode } from '../api/users'
 import { Button, ErrorMessage, Sheet } from '../components/ui'
 
@@ -20,6 +20,16 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
     } finally {
       setBusy(false)
     }
+  }
+
+  if (isAdmin(user)) {
+    return (
+      <Sheet title={user.username} subtitle="Admin" onClose={onClose}>
+        <p className="pb-4 text-[15px] text-fg-muted">
+          An admin’s password can’t be changed here: it’s the one in the installation’s .env file.
+        </p>
+      </Sheet>
+    )
   }
 
   if (resetCode) {

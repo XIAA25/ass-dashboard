@@ -6,7 +6,7 @@ import { Button, ErrorMessage, Sheet, TextField } from './ui'
 
 const FORM_ID = 'change-password-form'
 
-/** Anyone logged in changes their own password (DESIGN.md, Passwords). */
+/** A player changes their own password (DESIGN.md, Passwords). */
 export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
