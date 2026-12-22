@@ -230,6 +230,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/achievements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace an achievement rule: every field, its levels and the on/off flag */
+        put: operations["updateRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/activities/order": {
         parameters: {
             query?: never;
@@ -606,6 +623,24 @@ export interface paths {
         put?: never;
         /** Add a player to the queue like a join (fair place), ignoring their courtesy cooldown */
         post: operations["add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every achievement rule, on or off, sorted by name */
+        get: operations["listRules"];
+        put?: never;
+        /** Add an achievement rule; it starts on */
+        post: operations["createRule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1098,6 +1133,52 @@ export interface components {
             minimumCycleSeconds?: number;
             enabled?: boolean;
         };
+        AchievementLevelDto: {
+            /**
+             * Format: int32
+             * @description What the statistic must reach, 1-1000000
+             * @example 10
+             */
+            threshold: number;
+            /**
+             * Format: int32
+             * @description What unlocking it pays, 1-1000000
+             * @example 500
+             */
+            reward: number;
+        };
+        UpdateAchievementRuleRequestDto: {
+            /** @description 1-80 characters */
+            name: string;
+            /** @enum {string} */
+            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
+            /**
+             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES
+             * @enum {string}
+             */
+            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
+            /**
+             * Format: int64
+             * @description Only for the scope ONE_ACTIVITY
+             */
+            activityId?: number;
+            /** @description 1-20 levels, each reaching a different number */
+            levels: components["schemas"]["AchievementLevelDto"][];
+            enabled: boolean;
+        };
+        AchievementRuleDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            /** @enum {string} */
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
+            /** @enum {string} */
+            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
+            /** Format: int64 */
+            activityId?: number;
+            levels?: components["schemas"]["AchievementLevelDto"][];
+            enabled?: boolean;
+        };
         UpdateActivityOrderRequestDto: {
             /**
              * @description Activity ids, first to last, each at most once. Empty: back to sorted by name
@@ -1231,6 +1312,24 @@ export interface components {
             /** Format: int32 */
             catchUps?: number;
             prioritized?: boolean;
+        };
+        CreateAchievementRuleRequestDto: {
+            /** @description 1-80 characters */
+            name: string;
+            /** @enum {string} */
+            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
+            /**
+             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES
+             * @enum {string}
+             */
+            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
+            /**
+             * Format: int64
+             * @description Only for the scope ONE_ACTIVITY
+             */
+            activityId?: number;
+            /** @description 1-20 levels, each reaching a different number */
+            levels: components["schemas"]["AchievementLevelDto"][];
         };
         DiscordSettingsDto: {
             /** @description Whether this arcade has a Discord bot; without one, no messages are sent */
@@ -1732,6 +1831,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdminActivityDto"];
+                };
+            };
+        };
+    };
+    updateRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAchievementRuleRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementRuleDto"];
                 };
             };
         };
@@ -2244,6 +2369,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ActivityQueueDto"];
+                };
+            };
+        };
+    };
+    listRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementRuleDto"][];
+                };
+            };
+        };
+    };
+    createRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAchievementRuleRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementRuleDto"];
                 };
             };
         };

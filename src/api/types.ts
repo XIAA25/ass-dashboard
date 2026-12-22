@@ -77,6 +77,27 @@ export type Board = {
   queueSettings: QueueSettings
 }
 
+export type AchievementLevel = AllRequired<Schemas['AchievementLevelDto']>
+
+export type AchievementStatistic = NonNullable<Schemas['AchievementRuleDto']['statistic']>
+
+export type AchievementScope = NonNullable<Schemas['AchievementRuleDto']['scope']>
+
+/**
+ * What the admin writes: a statistic, where it counts, and the levels (lowest first). `scope` is null for a statistic
+ * that is not about activities; `activityId` is only set for the scope `ONE_ACTIVITY`.
+ */
+export type AchievementRule = AllRequired<
+  Omit<Schemas['AchievementRuleDto'], 'scope' | 'activityId' | 'levels'>
+> & {
+  scope: AchievementScope | null
+  activityId: number | null
+  levels: AchievementLevel[]
+}
+
+/** What the admin fills in for a new achievement. */
+export type AchievementRuleFields = Omit<AchievementRule, 'id' | 'enabled'>
+
 /** A restaurant as the admin manages it, on or off. */
 export type Restaurant = AllRequired<Omit<Schemas['RestaurantDto'], 'mapsUrl'>> & { mapsUrl: string | null }
 
