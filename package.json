@@ -14,8 +14,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "api:types": "openapi-typescript http://localhost:8080/api-docs -o src/api/schema.d.ts",
-    "e2e": "node e2e/foundation.mjs && node e2e/queue.mjs",
+    "e2e": "node e2e/foundation.mjs && node e2e/activities.mjs && node e2e/queue.mjs",
     "e2e:foundation": "node e2e/foundation.mjs",
+    "e2e:activities": "node e2e/activities.mjs",
     "e2e:queue": "node e2e/queue.mjs"
   },
   "dependencies": {

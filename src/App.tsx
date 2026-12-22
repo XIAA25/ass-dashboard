@@ -2,6 +2,7 @@ import { Outlet, Route, Routes } from 'react-router'
 import { AdminRoute, AuthGate } from './auth/AuthGate'
 import { BoardPage } from './board/BoardPage'
 import { AppShell } from './components/AppShell'
+import { AdminActivitiesPage } from './pages/AdminActivitiesPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminBrandingPage } from './pages/AdminBrandingPage'
 import { LoginPage } from './pages/LoginPage'
@@ -19,6 +20,14 @@ export function App() {
         {/* Everything below can assume a logged-in user: the gate renders nothing else. */}
         <Route element={<LoggedIn />}>
           <Route path="/" element={<BoardPage />} />
+          <Route
+            path="/admin/activities"
+            element={
+              <AdminRoute>
+                <AdminActivitiesPage />
+              </AdminRoute>
+            }
+          />
           <Route
             path="/admin/settings"
             element={

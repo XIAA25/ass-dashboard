@@ -29,6 +29,12 @@ export type QueuePlayer = AllRequired<Omit<Schemas['QueuePlayerDto'], 'offerExpi
 /** The queue's admin settings (times in seconds). The board carries them too. */
 export type QueueSettings = AllRequired<Schemas['QueueSettingsDto']>
 
+/** An activity as the admin manages it, on or off. */
+export type Activity = AllRequired<Schemas['AdminActivityDto']>
+
+/** What the admin fills in for a new activity. */
+export type ActivityFields = Omit<Activity, 'id' | 'enabled'>
+
 export type ArcadeSession = AllRequired<Omit<Schemas['ArcadeSessionDto'], 'endedAt'>> & {
   endedAt: string | null
 }
