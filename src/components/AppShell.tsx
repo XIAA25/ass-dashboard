@@ -52,10 +52,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
             <HeaderLink to="/">Board</HeaderLink>
             <HeaderLink to="/dinner">Dinner</HeaderLink>
+            {me?.metaGameOptIn && <HeaderLink to="/achievements">Achievements</HeaderLink>}
             {admin && (
               <>
                 <HeaderLink to="/admin/activities">Activities</HeaderLink>
-                <HeaderLink to="/admin/achievements">Achievements</HeaderLink>
                 <HeaderLink to="/admin/players">Players</HeaderLink>
                 <HeaderLink to="/admin/settings">Settings</HeaderLink>
                 <HeaderLink to="/admin/branding">Branding</HeaderLink>
@@ -94,6 +94,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 >
                   Dinner
                 </MenuItem>
+                {me?.metaGameOptIn && (
+                  <MenuItem
+                    onSelect={() => {
+                      close()
+                      navigate('/achievements')
+                    }}
+                  >
+                    Achievements
+                  </MenuItem>
+                )}
                 {admin && (
                   <>
                     <MenuItem

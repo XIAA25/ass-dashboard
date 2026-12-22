@@ -20,7 +20,7 @@ import { brandVariables } from '../theme/branding'
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 /**
- * The admin brands the installation: name, primary and secondary colours, logo (DESIGN.md, Brand). The preview
+ * The admin brands the installation: name, primary and secondary colours, the currency's name, logo (DESIGN.md, Brand). The preview
  * shows the unsaved values in both themes, on its own boxes only (the brand variables and the theme are set on
  * them), so the rest of the app does not change until saving.
  */
@@ -36,6 +36,7 @@ function BrandingForm({ saved }: { saved: Branding }) {
   const [name, setName] = useState(saved.name)
   const [primary, setPrimary] = useState(saved.primaryColor)
   const [secondary, setSecondary] = useState(saved.secondaryColor)
+  const [currencyName, setCurrencyName] = useState(saved.currencyName)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [savedMessage, setSavedMessage] = useState(false)
@@ -45,7 +46,8 @@ function BrandingForm({ saved }: { saved: Branding }) {
     setName(saved.name)
     setPrimary(saved.primaryColor)
     setSecondary(saved.secondaryColor)
-  }, [saved.name, saved.primaryColor, saved.secondaryColor])
+    setCurrencyName(saved.currencyName)
+  }, [saved.name, saved.primaryColor, saved.secondaryColor, saved.currencyName])
 
   const valid = HEX_COLOR.test(primary) && HEX_COLOR.test(secondary)
   const preview = {
@@ -71,7 +73,7 @@ function BrandingForm({ saved }: { saved: Branding }) {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    void run(() => updateBranding(name, primary, secondary))
+    void run(() => updateBranding(name, primary, secondary, currencyName))
   }
 
   function handleLogoChosen(event: ChangeEvent<HTMLInputElement>) {
@@ -114,8 +116,17 @@ function BrandingForm({ saved }: { saved: Branding }) {
               value={secondary}
               onChange={setSecondary}
             />
+            <TextField
+              id="branding-currency"
+              label="Currency name"
+              hint="1 to 30 characters. What achievements pay, shown after the amount: 300 coins."
+              value={currencyName}
+              maxLength={30}
+              onChange={(event) => setCurrencyName(event.target.value)}
+              required
+            />
             <Button type="submit" disabled={busy || !valid}>
-              Save name and colours
+              Save
             </Button>
           </form>
 

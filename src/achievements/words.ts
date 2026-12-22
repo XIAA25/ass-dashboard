@@ -1,4 +1,10 @@
-import type { AchievementRuleFields, AchievementScope, AchievementStatistic, Activity } from '../api/types'
+import type {
+  AchievementProgress,
+  AchievementRuleFields,
+  AchievementScope,
+  AchievementStatistic,
+  Activity,
+} from '../api/types'
 
 export const STATISTIC_WORDS: Record<AchievementStatistic, string> = {
   CYCLES: 'Cycles',
@@ -21,4 +27,22 @@ export function ruleSentence(
   const activity = activities.find((one) => one.id === activityId)?.name
   const where = scope === null ? '' : ` on ${activity ?? SCOPE_WORDS[scope]}`
   return `${STATISTIC_WORDS[statistic]}${where} reach ${levels.map((level) => level.threshold).join(' / ')}`
+}
+
+const UNIT_WORDS: Record<AchievementStatistic, string> = {
+  CYCLES: 'cycles',
+  TOTAL_HOURS: 'hours',
+  DIFFERENT_ACTIVITIES: 'activities',
+}
+
+/** What a player's line counts: "Cycles on maimai". */
+export function progressSubject({ statistic, scope, activityName }: AchievementProgress): string {
+  return scope === null
+    ? STATISTIC_WORDS[statistic]
+    : `${STATISTIC_WORDS[statistic]} on ${activityName ?? SCOPE_WORDS[scope]}`
+}
+
+/** "2 of 3 cycles" */
+export function progressWords(value: number, threshold: number, statistic: AchievementStatistic): string {
+  return `${value} of ${threshold} ${UNIT_WORDS[statistic]}`
 }

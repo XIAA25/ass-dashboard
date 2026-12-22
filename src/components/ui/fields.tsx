@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const CONTROL =
-  'h-11 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:ring-2 focus:ring-secondary-soft'
+  'h-11 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:ring-2 focus:ring-secondary-soft disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-2 disabled:text-fg-subtle'
 
 export function TextField({
   label,

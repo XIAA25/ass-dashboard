@@ -25,7 +25,7 @@ export function AdminAchievementsPage() {
     setBusy(true)
     setError(null)
     try {
-      await updateAchievementRule({ ...rule, enabled })
+      await updateAchievementRule(rule.id, { ...rule, enabled })
     } catch (failed) {
       setError(failed)
     } finally {

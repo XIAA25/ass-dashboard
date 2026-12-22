@@ -14,6 +14,7 @@ export const DEFAULT_BRANDING: Branding = {
   name: 'Arcade Scheduling System',
   primaryColor: '#2563eb',
   secondaryColor: '#5b4bff',
+  currencyName: 'coins',
   logoUrl: null,
 }
 
@@ -49,6 +50,8 @@ export function rememberedBranding(): Branding {
         secondaryColor: HEX_COLOR.test(stored.secondaryColor ?? '')
           ? (stored.secondaryColor as string)
           : DEFAULT_BRANDING.secondaryColor,
+        currencyName:
+          typeof stored.currencyName === 'string' ? stored.currencyName : DEFAULT_BRANDING.currencyName,
         logoUrl: typeof stored.logoUrl === 'string' ? stored.logoUrl : null,
       }
     }

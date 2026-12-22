@@ -100,6 +100,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `SelectField`             | Like `TextField`, for a choice from a fixed list: the device's own picker                 | The hint says what the choice means                                                               |
 | `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
+| `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
 | `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                                                      |
 | `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                                                         |
 | `Spinner`                 | Ring in `primary`                                                                         | With a label                                                                                      |
@@ -108,7 +109,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 - Page: `bg`, content `max-width` 1120 px, 16 px side padding on phones, 24 px from `sm`.
 - Header: 56 px on phones, 64 px from `sm`, `surface` with a bottom border: logo and name, then navigation
-  (from `lg`: Board and Dinner, and the admin's pages), then the theme and account menus. Below `lg` the pages are
+  (from `lg`: Board, Dinner, Achievements with the meta-game on, and the admin's pages), then the theme and account menus. Below `lg` the pages are
   in the account menu, and the logo leads to the board.
 - Board: one column on phones, two from `sm`, three from `lg`. Cards in a row are the **same height**
   (grid `stretch`); inside a card, "Up next" and the button sit at the bottom (`margin-top: auto`), so they line
@@ -130,7 +131,9 @@ Manage achievements is the same kind of list; the detail line is the achievement
 ("Cycles on any activity reach 1 / 3 / 10 · pays 100 / 200 / 500"). Its sheet asks for the parts of that sentence: what
 counts, where (one activity, any activity, all activities together, with a hint on what that means), and one row per
 level with what to reach, its reward and a button to remove it. Once complete, the sentence they make shows at the end
-on `secondary-soft`. Numbers in a row of two use `TextField`, sharing the width, instead of `NumberField`. Switching one off
+on `secondary-soft`, and under it what saving unlocks and pays at once, asked from the server; the button waits for that
+answer. Once somebody has the achievement, a note says so, and what it counts and the levels they have are disabled. The
+page is reached from "Manage" on the Achievements page and from the account menu, not from the header. Numbers in a row of two use `TextField`, sharing the width, instead of `NumberField`. Switching one off
 doesn't ask first: nobody loses anything.
 
 Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
@@ -160,6 +163,14 @@ my order"; "Back to alphabetical" removes the player's order.
 "Discord messages" in the account menu, only when the arcade has a bot. One field for the player's Discord user ID,
 where to find it in three steps on `surface-2`, and one primary button: "Turn on", or "Save" once they are on. The
 subtitle says whether they are on; "Turn off" (ghost) appears only then.
+
+### Achievements
+
+A player's own page: the title with their balance under it (and "Manage" beside it for an admin), a "Sort by" field, then
+one card with **every** achievement open in a list. A row has the name with the next reward (`secondary-ink`), what it
+counts with the progress in words ("2 of 3 cycles"), a `ProgressBar` to the next level, and the levels already unlocked.
+With "any activity" there is a row per activity. With nothing left to unlock, the reward and the bar are gone. With the
+meta-game off, one line says so, with one button that opens the meta-game sheet.
 
 ### Meta-game sheet
 

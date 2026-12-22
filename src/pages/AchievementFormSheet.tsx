@@ -1,9 +1,23 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { achievementKeys, createAchievementRule, updateAchievementRule } from '../api/achievements'
+import {
+  achievementKeys,
+  createAchievementRule,
+  updateAchievementRule,
+  useAchievementPreview,
+} from '../api/achievements'
+import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
-import type { AchievementRule, AchievementScope, AchievementStatistic, Activity } from '../api/types'
+import type {
+  AchievementPreview,
+  AchievementRule,
+  AchievementScope,
+  AchievementStatistic,
+  Activity,
+} from '../api/types'
 import { ruleSentence, SCOPE_WORDS, STATISTIC_WORDS } from '../achievements/words'
+import { useDebounced } from '../lib/useDebounced'
+import { DEFAULT_BRANDING } from '../theme/branding'
 import { Button, CloseIcon, ErrorMessage, IconButton, SelectField, Sheet, TextField } from '../components/ui'
 
 const FORM_ID = 'achievement-form'
@@ -30,13 +44,16 @@ const SCOPE_HINTS: Record<AchievementScope, string> = {
 interface LevelFields {
   threshold: string
   reward: string
+  /** Somebody has this level: it stays, and only its reward can change. */
+  fixed: boolean
 }
 
-const EMPTY_LEVEL: LevelFields = { threshold: '', reward: '' }
+const EMPTY_LEVEL: LevelFields = { threshold: '', reward: '', fixed: false }
 
 /**
  * Adds an achievement, or edits one (DESIGN.md, Admin pages): the parts of a sentence, and the sentence they make.
- * On/off is the switch in the list. The backend checks everything again and words any refusal.
+ * On/off is the switch in the list. Before saving, the backend says what it unlocks and pays: that can't be undone. It
+ * also checks everything again and words any refusal.
  */
 export function AchievementFormSheet({
   rule,
@@ -55,12 +72,15 @@ export function AchievementFormSheet({
   const [scope, setScope] = useState<AchievementScope>(rule?.scope ?? 'ANY_ACTIVITY')
   const [activityId, setActivityId] = useState<number | null>(rule?.activityId ?? null)
   const [levels, setLevels] = useState<LevelFields[]>(
-    rule?.levels.map((level) => ({ threshold: String(level.threshold), reward: String(level.reward) })) ?? [
-      EMPTY_LEVEL,
-    ],
+    rule?.levels.map((level) => ({
+      threshold: String(level.threshold),
+      reward: String(level.reward),
+      fixed: rule.unlockedThresholds.includes(level.threshold),
+    })) ?? [EMPTY_LEVEL],
   )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
 
   const scoped = statistic !== 'DIFFERENT_ACTIVITIES'
   const oneActivity = scoped && scope === 'ONE_ACTIVITY'
@@ -76,6 +96,13 @@ export function AchievementFormSheet({
     levels: levels.map((level) => ({ threshold: Number(level.threshold), reward: Number(level.reward) })),
   }
 
+  // As text, because two objects with the same content are not equal, and the wait would start over on every render.
+  const wanted = complete ? JSON.stringify(fields) : null
+  const settled = useDebounced(wanted)
+  const preview = useAchievementPreview(rule?.id ?? null, settled === null ? null : JSON.parse(settled))
+  const previewing = wanted !== settled || preview.isFetching
+  const somebodyHasIt = rule !== null && rule.unlockedThresholds.length > 0
+
   function changeLevel(index: number, change: Partial<LevelFields>) {
     setLevels(levels.map((level, position) => (position === index ? { ...level, ...change } : level)))
   }
@@ -85,7 +112,7 @@ export function AchievementFormSheet({
     setBusy(true)
     setError(null)
     try {
-      if (rule) await updateAchievementRule({ ...rule, ...fields })
+      if (rule) await updateAchievementRule(rule.id, { ...fields, enabled: rule.enabled })
       else await createAchievementRule(fields)
       // Awaited, so the list already shows the change when the sheet closes.
       await queryClient.invalidateQueries({ queryKey: achievementKeys.rules })
@@ -103,7 +130,7 @@ export function AchievementFormSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || !complete}>
+          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || !complete || previewing}>
             {rule ? 'Save changes' : 'Add the achievement'}
           </Button>
         </>
@@ -119,10 +146,17 @@ export function AchievementFormSheet({
           autoComplete="off"
           onChange={(event) => setName(event.target.value)}
         />
+        {somebodyHasIt && (
+          <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
+            Players already have this achievement, so what it counts and the levels they unlocked are fixed. A
+            new reward only counts for later unlocks.
+          </p>
+        )}
         <SelectField
           id="achievement-statistic"
           label="What counts"
           options={STATISTICS}
+          disabled={somebodyHasIt}
           value={statistic}
           onChange={(event) => setStatistic(event.target.value as AchievementStatistic)}
         />
@@ -131,6 +165,7 @@ export function AchievementFormSheet({
             id="achievement-scope"
             label="Where"
             options={SCOPES}
+            disabled={somebodyHasIt}
             hint={SCOPE_HINTS[scope]}
             value={scope}
             onChange={(event) => setScope(event.target.value as AchievementScope)}
@@ -140,6 +175,7 @@ export function AchievementFormSheet({
           <SelectField
             id="achievement-activity"
             label="Activity"
+            disabled={somebodyHasIt}
             // The ones that are on, and the chosen one even when it is off.
             options={[
               { value: '', label: 'Choose an activity' },
@@ -170,6 +206,7 @@ export function AchievementFormSheet({
                   inputMode="numeric"
                   min={1}
                   required
+                  disabled={level.fixed}
                   value={level.threshold}
                   onChange={(event) => changeLevel(index, { threshold: event.target.value })}
                 />
@@ -189,7 +226,7 @@ export function AchievementFormSheet({
               <IconButton
                 type="button"
                 label={`Remove level ${index + 1}`}
-                disabled={levels.length === 1}
+                disabled={levels.length === 1 || level.fixed}
                 onClick={() => setLevels(levels.filter((_, position) => position !== index))}
               >
                 <CloseIcon size={18} />
@@ -203,11 +240,35 @@ export function AchievementFormSheet({
           )}
         </div>
         {complete && (
-          <p role="status" className="rounded-xl bg-secondary-soft px-3 py-2.5 text-[15px] text-fg">
-            {ruleSentence(fields, activities)}.
-          </p>
+          <div role="status" className="flex flex-col gap-1 rounded-xl bg-secondary-soft px-3 py-2.5 text-fg">
+            <p className="text-[15px]">{ruleSentence(fields, activities)}.</p>
+            {previewing ? (
+              <p className="text-[13px]">Checking who already reached it…</p>
+            ) : (
+              // Refused, for example two equal levels: saving shows the reason.
+              preview.data && (
+                <p className="text-[13px]">
+                  {previewSentence(preview.data, rule === null || rule.enabled, currencyName)}
+                </p>
+              )
+            )}
+          </div>
         )}
       </form>
     </Sheet>
+  )
+}
+
+function previewSentence(
+  { achievements, players, reward }: AchievementPreview,
+  enabled: boolean,
+  currencyName: string,
+): string {
+  const when = enabled ? 'Saving' : 'Switching it on'
+  if (achievements === 0) return `${when} unlocks nothing yet: nobody has reached a new level.`
+  return (
+    `${when} unlocks ${achievements.toLocaleString()} ${achievements === 1 ? 'achievement' : 'achievements'} at once ` +
+    `for ${players.toLocaleString()} ${players === 1 ? 'player' : 'players'}, and pays ` +
+    `${reward.toLocaleString()} ${currencyName} in total. This can't be undone.`
   )
 }

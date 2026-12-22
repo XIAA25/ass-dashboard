@@ -3,6 +3,7 @@ import { AdminRoute, AuthGate } from './auth/AuthGate'
 import { BoardPage } from './board/BoardPage'
 import { AppShell } from './components/AppShell'
 import { DinnerPage } from './dinner/DinnerPage'
+import { AchievementsPage } from './pages/AchievementsPage'
 import { AdminAchievementsPage } from './pages/AdminAchievementsPage'
 import { AdminActivitiesPage } from './pages/AdminActivitiesPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
@@ -26,6 +27,7 @@ export function App() {
         <Route element={<LoggedIn />}>
           <Route path="/" element={<BoardPage />} />
           <Route path="/dinner" element={<DinnerPage />} />
+          <Route path="/achievements" element={<AchievementsPage />} />
           <Route
             path="/admin/activities"
             element={

@@ -177,11 +177,14 @@ try {
   await adminPage.getByLabel('Arcade name').fill(name)
   await primaryField.fill('#f97316')
   await secondaryField.fill('#0ea5e9')
-  await adminPage.getByRole('button', { name: 'Save name and colours' }).click()
+  await adminPage.getByLabel('Currency name').fill('burgers')
+  await adminPage.getByRole('button', { name: 'Save', exact: true }).click()
   await adminPage.getByText('Saved. Everyone sees it on their next refresh.').waitFor()
   await waitForVar(adminPage, '--brand-primary', '#f97316')
   await adminPage.waitForFunction((expected) => document.title === expected, name)
   check('saving applies the primary colour everywhere', true)
+  const currency = (await (await adminApi.get(`${BASE}/api/branding`)).json()).currencyName
+  check('saving stores the name of the currency', currency === 'burgers', currency)
   check(
     'saving applies the secondary colour everywhere',
     (await cssVar(adminPage, '--brand-secondary')).toLowerCase() === '#0ea5e9',
@@ -204,7 +207,7 @@ try {
     await adminPage.locator('header').innerText(),
   )
   await primaryField.fill('#1e1b4b')
-  await adminPage.getByRole('button', { name: 'Save name and colours' }).click()
+  await adminPage.getByRole('button', { name: 'Save', exact: true }).click()
   await waitForVar(adminPage, '--brand-primary', '#1e1b4b')
   check(
     'text on a dark colour is white',
@@ -212,7 +215,7 @@ try {
     await cssVar(adminPage, '--brand-on-primary'),
   )
   await primaryField.fill('#f97316')
-  await adminPage.getByRole('button', { name: 'Save name and colours' }).click()
+  await adminPage.getByRole('button', { name: 'Save', exact: true }).click()
   await waitForVar(adminPage, '--brand-primary', '#f97316')
 
   // Logo: refused when not an image, shown and used as the tab icon when it is.
@@ -398,6 +401,7 @@ try {
       name: original.name,
       primaryColor: original.primaryColor,
       secondaryColor: original.secondaryColor,
+      currencyName: original.currencyName,
     },
   })
   if (!restored.ok()) console.log(`  WARNING: the branding could not be put back (HTTP ${restored.status()})`)

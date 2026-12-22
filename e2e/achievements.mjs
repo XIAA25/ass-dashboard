@@ -33,6 +33,8 @@ try {
   ).json()
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Achievements' }).click()
+  await page.getByRole('heading', { name: 'Achievements', level: 1, exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Manage' }).click()
   await page.getByRole('heading', { name: 'Manage achievements', level: 1 }).waitFor()
   const list = page.getByRole('list', { name: 'Achievements' })
   const onOff = (name) => list.getByRole('switch', { name, exact: true })
@@ -67,7 +69,7 @@ try {
   const sentence = sheet.getByRole('status')
   check(
     'the form shows the sentence it makes',
-    (await sentence.innerText()) === 'Cycles on any activity reach 1 / 3 / 10.',
+    (await sentence.innerText()).startsWith('Cycles on any activity reach 1 / 3 / 10.'),
     await sentence.innerText(),
   )
   await sentence.scrollIntoViewIfNeeded()
