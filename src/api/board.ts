@@ -6,7 +6,7 @@ export const boardKeys = {
   board: ['board'] as const,
 }
 
-/** How often the board is read. Each read costs the backend a fixed 9 queries (ADR-008). */
+/** How often the board is read. Each read costs the backend a fixed 10 queries (ADR-008). */
 export const BOARD_POLL_INTERVAL_MS = 2000
 
 /**
@@ -21,6 +21,11 @@ export function useBoard() {
     refetchIntervalInBackground: true,
     staleTime: 0,
   })
+}
+
+/** The player's own order of the activities, first to last; an empty list goes back to sorted by name. */
+export function saveActivityOrder(activityIds: number[]): Promise<void> {
+  return apiVoid('/activities/order', { method: 'PUT', json: { activityIds } })
 }
 
 export type QueueAction = 'join' | 'leave' | 'accept' | 'skip' | 'done'

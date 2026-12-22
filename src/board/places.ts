@@ -16,7 +16,7 @@ export function placeIn(activity: BoardActivity, userId: number): Place | null {
   return null
 }
 
-/** Every queue the player is in, in board order (activities sorted by name). */
+/** Every queue the player is in, in board order (the player's own order of the activities). */
 export function placesOf(board: Board, userId: number): Place[] {
   return board.activities
     .map((activity) => placeIn(activity, userId))

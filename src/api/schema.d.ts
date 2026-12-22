@@ -75,6 +75,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/activities/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the order in which you see the activities on the board
+         * @description Replaces your whole order. Activities you leave out come last, sorted by name
+         */
+        put: operations["updateActivityOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/authentication/register": {
         parameters: {
             query?: never;
@@ -510,7 +530,7 @@ export interface paths {
         };
         /**
          * Every activity that is on with its queue, the pause, the session and the server's time
-         * @description Meant to be polled: its cost does not grow with the number of activities or players
+         * @description The activities come in the logged-in player's own order. Meant to be polled: its cost does not grow with the number of activities or players
          */
         get: operations["getBoard"];
         put?: never;
@@ -694,6 +714,17 @@ export interface components {
             /** Format: int32 */
             minimumCycleSeconds?: number;
             enabled?: boolean;
+        };
+        UpdateActivityOrderRequestDto: {
+            /**
+             * @description Activity ids, first to last, each at most once. Empty: back to sorted by name
+             * @example [
+             *       3,
+             *       1,
+             *       2
+             *     ]
+             */
+            activityIds: number[];
         };
         RegistrationRequestDto: {
             /**
@@ -1000,6 +1031,28 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AdminActivityDto"];
                 };
+            };
+        };
+    };
+    updateActivityOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateActivityOrderRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -7,6 +7,7 @@ import { isAdmin } from '../api/types'
 import { Banner, Button, ErrorMessage, Sheet, Spinner } from '../components/ui'
 import { serverTime, useTick } from '../lib/time'
 import { ActivityCard } from './ActivityCard'
+import { ActivityOrderSheet } from './ActivityOrderSheet'
 import { AdminEventBar } from './AdminEventBar'
 import { playingActivityOf, queuesOpen } from './places'
 import { PlayerPickerSheet } from './PlayerPickerSheet'
@@ -25,6 +26,7 @@ export function BoardPage() {
   const [detailsFor, setDetailsFor] = useState<number | null>(null)
   // The admin's player picker takes the place of the queue sheet of `detailsFor`.
   const [picking, setPicking] = useState(false)
+  const [arranging, setArranging] = useState(false)
   const [confirmDoneFor, setConfirmDoneFor] = useState<number | null>(null)
 
   // The login lapsed and could not be refreshed: back to the login screen.
@@ -69,25 +71,38 @@ export function BoardPage() {
       {data.activities.length === 0 ? (
         <Banner tone="info">No activity is open yet.</Banner>
       ) : (
-        <div className="grid items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {data.activities.map((activity) => (
-            <ActivityCard
-              key={activity.id}
-              activity={activity}
-              me={me.id}
-              now={now}
-              open={open}
-              busy={actions.busy}
-              error={detailsFor === activity.id ? null : actions.errorFor(activity.id)}
-              onAction={(action) => act(activity.id, action)}
-              onOpenDetails={() => {
-                setPicking(false)
-                setDetailsFor(activity.id)
-              }}
-            />
-          ))}
+        <div className="flex flex-col gap-2">
+          {data.activities.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setArranging(true)}
+              className="flex h-11 items-center self-end rounded-md px-1 text-[13px] font-semibold text-secondary-ink hover:underline"
+            >
+              Change the order
+            </button>
+          )}
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {data.activities.map((activity) => (
+              <ActivityCard
+                key={activity.id}
+                activity={activity}
+                me={me.id}
+                now={now}
+                open={open}
+                busy={actions.busy}
+                error={detailsFor === activity.id ? null : actions.errorFor(activity.id)}
+                onAction={(action) => act(activity.id, action)}
+                onOpenDetails={() => {
+                  setPicking(false)
+                  setDetailsFor(activity.id)
+                }}
+              />
+            ))}
+          </div>
         </div>
       )}
+
+      {arranging && <ActivityOrderSheet activities={data.activities} onClose={() => setArranging(false)} />}
 
       {detailsActivity && picking && (
         <PlayerPickerSheet

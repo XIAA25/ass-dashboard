@@ -87,7 +87,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | Component                 | What it is                                                                                | Rules                                                                                             |
 | ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `Button`                  | `primary`, `secondary` (outlined), `ghost`, `danger`; sizes `md` (44 px) and `lg` (52 px) | One `primary` per card, sheet or form                                                             |
-| `IconButton`              | A 40 px square button with an icon                                                        | Always an `aria-label`                                                                            |
+| `IconButton`              | A 44 px square button with an icon                                                        | Always an `aria-label`                                                                            |
 | `Chip`                    | `caught-up` (secondary), `priority` (primary), `neutral`                                  | Only for what changes a player's place                                                            |
 | `Avatar`                  | Initials in a circle                                                                      | `secondary-soft` for the logged-in player, `surface-2` for others                                 |
 | `SeatDots`                | One dot per seat: filled = taken, ring = free                                             | Always with an `aria-label` ("2 of 3 seats taken")                                                |
@@ -122,6 +122,13 @@ Activities is a list to manage, not a form: the title with "Add an activity" bes
 "Off" in its detail line. Adding and editing open a sheet with the fields; on/off is only in the list. Switching off
 asks first **only when someone is on the activity**, and says what happens to them ("2 plays end and 3 players leave
 the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled.
+
+### Order sheet
+
+Each player arranges their own board: "Change the order", a quiet link at the right above the cards (hidden with one
+activity), opens a sheet with the activities numbered and an up and a down `IconButton` on each. Nothing changes until
+"Save my order"; "Back to alphabetical" removes the player's order. No dragging: it fights with scrolling on a phone
+and leaves out the keyboard.
 
 ### Activity card (fixed structure)
 

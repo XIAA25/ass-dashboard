@@ -55,6 +55,12 @@ export const ArrowUpIcon = (props: IconProps) => (
   </Svg>
 )
 
+export const ArrowDownIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M12 5v14M5 12l7 7 7-7" />
+  </Svg>
+)
+
 export const ChevronRightIcon = (props: IconProps) => (
   <Svg {...props}>
     <path d="M9 6l6 6-6 6" />
