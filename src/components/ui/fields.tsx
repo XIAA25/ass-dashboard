@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const CONTROL =
   'h-11 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:ring-2 focus:ring-secondary-soft'
@@ -33,6 +33,36 @@ export function TextArea({
         {label}
       </label>
       <textarea id={id} rows={3} className={`${CONTROL} h-auto py-2.5`} {...props} />
+      {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
+    </div>
+  )
+}
+
+/** A choice from a short fixed list: the device's own picker, which works best on a phone. */
+export function SelectField({
+  label,
+  id,
+  hint,
+  options,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & {
+  label: string
+  id: string
+  hint?: string
+  options: { value: string; label: string }[]
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
+        {label}
+      </label>
+      <select id={id} className={CONTROL} {...props}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
       {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
     </div>
   )

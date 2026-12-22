@@ -97,6 +97,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                                                         |
 | `TextArea`                | Like `TextField`, for a few lines of text                                                 | The hint says what to write                                                                       |
 | `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                                                  |
+| `SelectField`             | Like `TextField`, for a choice from a fixed list: the device's own picker                 | The hint says what the choice means                                                               |
 | `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
 | `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                                                      |
@@ -124,6 +125,13 @@ Activities is a list to manage, not a form: the title with "Add an activity" bes
 "Off" in its detail line. Adding and editing open a sheet with the fields; on/off is only in the list. Switching off
 asks first **only when someone is on the activity**, and says what happens to them ("2 plays end and 3 players leave
 the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled.
+
+Manage achievements is the same kind of list; the detail line is the achievement as a sentence, with what it pays
+("Cycles on any activity reach 1 / 3 / 10 · pays 100 / 200 / 500"). Its sheet asks for the parts of that sentence: what
+counts, where (one activity, any activity, all activities together, with a hint on what that means), and one row per
+level with what to reach, its reward and a button to remove it. Once complete, the sentence they make shows at the end
+on `secondary-soft`. Numbers in a row of two use `TextField`, sharing the width, instead of `NumberField`. Switching one off
+doesn't ask first: nobody loses anything.
 
 Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
 what the admin can do for that person: a reset code, and "Ban this player", which asks first and says what happens.

@@ -55,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {admin && (
               <>
                 <HeaderLink to="/admin/activities">Activities</HeaderLink>
+                <HeaderLink to="/admin/achievements">Achievements</HeaderLink>
                 <HeaderLink to="/admin/players">Players</HeaderLink>
                 <HeaderLink to="/admin/settings">Settings</HeaderLink>
                 <HeaderLink to="/admin/branding">Branding</HeaderLink>
@@ -102,6 +103,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                       }}
                     >
                       Activities
+                    </MenuItem>
+                    <MenuItem
+                      onSelect={() => {
+                        close()
+                        navigate('/admin/achievements')
+                      }}
+                    >
+                      Manage achievements
                     </MenuItem>
                     <MenuItem
                       onSelect={() => {
@@ -189,7 +198,7 @@ function HeaderLink({ to, children }: { to: string; children: ReactNode }) {
       to={to}
       end
       className={({ isActive }) =>
-        `inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+        `inline-flex h-9 items-center rounded-xl px-3.5 whitespace-nowrap text-sm font-semibold transition-colors ${
           isActive ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
         }`
       }
