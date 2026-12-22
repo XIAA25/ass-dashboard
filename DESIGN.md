@@ -95,6 +95,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `Sheet`                   | A bottom sheet on phones, a centred dialog from `sm` up                                   | Title, body, actions at the bottom; Escape and the backdrop close it (Escape: the top sheet only) |
 | `Menu`                    | A small popover list (theme, account)                                                     | Closes on choice, Escape and outside click                                                        |
 | `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                                                         |
+| `TextArea`                | Like `TextField`, for a few lines of text                                                 | The hint says what to write                                                                       |
 | `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                                                  |
 | `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
@@ -106,7 +107,8 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 - Page: `bg`, content `max-width` 1120 px, 16 px side padding on phones, 24 px from `sm`.
 - Header: 56 px on phones, 64 px from `sm`, `surface` with a bottom border: logo and name, then navigation
-  (admins), then the theme and account menus.
+  (from `lg`: Board and Dinner, and the admin's pages), then the theme and account menus. Below `lg` the pages are
+  in the account menu, and the logo leads to the board.
 - Board: one column on phones, two from `sm`, three from `lg`. Cards in a row are the **same height**
   (grid `stretch`); inside a card, "Up next" and the button sit at the bottom (`margin-top: auto`), so they line
   up across the row.
@@ -115,7 +117,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
 with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
-groups its fields by feature, one card each ("Queue" for now); each field's hint says what it does and its range.
+groups its fields by feature, one card each ("Queue", "Dinner"); each field's hint says what it does and its range.
 
 Activities is a list to manage, not a form: the title with "Add an activity" beside it, then one card with a
 `ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
@@ -196,6 +198,23 @@ field, then every account with where they are now ("Playing Wacca", "#2 in line 
 Players already in this queue are disabled. The picked one is tinted `secondary-soft`. At the bottom: "Add to the
 queue" (primary) and "Set playing now", disabled when every seat is taken, with one line saying so, or saying which
 play it ends.
+
+### Dinner
+
+One page for everyone, "Dinner", with at most one poll. The line under the title says what is open, until what time and
+how long that still is. Then, as cards:
+
+1. **The admin's**: start a poll, end the current phase, hide it from players or show it. Starting and ending ask first.
+2. **What you can do now**: while voting, every restaurant as a row; tapping gives it the next rank ("1st", "2nd",
+   "3rd", in `primary`), tapping again takes it away. While ordering, the shortlist to choose from and a `TextArea`.
+   Both show what you answered before, and can be changed until the phase ends. "I don't want food" (ghost) is not
+   final either: voting or ordering undoes it.
+3. **Orders** (from ordering on): grouped **by restaurant**, ready to read out on the phone, with how many ordered and
+   who still has to.
+4. **Points**: a `ListRow` per restaurant with points; opening it shows who chose it first, second and third.
+5. **Restaurants** (admin): a list to manage, like Activities. Off: not in the next poll.
+
+On the board, one `Banner` while a poll runs says what to do, until when, with a link. Not for someone who wants no food.
 
 ### "Your turn"
 

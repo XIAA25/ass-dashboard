@@ -1,12 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useState } from 'react'
 import { useMe } from '../api/auth'
 import { useBoard } from '../api/board'
-import { isUnauthorized, toUserMessage } from '../api/errors'
-import { forgetUser } from '../api/queryClient'
+import { toUserMessage } from '../api/errors'
 import { isAdmin } from '../api/types'
+import { useLoginLapsed } from '../auth/useLoginLapsed'
 import { Banner, Button, ErrorMessage, Sheet, Spinner } from '../components/ui'
+import { DinnerBanner } from '../dinner/DinnerBanner'
 import { serverTime, useTick } from '../lib/time'
 import { ActivityCard } from './ActivityCard'
 import { ActivityOrderSheet } from './ActivityOrderSheet'
@@ -24,21 +23,13 @@ export function BoardPage() {
   const board = useBoard()
   const actions = useQueueActions()
   const tick = useTick()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [detailsFor, setDetailsFor] = useState<number | null>(null)
   // The admin's player picker takes the place of the queue sheet of `detailsFor`.
   const [picking, setPicking] = useState(false)
   const [arranging, setArranging] = useState(false)
   const [confirmDoneFor, setConfirmDoneFor] = useState<number | null>(null)
 
-  // The login lapsed and could not be refreshed, or the player was banned: back to the login screen.
-  useEffect(() => {
-    if (board.isError && isUnauthorized(board.error)) {
-      forgetUser(queryClient)
-      navigate('/login', { replace: true })
-    }
-  }, [board.isError, board.error, queryClient, navigate])
+  useLoginLapsed(board.error)
 
   if (!me) return null
   if (board.isPending) return <Spinner label="Loading the queues…" />
@@ -73,6 +64,7 @@ export function BoardPage() {
       {board.isError && (
         <ErrorMessage>{toUserMessage(board.error)} Showing the last known state.</ErrorMessage>
       )}
+      <DinnerBanner me={me.id} />
       <StatusBlock board={data} me={me.id} now={now} />
       {data.activities.length === 0 ? (
         <Banner tone="info">No activity is open yet.</Banner>

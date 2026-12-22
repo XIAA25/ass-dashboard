@@ -5,6 +5,7 @@ import { toUserMessage } from '../api/errors'
 import { settingsKeys, updateQueueSettings, useQueueSettings } from '../api/settings'
 import type { QueueSettings } from '../api/types'
 import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
+import { DinnerSettingsCard } from './DinnerSettingsCard'
 
 const WHOLE_NUMBER = /^\d+$/
 
@@ -22,7 +23,7 @@ function toDraft(settings: QueueSettings): Draft {
   }
 }
 
-/** The admin's settings (DESIGN.md, Admin pages), one card per feature. For now: the queue. */
+/** The admin's settings (DESIGN.md, Admin pages), one card per feature. */
 export function AdminSettingsPage() {
   const settings = useQueueSettings()
   return (
@@ -38,6 +39,7 @@ export function AdminSettingsPage() {
       ) : (
         <QueueSettingsForm saved={settings.data} />
       )}
+      <DinnerSettingsCard />
     </div>
   )
 }

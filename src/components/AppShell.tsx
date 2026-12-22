@@ -47,10 +47,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/" aria-label="Board" className="min-w-0 rounded-lg">
             <BrandMark name={branding.name} logoUrl={branding.logoUrl} />
           </Link>
-          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 sm:flex">
+          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
+            <HeaderLink to="/">Board</HeaderLink>
+            <HeaderLink to="/dinner">Dinner</HeaderLink>
             {admin && (
               <>
-                <HeaderLink to="/">Board</HeaderLink>
                 <HeaderLink to="/admin/activities">Activities</HeaderLink>
                 <HeaderLink to="/admin/players">Players</HeaderLink>
                 <HeaderLink to="/admin/settings">Settings</HeaderLink>
@@ -58,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </>
             )}
           </nav>
-          <span className="flex-1 sm:hidden" />
+          <span className="flex-1 lg:hidden" />
           <Menu label="Theme" button={THEMES.find((option) => option.value === theme)?.icon}>
             {(close) =>
               THEMES.map((option) => (
@@ -82,6 +83,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <p className="px-3 pt-2 pb-1 text-[13px] text-fg-subtle">
                   Logged in as <span className="font-semibold text-fg">{me?.username}</span>
                 </p>
+                <MenuItem
+                  onSelect={() => {
+                    close()
+                    navigate('/dinner')
+                  }}
+                >
+                  Dinner
+                </MenuItem>
                 {admin && (
                   <>
                     <MenuItem
