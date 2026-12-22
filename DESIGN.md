@@ -123,6 +123,18 @@ Activities is a list to manage, not a form: the title with "Add an activity" bes
 asks first **only when someone is on the activity**, and says what happens to them ("2 plays end and 3 players leave
 the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled.
 
+Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
+what the admin can do for that person.
+
+### Passwords
+
+A new password is always typed twice; when the two differ, a line in `danger-ink` says so and the button stays
+disabled. "Change my password" (account menu) also asks for the current one, and ends on a short "Password changed".
+"Forgot your password?" (under the login button) asks for the username, the admin's **reset code** and a new password,
+then logs in. The admin creates the code from the player's sheet: large and monospaced on `surface-2`, selected whole
+with one tap, with how long it works and a warning to send it privately. No copy button: browsers only allow it over
+HTTPS.
+
 ### Order sheet
 
 Each player arranges their own board: "Change the order", a quiet link at the right above the cards (hidden with one

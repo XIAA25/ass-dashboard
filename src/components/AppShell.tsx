@@ -7,6 +7,7 @@ import { useDiscordSettings } from '../api/discord'
 import { isAdmin } from '../api/types'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { useThemePreference, type ThemePreference } from '../theme/theme'
+import { ChangePasswordSheet } from './ChangePasswordSheet'
 import { DiscordSheet } from './DiscordSheet'
 import { Avatar, BrandMark, DeviceIcon, Menu, MenuItem, MoonIcon, SunIcon } from './ui'
 
@@ -21,6 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe().data
   const branding = useBranding().data ?? DEFAULT_BRANDING
   const discord = useDiscordSettings().data
+  const [changingPassword, setChangingPassword] = useState(false)
   const [discordOpen, setDiscordOpen] = useState(false)
   const [theme, setTheme] = useThemePreference()
   const queryClient = useQueryClient()
@@ -49,6 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <>
                 <HeaderLink to="/">Board</HeaderLink>
                 <HeaderLink to="/admin/activities">Activities</HeaderLink>
+                <HeaderLink to="/admin/players">Players</HeaderLink>
                 <HeaderLink to="/admin/settings">Settings</HeaderLink>
                 <HeaderLink to="/admin/branding">Branding</HeaderLink>
               </>
@@ -91,6 +94,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <MenuItem
                       onSelect={() => {
                         close()
+                        navigate('/admin/players')
+                      }}
+                    >
+                      Players
+                    </MenuItem>
+                    <MenuItem
+                      onSelect={() => {
+                        close()
                         navigate('/admin/settings')
                       }}
                     >
@@ -119,6 +130,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <MenuItem
                   onSelect={() => {
                     close()
+                    setChangingPassword(true)
+                  }}
+                >
+                  Change my password
+                </MenuItem>
+                <MenuItem
+                  onSelect={() => {
+                    close()
                     void handleLogout()
                   }}
                 >
@@ -130,6 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-4 sm:px-6 sm:py-6">{children}</main>
+      {changingPassword && <ChangePasswordSheet onClose={() => setChangingPassword(false)} />}
       {discordOpen && discord && (
         <DiscordSheet savedId={discord.discordUserId} onClose={() => setDiscordOpen(false)} />
       )}

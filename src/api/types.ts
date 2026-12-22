@@ -13,6 +13,9 @@ type AllRequired<T> = { [K in keyof T]-?: NonNullable<T[K]> }
 
 export type User = AllRequired<Schemas['UserDto']>
 
+/** A new reset code: shown to the admin once. */
+export type PasswordResetCode = AllRequired<Schemas['PasswordResetCodeDto']>
+
 /** `discordUserId` is null when the user gets no messages; `available` is false in an arcade without a bot. */
 export type DiscordSettings = AllRequired<Omit<Schemas['DiscordSettingsDto'], 'discordUserId'>> & {
   discordUserId: string | null
