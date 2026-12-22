@@ -56,6 +56,11 @@ export function LoginPage() {
         <Button type="submit" size="lg" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </Button>
+        <p className="text-center text-[13px]">
+          <Link to="/forgot-password" className="font-semibold text-secondary-ink hover:underline">
+            Forgot your password?
+          </Link>
+        </p>
         <p className="text-center text-[13px] text-fg-subtle">
           New here?{' '}
           <Link to="/register" className="font-semibold text-secondary-ink hover:underline">

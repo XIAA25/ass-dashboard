@@ -5,6 +5,8 @@ import { AppShell } from './components/AppShell'
 import { AdminActivitiesPage } from './pages/AdminActivitiesPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminBrandingPage } from './pages/AdminBrandingPage'
+import { AdminPlayersPage } from './pages/AdminPlayersPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -17,6 +19,7 @@ export function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         {/* Everything below can assume a logged-in user: the gate renders nothing else. */}
         <Route element={<LoggedIn />}>
           <Route path="/" element={<BoardPage />} />
@@ -25,6 +28,14 @@ export function App() {
             element={
               <AdminRoute>
                 <AdminActivitiesPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/players"
+            element={
+              <AdminRoute>
+                <AdminPlayersPage />
               </AdminRoute>
             }
           />

@@ -31,6 +31,18 @@ export function register(username: string, password: string, metaGameOptIn: bool
   })
 }
 
+/** Sets a new password with the admin's code and logs the player in. */
+export function resetPassword(username: string, code: string, newPassword: string): Promise<User> {
+  return apiJson<User>('/authentication/reset-password', {
+    method: 'POST',
+    json: { username, code, newPassword },
+  })
+}
+
+export function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  return apiVoid('/users/me/password', { method: 'PUT', json: { currentPassword, newPassword } })
+}
+
 export function logout(): Promise<void> {
   return apiVoid('/authentication/logout', { method: 'POST' })
 }
