@@ -119,7 +119,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
 with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
-groups its fields by feature, one card each ("Queue", "Dinner"); each field's hint says what it does and its range.
+groups its fields by feature, one card each ("Queue", "Dinner", "Prestige"); each field's hint says what it does and its range.
 
 Activities is a list to manage, not a form: the title with "Add an activity" beside it, then one card with a
 `ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
@@ -130,7 +130,9 @@ the queue."). While the queues are paused, a `warning` banner says why the rows 
 Manage achievements is the same kind of list; the detail line is the achievement as a sentence, with what it pays
 ("Cycles on any activity reach 1 / 3 / 10 · pays 100 / 200 / 500"). Its sheet asks for the parts of that sentence: what
 counts, where (one activity, any activity, all activities together, with a hint on what that means), and one row per
-level with what to reach, its reward and a button to remove it. Once complete, the sentence they make shows at the end
+level with what to reach, its reward and a button to remove it. "Resets after prestige" is a `Switch` beside its label and
+a hint; it isn't there for "Times prestiged", which never resets. In the list, the detail line ends with "resets after
+prestige". Once complete, the sentence they make shows at the end
 on `secondary-soft`, and under it what saving unlocks and pays at once, asked from the server; the button waits for that
 answer. Once somebody has the achievement, a note says so, and what it counts and the levels they have are disabled. The
 page is reached from "Manage" on the Achievements page and from the account menu, not from the header. Numbers in a row of two use `TextField`, sharing the width, instead of `NumberField`. Switching one off
@@ -169,8 +171,15 @@ subtitle says whether they are on; "Turn off" (ghost) appears only then.
 A player's own page: the title with their balance under it (and "Manage" beside it for an admin), a "Sort by" field, then
 one card with **every** achievement open in a list. A row has the name with the next reward (`secondary-ink`), what it
 counts with the progress in words ("2 of 3 cycles"), a `ProgressBar` to the next level, and the levels already unlocked.
-With "any activity" there is a row per activity. With nothing left to unlock, the reward and the bar are gone. With the
+With "any activity" there is a row per activity. A repeatable achievement says "this run" after what it counts, and shows
+only this run. With nothing left to unlock, the reward and the bar are gone. With the
 meta-game off, one line says so, with one button that opens the meta-game sheet.
+
+Between the title and the list, a **Prestige** card, once there is a repeatable achievement or the player ever prestiged:
+how often they did, the achievements of this run with a `ProgressBar` to the threshold, what a prestige pays, and one
+primary button, disabled until it is possible. It asks first, in a sheet that says what starts over and what stays: a
+prestige can't be undone. In Settings, its card says how many repeatable achievements a run offers, and warns
+(`warning-soft`) when that is below the threshold, because nobody can prestige then.
 
 ### Meta-game sheet
 

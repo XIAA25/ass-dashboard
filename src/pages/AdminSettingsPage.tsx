@@ -6,6 +6,7 @@ import { settingsKeys, updateQueueSettings, useQueueSettings } from '../api/sett
 import type { QueueSettings } from '../api/types'
 import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
 import { DinnerSettingsCard } from './DinnerSettingsCard'
+import { PrestigeSettingsCard } from './PrestigeSettingsCard'
 
 const WHOLE_NUMBER = /^\d+$/
 
@@ -40,6 +41,7 @@ export function AdminSettingsPage() {
         <QueueSettingsForm saved={settings.data} />
       )}
       <DinnerSettingsCard />
+      <PrestigeSettingsCard />
     </div>
   )
 }

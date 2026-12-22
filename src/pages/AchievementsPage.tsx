@@ -10,6 +10,7 @@ import { isAdmin, type AchievementProgress } from '../api/types'
 import { MetaGameSheet } from '../components/MetaGameSheet'
 import { Button, Card, ErrorMessage, ProgressBar, SelectField, Spinner } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
+import { PrestigeCard } from './PrestigeCard'
 
 const SORTS = (Object.keys(SORT_WORDS) as AchievementSort[]).map((value) => ({
   value,
@@ -62,6 +63,10 @@ export function AchievementsPage() {
           </Card>
         ) : (
           <>
+            {(mine.data.prestige.timesPrestiged > 0 ||
+              mine.data.achievements.some((progress) => progress.resetsAfterPrestige)) && (
+              <PrestigeCard progress={mine.data.prestige} currencyName={currencyName} />
+            )}
             <SelectField
               id="achievements-sort"
               label="Sort by"
@@ -108,7 +113,9 @@ function ProgressRow({ progress, currencyName }: { progress: AchievementProgress
       </div>
       <div className="flex items-baseline justify-between gap-3 text-[13px] text-fg-subtle">
         <span className="min-w-0">{progressSubject(progress)}</span>
-        <span className="shrink-0">{words ?? 'Nothing left to unlock'}</span>
+        <span className="shrink-0">
+          {words ?? (progress.resetsAfterPrestige ? 'Nothing left this run' : 'Nothing left to unlock')}
+        </span>
       </div>
       {next && words && (
         <ProgressBar

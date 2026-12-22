@@ -1,0 +1,93 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { achievementKeys, prestige } from '../api/achievements'
+import { toUserMessage } from '../api/errors'
+import type { PrestigeProgress } from '../api/types'
+import { Button, Card, ErrorMessage, ProgressBar, Sheet } from '../components/ui'
+
+/** How far the player is towards a prestige, and the button to do it (DESIGN.md, Achievements). It asks first. */
+export function PrestigeCard({
+  progress,
+  currencyName,
+}: {
+  progress: PrestigeProgress
+  currencyName: string
+}) {
+  const queryClient = useQueryClient()
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const { timesPrestiged, unlocksThisRun, threshold } = progress
+  const possible = unlocksThisRun >= threshold
+  const reward = `${progress.reward.toLocaleString()} ${currencyName}`
+  const words = possible
+    ? `${unlocksThisRun} unlocked this run: you can prestige`
+    : `${unlocksThisRun} of ${threshold} unlocked this run`
+
+  function close() {
+    setConfirming(false)
+    setError(null)
+  }
+
+  async function handlePrestige() {
+    setBusy(true)
+    setError(null)
+    try {
+      queryClient.setQueryData(achievementKeys.mine, await prestige())
+      close()
+    } catch (failure) {
+      setError(failure)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold">Prestige</h2>
+        <span className="shrink-0 text-[13px] font-semibold text-secondary-ink">+{reward}</span>
+      </div>
+      <div className="flex items-baseline justify-between gap-3 text-[13px] text-fg-subtle">
+        <span className="min-w-0">{words}</span>
+        {timesPrestiged > 0 && (
+          <span className="shrink-0">
+            Prestiged {timesPrestiged === 1 ? 'once' : `${timesPrestiged.toLocaleString()} times`}
+          </span>
+        )}
+      </div>
+      <ProgressBar label="Progress to a prestige" value={unlocksThisRun} max={threshold} text={words} />
+      <p className="text-[13px] text-fg-muted">
+        Achievements marked “this run” count. A prestige pays you and starts them over.
+      </p>
+      <Button disabled={!possible} onClick={() => setConfirming(true)}>
+        Prestige
+      </Button>
+      {confirming && (
+        <Sheet
+          title="Prestige now?"
+          onClose={close}
+          footer={
+            <>
+              {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+              <Button size="lg" disabled={busy} onClick={() => void handlePrestige()}>
+                Prestige for {reward}
+              </Button>
+              <Button variant="ghost" disabled={busy} onClick={close}>
+                Not yet
+              </Button>
+            </>
+          }
+        >
+          <div className="flex flex-col gap-3 pb-2 text-[15px] text-fg-muted">
+            <p>
+              The achievements marked “this run” start over at zero. You can unlock them, and get paid for
+              them, again.
+            </p>
+            <p>Your permanent achievements and your {currencyName} stay. This can’t be undone.</p>
+          </div>
+        </Sheet>
+      )}
+    </Card>
+  )
+}

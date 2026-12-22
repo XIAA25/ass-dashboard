@@ -1,10 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiJson } from './client'
-import type { AchievementPreview, AchievementRule, AchievementRuleFields, PlayerAchievements } from './types'
+import type {
+  AchievementPreview,
+  AchievementRule,
+  AchievementRuleFields,
+  AchievementSettings,
+  PlayerAchievements,
+} from './types'
 
 export const achievementKeys = {
   rules: ['achievements', 'rules'] as const,
   mine: ['achievements', 'mine'] as const,
+  settings: ['settings', 'achievements'] as const,
 }
 
 /** The logged-in player's balance and progress. Refused (409) without the meta-game, so not asked for then. */
@@ -16,6 +23,27 @@ export function useMyAchievements(metaGameOptIn: boolean) {
     // Always fresh on opening the page: a cycle may just have ended.
     staleTime: 0,
   })
+}
+
+/** Pays the reward and starts a new run; answers with the player's page as it is then. */
+export function prestige(): Promise<PlayerAchievements> {
+  return apiJson<PlayerAchievements>('/achievements/prestige', { method: 'POST' })
+}
+
+/** Admin only. */
+export function useAchievementSettings() {
+  return useQuery<AchievementSettings>({
+    queryKey: achievementKeys.settings,
+    queryFn: () => apiJson<AchievementSettings>('/admin/settings/achievements'),
+    // Always fresh on opening the page: what a run offers changes with every achievement and activity.
+    staleTime: 0,
+  })
+}
+
+export function updateAchievementSettings(
+  settings: Omit<AchievementSettings, 'offeredPerRun'>,
+): Promise<AchievementSettings> {
+  return apiJson<AchievementSettings>('/admin/settings/achievements', { method: 'PUT', json: settings })
 }
 
 /** Every achievement the admin wrote, on or off, sorted by name. Admin only. */

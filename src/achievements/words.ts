@@ -10,6 +10,17 @@ export const STATISTIC_WORDS: Record<AchievementStatistic, string> = {
   CYCLES: 'Cycles',
   TOTAL_HOURS: 'Hours played',
   DIFFERENT_ACTIVITIES: 'Different activities played',
+  TIMES_PRESTIGED: 'Times prestiged',
+}
+
+/** Whether the admin says on which activities it counts. */
+export function isScoped(statistic: AchievementStatistic): boolean {
+  return statistic === 'CYCLES' || statistic === 'TOTAL_HOURS'
+}
+
+/** Whether it can start over after a prestige. */
+export function isResettable(statistic: AchievementStatistic): boolean {
+  return statistic !== 'TIMES_PRESTIGED'
 }
 
 export const SCOPE_WORDS: Record<AchievementScope, string> = {
@@ -20,7 +31,7 @@ export const SCOPE_WORDS: Record<AchievementScope, string> = {
 
 /** The achievement as the admin reads it: "Cycles on any activity reach 1 / 3 / 10". */
 export function ruleSentence(
-  { statistic, scope, activityId, levels }: Omit<AchievementRuleFields, 'name'>,
+  { statistic, scope, activityId, levels }: Omit<AchievementRuleFields, 'name' | 'resetsAfterPrestige'>,
   activities: Activity[],
 ): string {
   // While the activities load, or before one is chosen, the general words stand in for its name.
@@ -33,13 +44,18 @@ const UNIT_WORDS: Record<AchievementStatistic, string> = {
   CYCLES: 'cycles',
   TOTAL_HOURS: 'hours',
   DIFFERENT_ACTIVITIES: 'activities',
+  TIMES_PRESTIGED: 'prestiges',
 }
 
-/** What a player's line counts: "Cycles on maimai". */
-export function progressSubject({ statistic, scope, activityName }: AchievementProgress): string {
-  return scope === null
-    ? STATISTIC_WORDS[statistic]
-    : `${STATISTIC_WORDS[statistic]} on ${activityName ?? SCOPE_WORDS[scope]}`
+/** What a player's line counts: "Cycles on maimai", or "Cycles on maimai · this run" when it resets. */
+export function progressSubject({
+  statistic,
+  scope,
+  activityName,
+  resetsAfterPrestige,
+}: AchievementProgress): string {
+  const where = scope === null ? '' : ` on ${activityName ?? SCOPE_WORDS[scope]}`
+  return `${STATISTIC_WORDS[statistic]}${where}${resetsAfterPrestige ? ' · this run' : ''}`
 }
 
 /** "2 of 3 cycles" */

@@ -121,10 +121,17 @@ export type AchievementProgress = AllRequired<
   levels: LevelProgress[]
 }
 
+/** How far the player is towards a prestige: `unlocksThisRun` of `threshold` repeatable achievements. */
+export type PrestigeProgress = AllRequired<Schemas['PrestigeProgressDto']>
+
 export interface PlayerAchievements {
   balance: number
+  prestige: PrestigeProgress
   achievements: AchievementProgress[]
 }
+
+/** `offeredPerRun`: how many repeatable achievements a run has now. Below the threshold, nobody can prestige. */
+export type AchievementSettings = AllRequired<Schemas['AchievementSettingsDto']>
 
 /** A restaurant as the admin manages it, on or off. */
 export type Restaurant = AllRequired<Omit<Schemas['RestaurantDto'], 'mapsUrl'>> & { mapsUrl: string | null }
