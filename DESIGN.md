@@ -126,9 +126,10 @@ the queue."). While the queues are paused, a `warning` banner says why the rows 
 ### Order sheet
 
 Each player arranges their own board: "Change the order", a quiet link at the right above the cards (hidden with one
-activity), opens a sheet with the activities numbered and an up and a down `IconButton` on each. Nothing changes until
-"Save my order"; "Back to alphabetical" removes the player's order. No dragging: it fights with scrolling on a phone
-and leaves out the keyboard.
+activity), opens a sheet with one row per activity: a grip to drag it, its name, an up and a down `IconButton`.
+Dragging starts **only on the grip**, so the rest of the row still scrolls the list on a phone; the other rows make
+room as it moves. The buttons stay: they are the way for a keyboard and a screen reader. Nothing changes until "Save
+my order"; "Back to alphabetical" removes the player's order.
 
 ### Activity card (fixed structure)
 

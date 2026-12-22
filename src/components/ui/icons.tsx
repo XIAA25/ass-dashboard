@@ -61,6 +61,13 @@ export const ArrowDownIcon = (props: IconProps) => (
   </Svg>
 )
 
+/** Six dots: the row can be dragged from here. */
+export const GripIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+  </Svg>
+)
+
 export const ChevronRightIcon = (props: IconProps) => (
   <Svg {...props}>
     <path d="M9 6l6 6-6 6" />

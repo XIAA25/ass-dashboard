@@ -2,7 +2,7 @@
 //
 //   BASE_URL=http://localhost:8081 npm run e2e:activity-order      (a test stack)
 //
-// Sorted by name at first; arranging in the sheet and saving; the same order on another device; nobody else's board
+// Sorted by name at first; arranging in the sheet (buttons, finger, mouse) and saving; the same order on another device; nobody else's board
 // changes; closing without saving changes nothing; a new activity goes last; back to alphabetical. Needs no event
 // and ends none. It switches its activities off at the end.
 
@@ -25,7 +25,7 @@ async function createActivity(letter) {
   activities.push(await response.json())
 }
 
-const phone = { viewport: { width: 390, height: 844 }, colorScheme: 'dark' }
+const phone = { viewport: { width: 390, height: 844 }, colorScheme: 'dark', hasTouch: true }
 
 async function openBoard(context) {
   const page = await context.newPage()
@@ -99,6 +99,37 @@ try {
   check('saving shows the new order at once', (await cards(page)) === 'cab', await cards(page))
   await page.screenshot({ path: join(OUT, 'phone-board-dark.png') })
 
+  // Dragging by the grip: with a finger on the phone, with the mouse on the desktop below.
+  const grip = (onPage, letter) =>
+    onPage.getByTestId(`grip-${activities.find((activity) => activity.name.endsWith(`-${letter}`)).id}`)
+  const centre = async (locator) => {
+    const box = await locator.boundingBox()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  }
+  const sheetOrder = async (within) =>
+    (await within.getByRole('listitem').allInnerTexts())
+      .filter((text) => text.includes(`order-${RUN}-`))
+      .map((text) => text.trim().at(-1))
+      .join('')
+  await openSheet()
+  const touch = await page.context().newCDPSession(page)
+  const from = await centre(grip(page, 'c'))
+  const to = await centre(grip(page, 'b'))
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] })
+  for (let step = 1; step <= 8; step++) {
+    const y = from.y + ((to.y - from.y) * step) / 8
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x, y }] })
+  }
+  await page.screenshot({ path: join(OUT, 'phone-dragging-dark.png') })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  check(
+    'dragging a grip with a finger moves the activity',
+    (await sheetOrder(sheet)) === 'abc',
+    await sheetOrder(sheet),
+  )
+  await page.keyboard.press('Escape')
+  await sheet.waitFor({ state: 'hidden' })
+
   const secondDevice = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   await secondDevice.request.post(`${BASE}/api/authentication/login`, { data: ann.credentials })
   const secondPage = await openBoard(secondDevice)
@@ -111,10 +142,30 @@ try {
   await secondPage.getByRole('button', { name: 'Change the order' }).click()
   await secondPage.getByRole('dialog', { name: 'Your order' }).waitFor()
   await secondPage.screenshot({ path: join(OUT, 'desktop-sheet.png') })
+  const secondSheet = secondPage.getByRole('dialog', { name: 'Your order' })
+  const start = await centre(grip(secondPage, 'b'))
+  const end = await centre(grip(secondPage, 'c'))
+  await secondPage.mouse.move(start.x, start.y)
+  await secondPage.mouse.down()
+  await secondPage.mouse.move(end.x, end.y - 200, { steps: 8 }) // well past the first row: it stops there
+  await secondPage.screenshot({ path: join(OUT, 'desktop-dragging.png') })
+  await secondPage.mouse.up()
+  check(
+    'dragging with the mouse, past the top, puts the activity first',
+    (await sheetOrder(secondSheet)) === 'bca',
+    await sheetOrder(secondSheet),
+  )
+  await secondSheet.getByRole('button', { name: 'Save my order' }).click()
+  await secondSheet.waitFor({ state: 'hidden' })
+  check(
+    'the dragged order is saved, and reaches the phone',
+    (await cards(secondPage)) === 'bca' && (await waitForCards(page, 'bca')),
+    await cards(page),
+  )
   check("another player's board does not change", (await cards(bob.page)) === 'abc', await cards(bob.page))
 
   await createActivity('0')
-  check('a new activity goes last, whatever its name', await waitForCards(page, 'cab0'), await cards(page))
+  check('a new activity goes last, whatever its name', await waitForCards(page, 'bca0'), await cards(page))
 
   await openSheet()
   await sheet.getByRole('button', { name: 'Back to alphabetical' }).click()
