@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/me/meta-game": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Switch the meta-game (gacha and achievements together) on or off for oneself */
+        put: operations["updateMetaGame"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/me/discord": {
         parameters: {
             query?: never;
@@ -903,6 +920,13 @@ export interface components {
              */
             newPassword: string;
         };
+        UpdateMetaGameRequestDto: {
+            /**
+             * @description Take part in the meta-game: gacha and achievements together
+             * @example true
+             */
+            metaGameOptIn: boolean;
+        };
         UpdateDiscordSettingsRequestDto: {
             /**
              * @description 15 to 25 digits; null turns the messages off
@@ -1319,6 +1343,28 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangePasswordRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMetaGame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMetaGameRequestDto"];
             };
         };
         responses: {

@@ -43,6 +43,11 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
   return apiVoid('/users/me/password', { method: 'PUT', json: { currentPassword, newPassword } })
 }
 
+/** Switches the meta-game (gacha and achievements together) on or off for the logged-in user. */
+export function saveMetaGameOptIn(metaGameOptIn: boolean): Promise<void> {
+  return apiVoid('/users/me/meta-game', { method: 'PUT', json: { metaGameOptIn } })
+}
+
 export function logout(): Promise<void> {
   return apiVoid('/authentication/logout', { method: 'POST' })
 }
