@@ -1,9 +1,21 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiJson } from './client'
-import type { AchievementRule, AchievementRuleFields } from './types'
+import type { AchievementPreview, AchievementRule, AchievementRuleFields, PlayerAchievements } from './types'
 
 export const achievementKeys = {
   rules: ['achievements', 'rules'] as const,
+  mine: ['achievements', 'mine'] as const,
+}
+
+/** The logged-in player's balance and progress. Refused (409) without the meta-game, so not asked for then. */
+export function useMyAchievements(metaGameOptIn: boolean) {
+  return useQuery<PlayerAchievements>({
+    queryKey: achievementKeys.mine,
+    queryFn: () => apiJson<PlayerAchievements>('/achievements'),
+    enabled: metaGameOptIn,
+    // Always fresh on opening the page: a cycle may just have ended.
+    staleTime: 0,
+  })
 }
 
 /** Every achievement the admin wrote, on or off, sorted by name. Admin only. */
@@ -14,12 +26,39 @@ export function useAchievementRules() {
   })
 }
 
+/**
+ * What saving these fields would unlock and pay. Asked as if the achievement is on: one that is off unlocks this when it
+ * is switched on.
+ *
+ * @param ruleId null for a new achievement
+ * @param fields null while the form is not complete
+ */
+export function useAchievementPreview(ruleId: number | null, fields: AchievementRuleFields | null) {
+  return useQuery<AchievementPreview>({
+    queryKey: ['achievements', 'preview', ruleId, fields],
+    queryFn: () =>
+      ruleId === null
+        ? apiJson<AchievementPreview>('/admin/achievements/preview', { method: 'POST', json: fields })
+        : apiJson<AchievementPreview>(`/admin/achievements/${ruleId}/preview`, {
+            method: 'POST',
+            json: { ...fields, enabled: true },
+          }),
+    enabled: fields !== null,
+    // Never an old answer: players keep playing while the admin types.
+    staleTime: 0,
+    gcTime: 0,
+  })
+}
+
 /** A new achievement starts on. */
 export function createAchievementRule(fields: AchievementRuleFields): Promise<AchievementRule> {
   return apiJson<AchievementRule>('/admin/achievements', { method: 'POST', json: fields })
 }
 
 /** Replaces every field, the levels and on/off included. */
-export function updateAchievementRule({ id, ...fields }: AchievementRule): Promise<AchievementRule> {
+export function updateAchievementRule(
+  id: number,
+  fields: AchievementRuleFields & { enabled: boolean },
+): Promise<AchievementRule> {
   return apiJson<AchievementRule>(`/admin/achievements/${id}`, { method: 'PUT', json: fields })
 }

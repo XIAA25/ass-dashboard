@@ -19,8 +19,12 @@ export function updateBranding(
   name: string,
   primaryColor: string,
   secondaryColor: string,
+  currencyName: string,
 ): Promise<Branding> {
-  return apiJson<Branding>('/admin/branding', { method: 'PUT', json: { name, primaryColor, secondaryColor } })
+  return apiJson<Branding>('/admin/branding', {
+    method: 'PUT',
+    json: { name, primaryColor, secondaryColor, currencyName },
+  })
 }
 
 export function uploadLogo(file: File): Promise<Branding> {

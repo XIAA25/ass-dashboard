@@ -88,15 +88,43 @@ export type AchievementScope = NonNullable<Schemas['AchievementRuleDto']['scope'
  * that is not about activities; `activityId` is only set for the scope `ONE_ACTIVITY`.
  */
 export type AchievementRule = AllRequired<
-  Omit<Schemas['AchievementRuleDto'], 'scope' | 'activityId' | 'levels'>
+  Omit<Schemas['AchievementRuleDto'], 'scope' | 'activityId' | 'levels' | 'unlockedThresholds'>
 > & {
   scope: AchievementScope | null
   activityId: number | null
   levels: AchievementLevel[]
+  /** The levels somebody has. They stay, and once there is one, what the achievement counts is fixed. */
+  unlockedThresholds: number[]
 }
 
 /** What the admin fills in for a new achievement. */
-export type AchievementRuleFields = Omit<AchievementRule, 'id' | 'enabled'>
+export type AchievementRuleFields = Omit<AchievementRule, 'id' | 'enabled' | 'unlockedThresholds'>
+
+/** What saving an achievement would unlock at once, for how many players, and what that pays in total. */
+export type AchievementPreview = AllRequired<Schemas['AchievementPreviewDto']>
+
+/** One level of a player's own progress; `unlockedAt` is null while they do not have it. */
+export type LevelProgress = AllRequired<Omit<Schemas['AchievementLevelProgressDto'], 'unlockedAt'>> & {
+  unlockedAt: string | null
+}
+
+/**
+ * A player's own progress on an achievement, on one activity when it counts per activity (else `activityId` and
+ * `activityName` are null). When nothing more can be unlocked, only the levels they have are there.
+ */
+export type AchievementProgress = AllRequired<
+  Omit<Schemas['AchievementProgressDto'], 'scope' | 'activityId' | 'activityName' | 'levels'>
+> & {
+  scope: AchievementScope | null
+  activityId: number | null
+  activityName: string | null
+  levels: LevelProgress[]
+}
+
+export interface PlayerAchievements {
+  balance: number
+  achievements: AchievementProgress[]
+}
 
 /** A restaurant as the admin manages it, on or off. */
 export type Restaurant = AllRequired<Omit<Schemas['RestaurantDto'], 'mapsUrl'>> & { mapsUrl: string | null }

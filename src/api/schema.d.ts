@@ -185,7 +185,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Replace the arcade's name and both colours; the logo is kept */
+        /** Replace the arcade's name, both colours and the currency's name; the logo is kept */
         put: operations["update_1"];
         post?: never;
         delete?: never;
@@ -639,8 +639,42 @@ export interface paths {
         /** Every achievement rule, on or off, sorted by name */
         get: operations["listRules"];
         put?: never;
-        /** Add an achievement rule; it starts on */
+        /** Add an achievement rule; it starts on, and is unlocked at once for who already reached it */
         post: operations["createRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/achievements/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What this change to an achievement rule would unlock and pay at once */
+        post: operations["previewUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/achievements/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What adding this achievement rule would unlock and pay at once */
+        post: operations["previewCreate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -861,7 +895,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The arcade's name, main colour and logo URL */
+        /** The arcade's name, colours, currency name and logo URL */
         get: operations["getBranding"];
         put?: never;
         post?: never;
@@ -934,6 +968,23 @@ export interface paths {
         };
         /** Who is playing, who has a turn offer, and who is waiting */
         get: operations["getQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One's own balance, and every achievement with one's progress. 409 without the meta-game */
+        get: operations["getAchievements"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1082,6 +1133,11 @@ export interface components {
              * @example #5b4bff
              */
             secondaryColor: string;
+            /**
+             * @description What the arcade calls its currency, 1-30 characters
+             * @example XIAA-dollars
+             */
+            currencyName: string;
         };
         BrandingDto: {
             /** @example XIAA-play */
@@ -1096,6 +1152,11 @@ export interface components {
              * @example #5b4bff
              */
             secondaryColor?: string;
+            /**
+             * @description What the arcade calls its currency
+             * @example XIAA-dollars
+             */
+            currencyName?: string;
             /** @example /api/images/12 */
             logoUrl?: string;
         };
@@ -1178,6 +1239,7 @@ export interface components {
             activityId?: number;
             levels?: components["schemas"]["AchievementLevelDto"][];
             enabled?: boolean;
+            unlockedThresholds?: number[];
         };
         UpdateActivityOrderRequestDto: {
             /**
@@ -1331,6 +1393,14 @@ export interface components {
             /** @description 1-20 levels, each reaching a different number */
             levels: components["schemas"]["AchievementLevelDto"][];
         };
+        AchievementPreviewDto: {
+            /** Format: int32 */
+            achievements?: number;
+            /** Format: int32 */
+            players?: number;
+            /** Format: int64 */
+            reward?: number;
+        };
         DiscordSettingsDto: {
             /** @description Whether this arcade has a Discord bot; without one, no messages are sent */
             available?: boolean;
@@ -1422,6 +1492,34 @@ export interface components {
             playing?: number;
             /** Format: int32 */
             capacity?: number;
+        };
+        AchievementLevelProgressDto: {
+            /** Format: int32 */
+            threshold?: number;
+            /** Format: int32 */
+            reward?: number;
+            /** Format: date-time */
+            unlockedAt?: string;
+        };
+        AchievementProgressDto: {
+            /** Format: int64 */
+            ruleId?: number;
+            name?: string;
+            /** @enum {string} */
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
+            /** @enum {string} */
+            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
+            /** Format: int64 */
+            activityId?: number;
+            activityName?: string;
+            /** Format: int64 */
+            value?: number;
+            levels?: components["schemas"]["AchievementLevelProgressDto"][];
+        };
+        PlayerAchievementsDto: {
+            /** Format: int64 */
+            balance?: number;
+            achievements?: components["schemas"]["AchievementProgressDto"][];
         };
     };
     responses: never;
@@ -2417,6 +2515,56 @@ export interface operations {
             };
         };
     };
+    previewUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAchievementRuleRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementPreviewDto"];
+                };
+            };
+        };
+    };
+    previewCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAchievementRuleRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementPreviewDto"];
+                };
+            };
+        };
+    };
     skip: {
         parameters: {
             query?: never;
@@ -2769,6 +2917,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ActivityQueueDto"];
+                };
+            };
+        };
+    };
+    getAchievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlayerAchievementsDto"];
                 };
             };
         };
