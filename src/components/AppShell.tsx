@@ -4,6 +4,7 @@ import { Link, NavLink, useNavigate } from 'react-router'
 import { logout, useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
 import { useDiscordSettings } from '../api/discord'
+import { forgetUser } from '../api/queryClient'
 import { isAdmin } from '../api/types'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { useThemePreference, type ThemePreference } from '../theme/theme'
@@ -33,8 +34,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     try {
       await logout()
     } finally {
-      // Forget everything loaded for this user, whatever the server answered; the branding stays.
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'branding' })
+      // Whatever the server answered.
+      forgetUser(queryClient)
       navigate('/login', { replace: true })
     }
   }

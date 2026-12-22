@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import type { AdminQueueAction } from '../api/board'
 import { toUserMessage } from '../api/errors'
-import type { Board, BoardActivity } from '../api/types'
+import { isBanned, type Board, type BoardActivity } from '../api/types'
 import { useUsers } from '../api/users'
 import { Avatar, Button, ErrorMessage, Sheet, Spinner, TextField } from '../components/ui'
 import { hasFreeSeat, placeIn, placesOf, playingActivityOf } from './places'
 
 /**
- * The admin picks someone to add to an activity (DESIGN.md, Player picker): every account, with where they are
+ * The admin picks someone to add to an activity (DESIGN.md, Player picker): every account that is not banned, with where they are
  * now. It takes the queue sheet's place; closing it goes back there.
  */
 export function PlayerPickerSheet({
@@ -33,7 +33,9 @@ export function PlayerPickerSheet({
   const [picked, setPicked] = useState<number | null>(null)
 
   const wanted = search.trim().toLowerCase()
-  const matches = (users.data ?? []).filter((user) => user.username.toLowerCase().includes(wanted))
+  const matches = (users.data ?? []).filter(
+    (user) => !isBanned(user) && user.username.toLowerCase().includes(wanted),
+  )
   // They may join by themselves while the picker is open: then there is nothing left to do here.
   const pickedUser = users.data?.find((user) => user.id === picked && placeIn(activity, user.id) === null)
   const freeSeat = hasFreeSeat(activity)

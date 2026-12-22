@@ -11,7 +11,10 @@ type Schemas = components['schemas']
  */
 type AllRequired<T> = { [K in keyof T]-?: NonNullable<T[K]> }
 
-export type User = AllRequired<Schemas['UserDto']>
+/** `bannedAt` is null for everyone who is not banned. */
+export type User = AllRequired<Omit<Schemas['UserDto'], 'bannedAt'>> & { bannedAt: string | null }
+
+export type BannedUser = User & { bannedAt: string }
 
 /** A new reset code: shown to the admin once. */
 export type PasswordResetCode = AllRequired<Schemas['PasswordResetCodeDto']>
@@ -26,6 +29,10 @@ export type Branding = AllRequired<Omit<Schemas['BrandingDto'], 'logoUrl'>> & { 
 
 export function isAdmin(user: User): boolean {
   return user.role === 'ADMIN'
+}
+
+export function isBanned(user: User): user is BannedUser {
+  return user.bannedAt !== null
 }
 
 /** A player in a queue. `playStartedAt` is set while playing, `offerExpiresAt` while holding a turn offer. */

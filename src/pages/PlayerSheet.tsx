@@ -1,12 +1,15 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toUserMessage } from '../api/errors'
 import { isAdmin, type PasswordResetCode, type User } from '../api/types'
-import { createPasswordResetCode } from '../api/users'
+import { banUser, createPasswordResetCode, rememberUser } from '../api/users'
 import { Button, ErrorMessage, Sheet } from '../components/ui'
 
-/** One account, for the admin: a reset code for someone who forgot their password (DESIGN.md, Passwords). */
+/** One account, for the admin: a reset code for a forgotten password, and banning (DESIGN.md, Admin pages). */
 export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void }) {
   const [resetCode, setResetCode] = useState<PasswordResetCode | null>(null)
+  const [confirmingBan, setConfirmingBan] = useState(false)
+  const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
@@ -22,11 +25,25 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
     }
   }
 
+  async function handleBan() {
+    setBusy(true)
+    setError(null)
+    try {
+      const banned = await banUser(user.id)
+      onClose()
+      rememberUser(queryClient, banned)
+    } catch (failure) {
+      setError(failure)
+      setBusy(false)
+    }
+  }
+
   if (isAdmin(user)) {
     return (
       <Sheet title={user.username} subtitle="Admin" onClose={onClose}>
         <p className="pb-4 text-[15px] text-fg-muted">
-          An admin’s password can’t be changed here: it’s the one in the installation’s .env file.
+          An admin’s password can’t be changed here: it’s the one in the installation’s .env file. An admin
+          can’t be banned either.
         </p>
       </Sheet>
     )
@@ -62,6 +79,32 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
     )
   }
 
+  if (confirmingBan) {
+    return (
+      <Sheet
+        title={user.username}
+        onClose={onClose}
+        footer={
+          <>
+            {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+            <Button key="ban" variant="danger" size="lg" disabled={busy} onClick={() => void handleBan()}>
+              Ban {user.username}
+            </Button>
+            {/* The focus goes to the harmless choice. */}
+            <Button key="cancel" variant="ghost" size="lg" autoFocus onClick={() => setConfirmingBan(false)}>
+              Cancel
+            </Button>
+          </>
+        }
+      >
+        <p className="pb-2 text-[15px]">
+          Ban {user.username}? They leave every queue, a play they’re in ends, and they’re logged out until
+          you unban them.
+        </p>
+      </Sheet>
+    )
+  }
+
   return (
     <Sheet
       title={user.username}
@@ -71,6 +114,18 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
           <Button size="lg" disabled={busy} onClick={() => void handleCreate()}>
             Create a reset code
+          </Button>
+          <Button
+            key="ask"
+            variant="danger"
+            size="lg"
+            disabled={busy}
+            onClick={() => {
+              setError(null)
+              setConfirmingBan(true)
+            }}
+          >
+            Ban this player
           </Button>
         </>
       }

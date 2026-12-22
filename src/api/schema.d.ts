@@ -215,6 +215,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users/{userId}/unban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lift a ban: the player can log in and play again */
+        post: operations["unban"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users/{userId}/password-reset-code": {
         parameters: {
             query?: never;
@@ -226,6 +243,26 @@ export interface paths {
         put?: never;
         /** A one-time code for a player who forgot their password; replaces an earlier code. Not for admins: 409 */
         post: operations["createPasswordResetCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/ban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ban a player: they leave every queue and cannot log in until unbanned. Not for admins: 409
+         * @description Allowed at any time, also while the queues are paused or no session runs.
+         */
+        post: operations["ban"];
         delete?: never;
         options?: never;
         head?: never;
@@ -617,7 +654,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every user, sorted by username, e.g. to pick a player to add to a queue */
+        /** Every user, banned ones too, sorted by username */
         get: operations["listUsers"];
         put?: never;
         post?: never;
@@ -831,6 +868,8 @@ export interface components {
             username?: string;
             role?: string;
             metaGameOptIn?: boolean;
+            /** Format: date-time */
+            bannedAt?: string;
         };
         RegistrationRequestDto: {
             /**
@@ -1347,6 +1386,28 @@ export interface operations {
             };
         };
     };
+    unban: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserDto"];
+                };
+            };
+        };
+    };
     createPasswordResetCode: {
         parameters: {
             query?: never;
@@ -1365,6 +1426,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PasswordResetCodeDto"];
+                };
+            };
+        };
+    };
+    ban: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserDto"];
                 };
             };
         };
