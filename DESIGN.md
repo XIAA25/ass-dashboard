@@ -153,6 +153,12 @@ my order"; "Back to alphabetical" removes the player's order.
 where to find it in three steps on `surface-2`, and one primary button: "Turn on", or "Save" once they are on. The
 subtitle says whether they are on; "Turn off" (ghost) appears only then.
 
+### Meta-game sheet
+
+"Meta-game" in the account menu, for everyone. The subtitle says whether it is on, two short paragraphs say what it is
+and what switching does, and there is one button: "Turn on" (primary) or "Turn off" (outlined). It does not ask first:
+nothing is deleted, and the same button undoes it.
+
 ### Activity card (fixed structure)
 
 1. Title row: activity name (Title) and `SeatDots`.

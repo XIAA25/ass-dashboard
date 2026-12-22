@@ -10,6 +10,7 @@ import { DEFAULT_BRANDING } from '../theme/branding'
 import { useThemePreference, type ThemePreference } from '../theme/theme'
 import { ChangePasswordSheet } from './ChangePasswordSheet'
 import { DiscordSheet } from './DiscordSheet'
+import { MetaGameSheet } from './MetaGameSheet'
 import { Avatar, BrandMark, DeviceIcon, Menu, MenuItem, MoonIcon, SunIcon } from './ui'
 
 const THEMES: { value: ThemePreference; label: string; icon: ReactNode }[] = [
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const discord = useDiscordSettings().data
   const [changingPassword, setChangingPassword] = useState(false)
   const [discordOpen, setDiscordOpen] = useState(false)
+  const [metaGameOpen, setMetaGameOpen] = useState(false)
   const [theme, setTheme] = useThemePreference()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -127,6 +129,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </MenuItem>
                   </>
                 )}
+                <MenuItem
+                  onSelect={() => {
+                    close()
+                    setMetaGameOpen(true)
+                  }}
+                >
+                  Meta-game
+                </MenuItem>
                 {discord?.available && (
                   <MenuItem
                     onSelect={() => {
@@ -163,6 +173,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-4 sm:px-6 sm:py-6">{children}</main>
       {changingPassword && <ChangePasswordSheet onClose={() => setChangingPassword(false)} />}
+      {metaGameOpen && me && (
+        <MetaGameSheet optedIn={me.metaGameOptIn} onClose={() => setMetaGameOpen(false)} />
+      )}
       {discordOpen && discord && (
         <DiscordSheet savedId={discord.discordUserId} onClose={() => setDiscordOpen(false)} />
       )}
