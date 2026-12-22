@@ -2,10 +2,13 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { CloseIcon } from './icons'
 import { IconButton } from './Button'
 
+// The sheets open now, the last one on top.
+const openSheets: string[] = []
+
 /**
- * A bottom sheet on phones, a centred dialog from `sm` up (DESIGN.md). Escape and the backdrop close it when it
- * has `onClose`; without it (the "your turn" sheet) it stays until the player acts. The first button gets the
- * focus, so a keyboard user does not start behind it.
+ * A bottom sheet on phones, a centred dialog from `sm` up (DESIGN.md). Escape (for the top sheet only) and the
+ * backdrop close it when it has `onClose`; without it (the "your turn" sheet) it stays until the player acts. The
+ * first button gets the focus, so a keyboard user does not start behind it.
  */
 export function Sheet({
   title,
@@ -31,13 +34,23 @@ export function Sheet({
   }, [])
 
   useEffect(() => {
+    openSheets.push(titleId)
+    return () => {
+      openSheets.splice(openSheets.indexOf(titleId), 1)
+    }
+  }, [titleId])
+
+  useEffect(() => {
     if (!onClose) return
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      // The top sheet can be gone before the listener of the one below runs, so the key is also marked as used.
+      if (event.key !== 'Escape' || event.defaultPrevented || openSheets.at(-1) !== titleId) return
+      event.preventDefault()
+      onClose()
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [onClose])
+  }, [onClose, titleId])
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">

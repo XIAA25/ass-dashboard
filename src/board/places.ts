@@ -34,6 +34,11 @@ export function playingActivityOf(board: Board, userId: number): BoardActivity |
   return placesOf(board, userId).find((place) => place.kind === 'playing')?.activity ?? null
 }
 
+/** Whether a seat is neither played on nor offered to someone. */
+export function hasFreeSeat(activity: BoardActivity): boolean {
+  return activity.playing.length + activity.offered.length < activity.capacity
+}
+
 /** Whether queue actions are possible: a session runs and the queues are not paused. */
 export function queuesOpen(board: Board): boolean {
   return board.session !== null && board.pausedSince === null

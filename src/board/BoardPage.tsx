@@ -8,7 +8,8 @@ import { Banner, Button, ErrorMessage, Sheet, Spinner } from '../components/ui'
 import { serverTime, useTick } from '../lib/time'
 import { ActivityCard } from './ActivityCard'
 import { AdminEventBar } from './AdminEventBar'
-import { queuesOpen } from './places'
+import { playingActivityOf, queuesOpen } from './places'
+import { PlayerPickerSheet } from './PlayerPickerSheet'
 import { QueueSheet } from './QueueSheet'
 import { StatusBlock } from './StatusBlock'
 import { TurnSheet } from './TurnSheet'
@@ -22,6 +23,8 @@ export function BoardPage() {
   const tick = useTick()
   const navigate = useNavigate()
   const [detailsFor, setDetailsFor] = useState<number | null>(null)
+  // The admin's player picker takes the place of the queue sheet of `detailsFor`.
+  const [picking, setPicking] = useState(false)
   const [confirmDoneFor, setConfirmDoneFor] = useState<number | null>(null)
 
   // The login lapsed and could not be refreshed: back to the login screen.
@@ -74,26 +77,62 @@ export function BoardPage() {
               me={me.id}
               now={now}
               open={open}
-              busy={actions.pending !== null}
+              busy={actions.busy}
               error={detailsFor === activity.id ? null : actions.errorFor(activity.id)}
               onAction={(action) => act(activity.id, action)}
-              onOpenDetails={() => setDetailsFor(activity.id)}
+              onOpenDetails={() => {
+                setPicking(false)
+                setDetailsFor(activity.id)
+              }}
             />
           ))}
         </div>
       )}
 
-      {detailsActivity && (
+      {detailsActivity && picking && (
+        <PlayerPickerSheet
+          board={data}
+          activity={detailsActivity}
+          me={me.id}
+          disabled={!open || actions.busy}
+          error={actions.errorFor(detailsActivity.id)}
+          onAction={(action, userId) =>
+            void actions.runAsAdmin(detailsActivity.id, action, userId).then((succeeded) => {
+              if (succeeded) setPicking(false)
+            })
+          }
+          onClose={() => {
+            actions.clearError()
+            setPicking(false)
+          }}
+        />
+      )}
+      {detailsActivity && !picking && (
         <QueueSheet
           activity={detailsActivity}
           me={me.id}
           now={now}
           open={open}
-          busy={actions.pending !== null}
+          busy={actions.busy}
           error={actions.errorFor(detailsActivity.id)}
           maxCatchUpCycles={data.queueSettings.maxCatchUpCycles}
           onAction={(action) => act(detailsActivity.id, action)}
           onClose={() => setDetailsFor(null)}
+          admin={
+            admin
+              ? {
+                  onAction: (action, userId) => void actions.runAsAdmin(detailsActivity.id, action, userId),
+                  onAdd: () => {
+                    actions.clearError()
+                    setPicking(true)
+                  },
+                  playsElsewhere: (userId) => {
+                    const playing = playingActivityOf(data, userId)
+                    return playing && playing.id !== detailsActivity.id ? playing.name : null
+                  },
+                }
+              : null
+          }
         />
       )}
       {doneActivity && (
@@ -124,7 +163,7 @@ export function BoardPage() {
         board={data}
         me={me.id}
         now={now}
-        busy={actions.pending !== null}
+        busy={actions.busy}
         error={offered ? actions.errorFor(offered.id) : null}
         onAccept={(activityId) => void actions.run(activityId, 'accept')}
         onSkip={(activityId) => void actions.run(activityId, 'skip')}
