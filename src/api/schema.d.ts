@@ -39,6 +39,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dinner/vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Vote, or change one's vote, while voting is open */
+        put: operations["vote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dinner/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Order, or change one's order, while ordering is open; also without having voted */
+        put: operations["order"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dinner/opt-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Want no food; voting or ordering afterwards undoes it */
+        put: operations["optOut"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/settings/queue": {
         parameters: {
             query?: never;
@@ -50,6 +101,58 @@ export interface paths {
         get: operations["get"];
         /** Replace the queue's settings; they apply from the next offer, cooldown or join */
         put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/dinner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The dinner settings */
+        get: operations["getSettings"];
+        /** Replace the dinner settings; they apply from the next poll */
+        put: operations["updateSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/restaurants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a restaurant's name, map link and on/off flag; a poll already started is not affected */
+        put: operations["updateRestaurant"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dinner/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Hide the poll from players, or show it again */
+        put: operations["updateVisibility"];
         post?: never;
         delete?: never;
         options?: never;
@@ -303,6 +406,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/restaurants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every restaurant, on or off, sorted by name */
+        get: operations["listRestaurants"];
+        put?: never;
+        /** Add a restaurant; it starts on */
+        post: operations["createRestaurant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/queue/resume": {
         parameters: {
             query?: never;
@@ -331,6 +452,57 @@ export interface paths {
         put?: never;
         /** Pause every queue: all queue actions are refused and timers stand still */
         post: operations["pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dinner/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a poll with every restaurant that is on */
+        post: operations["startPoll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dinner/close-voting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End voting now; ordering gets its full time from now */
+        post: operations["closeVoting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dinner/close-ordering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End ordering now */
+        post: operations["closeOrdering"];
         delete?: never;
         options?: never;
         head?: never;
@@ -610,6 +782,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dinner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The newest dinner poll with its points, votes and orders, and the server's time
+         * @description A hidden poll only shows to admins. Meant to be polled
+         */
+        get: operations["getDinner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/branding": {
         parameters: {
             query?: never;
@@ -718,6 +910,16 @@ export interface components {
              */
             discordUserId?: string;
         };
+        DinnerVoteRequestDto: {
+            /** @description One to three, favourite first */
+            restaurantIds: number[];
+        };
+        DinnerOrderRequestDto: {
+            /** Format: int64 */
+            restaurantId: number;
+            /** @description 1-500 characters */
+            text: string;
+        };
         UpdateQueueSettingsRequestDto: {
             /**
              * Format: int32
@@ -769,6 +971,41 @@ export interface components {
              * @example 1
              */
             maxCatchUpCycles?: number;
+        };
+        UpdateDinnerSettingsRequestDto: {
+            /**
+             * Format: int32
+             * @description 1-180
+             */
+            votingMinutes: number;
+            /**
+             * Format: int32
+             * @description 1-180
+             */
+            orderingMinutes: number;
+        };
+        DinnerSettingsDto: {
+            /** Format: int32 */
+            votingMinutes?: number;
+            /** Format: int32 */
+            orderingMinutes?: number;
+        };
+        UpdateRestaurantRequestDto: {
+            /** @description 1-80 characters, unique ignoring case */
+            name: string;
+            /** @description A web address, at most 500 characters; null: none */
+            mapsUrl?: string;
+            enabled: boolean;
+        };
+        RestaurantDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            mapsUrl?: string;
+            enabled?: boolean;
+        };
+        DinnerVisibilityRequestDto: {
+            hidden: boolean;
         };
         UpdateBrandingRequestDto: {
             /**
@@ -912,6 +1149,12 @@ export interface components {
             endedAt?: string;
             running?: boolean;
         };
+        CreateRestaurantRequestDto: {
+            /** @description 1-80 characters, unique ignoring case */
+            name: string;
+            /** @description A web address, at most 500 characters; null: none */
+            mapsUrl?: string;
+        };
         QueueStatusDto: {
             paused?: boolean;
             /** Format: date-time */
@@ -989,6 +1232,45 @@ export interface components {
         SessionSummaryDto: {
             session?: components["schemas"]["ArcadeSessionDto"];
             totals?: components["schemas"]["PlayerCycleTotalsDto"][];
+        };
+        DinnerDto: {
+            /** Format: date-time */
+            now?: string;
+            /** @description Null when there is no poll to show */
+            poll?: components["schemas"]["DinnerPollDto"];
+        };
+        DinnerOptionDto: {
+            /** Format: int64 */
+            restaurantId?: number;
+            name?: string;
+            mapsUrl?: string;
+            shortlisted?: boolean;
+            /** Format: int32 */
+            points?: number;
+        };
+        DinnerParticipantDto: {
+            /** Format: int64 */
+            userId?: number;
+            username?: string;
+            /** @description Favourite first */
+            choiceIds?: number[];
+            optedOut?: boolean;
+            /** Format: int64 */
+            orderRestaurantId?: number;
+            orderText?: string;
+        };
+        DinnerPollDto: {
+            /** Format: int64 */
+            id?: number;
+            /** @enum {string} */
+            phase?: "VOTING" | "ORDERING" | "CLOSED";
+            /** Format: date-time */
+            votingEndsAt?: string;
+            /** Format: date-time */
+            orderingEndsAt?: string;
+            hidden?: boolean;
+            options?: components["schemas"]["DinnerOptionDto"][];
+            participants?: components["schemas"]["DinnerParticipantDto"][];
         };
         BoardActivityDto: {
             /** Format: int64 */
@@ -1091,6 +1373,68 @@ export interface operations {
             };
         };
     };
+    vote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DinnerVoteRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DinnerOrderRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    optOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get: {
         parameters: {
             query?: never;
@@ -1132,6 +1476,98 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["QueueSettingsDto"];
                 };
+            };
+        };
+    };
+    getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DinnerSettingsDto"];
+                };
+            };
+        };
+    };
+    updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDinnerSettingsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DinnerSettingsDto"];
+                };
+            };
+        };
+    };
+    updateRestaurant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRestaurantRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestaurantDto"];
+                };
+            };
+        };
+    };
+    updateVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DinnerVisibilityRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1492,6 +1928,50 @@ export interface operations {
             };
         };
     };
+    listRestaurants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestaurantDto"][];
+                };
+            };
+        };
+    };
+    createRestaurant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRestaurantRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestaurantDto"];
+                };
+            };
+        };
+    };
     resume: {
         parameters: {
             query?: never;
@@ -1529,6 +2009,60 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["QueueStatusDto"];
                 };
+            };
+        };
+    };
+    startPoll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    closeVoting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    closeOrdering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1898,6 +2432,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    getDinner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DinnerDto"];
                 };
             };
         };

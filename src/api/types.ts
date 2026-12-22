@@ -76,3 +76,29 @@ export type Board = {
   /** The accept times draw the "your turn" ring; the maximum catch-up words the order explanation. */
   queueSettings: QueueSettings
 }
+
+/** A restaurant as the admin manages it, on or off. */
+export type Restaurant = AllRequired<Omit<Schemas['RestaurantDto'], 'mapsUrl'>> & { mapsUrl: string | null }
+
+/** What the admin fills in for a new restaurant. */
+export type RestaurantFields = Pick<Restaurant, 'name' | 'mapsUrl'>
+
+export type DinnerSettings = AllRequired<Schemas['DinnerSettingsDto']>
+
+/** A restaurant in a poll, with the points it has so far. */
+export type DinnerOption = AllRequired<Omit<Schemas['DinnerOptionDto'], 'mapsUrl'>> & {
+  mapsUrl: string | null
+}
+
+/** Someone who answered. `choiceIds`: what they voted for, favourite first. */
+export type DinnerParticipant = AllRequired<
+  Omit<Schemas['DinnerParticipantDto'], 'orderRestaurantId' | 'orderText'>
+> & { orderRestaurantId: number | null; orderText: string | null }
+
+export type DinnerPoll = AllRequired<Omit<Schemas['DinnerPollDto'], 'options' | 'participants'>> & {
+  options: DinnerOption[]
+  participants: DinnerParticipant[]
+}
+
+/** `poll` is null when there is none, or when the admin hid it from players. */
+export type Dinner = { now: string; poll: DinnerPoll | null }

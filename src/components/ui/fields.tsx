@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
 const CONTROL =
   'h-11 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:ring-2 focus:ring-secondary-soft'
@@ -15,6 +15,24 @@ export function TextField({
         {label}
       </label>
       <input id={id} className={CONTROL} {...props} />
+      {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
+    </div>
+  )
+}
+
+/** A few lines of text. */
+export function TextArea({
+  label,
+  id,
+  hint,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; id: string; hint?: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
+        {label}
+      </label>
+      <textarea id={id} rows={3} className={`${CONTROL} h-auto py-2.5`} {...props} />
       {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
     </div>
   )

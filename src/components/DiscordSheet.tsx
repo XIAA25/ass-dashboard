@@ -42,7 +42,11 @@ export function DiscordSheet({
   return (
     <Sheet
       title="Discord messages"
-      subtitle={savedId ? 'On: you get a message when it’s your turn.' : 'Get a message when it’s your turn.'}
+      subtitle={
+        savedId
+          ? 'On: you get a message when it’s your turn, and for dinner.'
+          : 'Get a message when it’s your turn, and for dinner.'
+      }
       onClose={onClose}
       footer={
         <>
