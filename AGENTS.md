@@ -93,15 +93,15 @@ needs something it does not describe extends DESIGN.md first, then the code.
 
 ## Commands
 
-| Command                                                   | What it does                                                                                                                                     |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run dev`                                             | Dev server on http://localhost:5173, forwarding `/api` to http://localhost:8080 (`VITE_API_TARGET` overrides)                                    |
-| `npm run build`                                           | Type check, then production build into `dist/`                                                                                                   |
-| `npm run typecheck`                                       | Type check only                                                                                                                                  |
-| `npm run format` / `format:check`                         | Format with Prettier / check formatting                                                                                                          |
-| `npm run api:types`                                       | Regenerate `src/api/schema.d.ts` from the backend at http://localhost:8080                                                                       |
-| `npm run e2e`                                             | Every end-to-end test in Chromium against the running stack (`BASE_URL`, default http://localhost). Needs `npx playwright install chromium` once |
-| `npm run e2e:foundation` / `e2e:activities` / `e2e:queue` | One of them: login, registration, branding and settings / the Activities page / the queue screens with three players and the admin               |
+| Command                                                                       | What it does                                                                                                                                                        |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                                                 | Dev server on http://localhost:5173, forwarding `/api` to http://localhost:8080 (`VITE_API_TARGET` overrides)                                                       |
+| `npm run build`                                                               | Type check, then production build into `dist/`                                                                                                                      |
+| `npm run typecheck`                                                           | Type check only                                                                                                                                                     |
+| `npm run format` / `format:check`                                             | Format with Prettier / check formatting                                                                                                                             |
+| `npm run api:types`                                                           | Regenerate `src/api/schema.d.ts` from the backend at http://localhost:8080                                                                                          |
+| `npm run e2e`                                                                 | Every end-to-end test in Chromium against the running stack (`BASE_URL`, default http://localhost). Needs `npx playwright install chromium` once                    |
+| `npm run e2e:foundation` / `e2e:activities` / `e2e:queue` / `e2e:admin-queue` | One of them: login, registration, branding and settings / the Activities page / the queue screens with three players and the admin / the admin's actions on players |
 
 ## Ready to merge
 

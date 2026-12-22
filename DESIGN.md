@@ -84,23 +84,23 @@ Both fonts are bundled with the app (`@fontsource`): an arcade's network may hav
 
 All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
-| Component                 | What it is                                                                                | Rules                                                                |
-| ------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `Button`                  | `primary`, `secondary` (outlined), `ghost`, `danger`; sizes `md` (44 px) and `lg` (52 px) | One `primary` per card, sheet or form                                |
-| `IconButton`              | A 40 px square button with an icon                                                        | Always an `aria-label`                                               |
-| `Chip`                    | `caught-up` (secondary), `priority` (primary), `neutral`                                  | Only for what changes a player's place                               |
-| `Avatar`                  | Initials in a circle                                                                      | `secondary-soft` for the logged-in player, `surface-2` for others    |
-| `SeatDots`                | One dot per seat: filled = taken, ring = free                                             | Always with an `aria-label` ("2 of 3 seats taken")                   |
-| `Card`                    | `surface`, `border`, 16 px radius, 16-18 px padding                                       | Content is a vertical stack                                          |
-| `Sheet`                   | A bottom sheet on phones, a centred dialog from `sm` up                                   | Title, body, actions at the bottom; Escape and the backdrop close it |
-| `Menu`                    | A small popover list (theme, account)                                                     | Closes on choice, Escape and outside click                           |
-| `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                            |
-| `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                     |
-| `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                       |
-| `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off              |
-| `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                         |
-| `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                            |
-| `Spinner`                 | Ring in `primary`                                                                         | With a label                                                         |
+| Component                 | What it is                                                                                | Rules                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Button`                  | `primary`, `secondary` (outlined), `ghost`, `danger`; sizes `md` (44 px) and `lg` (52 px) | One `primary` per card, sheet or form                                                             |
+| `IconButton`              | A 40 px square button with an icon                                                        | Always an `aria-label`                                                                            |
+| `Chip`                    | `caught-up` (secondary), `priority` (primary), `neutral`                                  | Only for what changes a player's place                                                            |
+| `Avatar`                  | Initials in a circle                                                                      | `secondary-soft` for the logged-in player, `surface-2` for others                                 |
+| `SeatDots`                | One dot per seat: filled = taken, ring = free                                             | Always with an `aria-label` ("2 of 3 seats taken")                                                |
+| `Card`                    | `surface`, `border`, 16 px radius, 16-18 px padding                                       | Content is a vertical stack                                                                       |
+| `Sheet`                   | A bottom sheet on phones, a centred dialog from `sm` up                                   | Title, body, actions at the bottom; Escape and the backdrop close it (Escape: the top sheet only) |
+| `Menu`                    | A small popover list (theme, account)                                                     | Closes on choice, Escape and outside click                                                        |
+| `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                                                         |
+| `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                                                  |
+| `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
+| `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
+| `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                                                      |
+| `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                                                         |
+| `Spinner`                 | Ring in `primary`                                                                         | With a label                                                                                      |
 
 ## Layout
 
@@ -155,6 +155,20 @@ decided?" explains the fair queue in four short lines, with the maximum catch-up
 (With a maximum catch-up of 0, the second and third lines become one: "You don't catch up. Any gap … is forgiven:
 those cycles count as played, so they're lost.")
 
+**For the admin**, a player's details also hold the actions on them, only those possible now: "Put first" (waiting,
+not yet prioritized), "Set playing" (offered a turn, or a seat is free), "Remove from the queue" or, while they play,
+"End their play". They are outlined buttons: the sheet's one primary button stays the admin's own. Removing and ending
+a play ask first, **in place** and naming the player, with the focus on "Cancel". "Add a player" at the bottom opens
+the player picker.
+
+### Player picker
+
+Takes the queue sheet's place (never a sheet on a sheet for a next step); closing it goes back to the queue. A search
+field, then every account with where they are now ("Playing Wacca", "#2 in line here") in a list of fixed height.
+Players already in this queue are disabled. The picked one is tinted `secondary-soft`. At the bottom: "Add to the
+queue" (primary) and "Set playing now", disabled when every seat is taken, with one line saying so, or saying which
+play it ends.
+
 ### "Your turn"
 
 A sheet that cannot be dismissed by tapping outside: the activity, a countdown ring in `primary`, "Accept my turn"
@@ -165,6 +179,7 @@ A sheet that cannot be dismissed by tapping outside: the activity, a countdown r
 - The gathering is an **event** ("Start the event", "End the event"), never an "evening": it may be an afternoon.
 - Buttons say what happens: "Join the queue", "Accept my turn", "Done playing", "End the event".
 - Second person, short sentences, no jargon on player screens ("cycles" and "forgiven" only in details).
+- The admin **removes** a player or **ends their play**; "kick" is only a word in the code.
 - Forgiven cycles are what they are for the player: **counted as played, so lost**. Never present them as a
   favour, and never as "far behind" (it depends on the setting).
 

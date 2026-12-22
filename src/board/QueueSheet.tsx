@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
+import type { AdminQueueAction } from '../api/board'
 import { toUserMessage } from '../api/errors'
 import type { BoardActivity, QueuePlayer } from '../api/types'
 import { Avatar, Button, CaughtUpChip, ErrorMessage, PriorityChip, Sheet } from '../components/ui'
+import { PlayerAdminActions } from './PlayerAdminActions'
 import { actionFor, placeIn } from './places'
 import { Countdown, Elapsed } from './Timers'
 
 /**
  * The full queue of one activity (DESIGN.md, Queue sheet): who plays, who is offered a seat, everyone waiting.
  * Tapping a player shows their numbers: cycles tonight, forgiven cycles, catch-ups, skipped turns. These numbers
- * live here, never on the board. "How is the order decided?" explains the fair queue with the K in use.
+ * live here, never on the board. For the admin, a player's details also hold the admin actions on them, and a
+ * button opens the player picker. "How is the order decided?" explains the fair queue with the K in use.
  */
 export function QueueSheet({
   activity,
@@ -21,6 +24,7 @@ export function QueueSheet({
   maxCatchUpCycles,
   onAction,
   onClose,
+  admin,
 }: {
   activity: BoardActivity
   me: number
@@ -32,10 +36,31 @@ export function QueueSheet({
   maxCatchUpCycles: number
   onAction: (action: 'join' | 'leave' | 'accept' | 'done') => void
   onClose: () => void
+  /** The admin's part of the sheet; null for a player. */
+  admin: {
+    onAction: (action: AdminQueueAction, userId: number) => void
+    onAdd: () => void
+    /** The name of another activity the player is playing on, if any. */
+    playsElsewhere: (userId: number) => string | null
+  } | null
 }) {
   const [selected, setSelected] = useState<number | null>(null)
   const action = actionFor(placeIn(activity, me))
   const toggle = (userId: number) => setSelected((current) => (current === userId ? null : userId))
+
+  function adminActions(player: QueuePlayer) {
+    const place = placeIn(activity, player.userId)
+    if (!admin || !place) return null
+    return (
+      <PlayerAdminActions
+        key={place.kind}
+        place={place}
+        playsElsewhere={admin.playsElsewhere(player.userId)}
+        disabled={!open || busy}
+        onAction={(adminAction) => admin.onAction(adminAction, player.userId)}
+      />
+    )
+  }
 
   return (
     <Sheet
@@ -53,6 +78,11 @@ export function QueueSheet({
           >
             {action.label}
           </Button>
+          {admin && (
+            <Button variant="secondary" disabled={!open || busy} onClick={admin.onAdd}>
+              Add a player
+            </Button>
+          )}
         </>
       }
     >
@@ -69,6 +99,7 @@ export function QueueSheet({
               me={me}
               expanded={selected === player.userId}
               onToggle={() => toggle(player.userId)}
+              adminActions={adminActions(player)}
             >
               {player.playStartedAt && (
                 <Elapsed since={player.playStartedAt} now={now} className="text-fg-muted" />
@@ -82,6 +113,7 @@ export function QueueSheet({
               me={me}
               expanded={selected === player.userId}
               onToggle={() => toggle(player.userId)}
+              adminActions={adminActions(player)}
             >
               <span className="text-[13px] text-fg-subtle">
                 Offered ·{' '}
@@ -107,6 +139,7 @@ export function QueueSheet({
                   position={index + 1}
                   expanded={selected === player.userId}
                   onToggle={() => toggle(player.userId)}
+                  adminActions={adminActions(player)}
                 >
                   {player.prioritized && <PriorityChip />}
                   {player.catchUps > 0 && <CaughtUpChip count={player.catchUps} />}
@@ -134,6 +167,7 @@ function PlayerEntry({
   position,
   expanded,
   onToggle,
+  adminActions,
   children,
 }: {
   player: QueuePlayer
@@ -141,6 +175,7 @@ function PlayerEntry({
   position?: number
   expanded: boolean
   onToggle: () => void
+  adminActions: ReactNode
   children?: ReactNode
 }) {
   const mine = player.userId === me
@@ -163,12 +198,17 @@ function PlayerEntry({
         </span>
         {children}
       </button>
-      {expanded && <PlayerDetails player={player} />}
+      {expanded && (
+        <>
+          <PlayerDetails player={player} />
+          {adminActions && <div className="px-2 pb-3">{adminActions}</div>}
+        </>
+      )}
     </div>
   )
 }
 
-/** A player's numbers tonight on this activity, and one sentence saying what they mean. */
+/** A player's numbers tonight on this activity. */
 function PlayerDetails({ player }: { player: QueuePlayer }) {
   const stats = [
     { label: player.cycles === 1 ? 'cycle tonight' : 'cycles tonight', value: player.cycles },

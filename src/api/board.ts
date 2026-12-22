@@ -30,6 +30,18 @@ export function queueAction(activityId: number, action: QueueAction): Promise<vo
   return apiVoid(`/activities/${activityId}/queue/${action}`, { method: 'POST' })
 }
 
+/** `kick` removes a player whatever their state: a play ends. */
+export type AdminQueueAction = 'prioritize' | 'kick' | 'add' | 'set-playing'
+
+/** An admin's action on someone in, or added to, an activity's queue. */
+export function adminQueueAction(
+  activityId: number,
+  action: AdminQueueAction,
+  userId: number,
+): Promise<void> {
+  return apiVoid(`/admin/activities/${activityId}/queue/${action}/${userId}`, { method: 'POST' })
+}
+
 export type SessionAction = 'start' | 'end'
 export type PauseAction = 'pause' | 'resume'
 
