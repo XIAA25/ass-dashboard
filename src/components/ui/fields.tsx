@@ -20,6 +20,33 @@ export function TextField({
   )
 }
 
+/** A whole number with its unit after the control. The value stays a string so the field can be emptied. */
+export function NumberField({
+  label,
+  id,
+  unit,
+  hint,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+  label: string
+  id: string
+  unit: string
+  hint?: string
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
+        {label}
+      </label>
+      <div className="flex items-center gap-3">
+        <input id={id} type="number" inputMode="numeric" step={1} className={`${CONTROL} w-28`} {...props} />
+        <span className="text-[15px] text-fg-muted">{unit}</span>
+      </div>
+      {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
+    </div>
+  )
+}
+
 /** A colour picker with its #rrggbb value beside it, editable either way. */
 export function ColorField({
   label,

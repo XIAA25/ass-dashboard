@@ -95,6 +95,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `Sheet`                   | A bottom sheet on phones, a centred dialog from `sm` up                                   | Title, body, actions at the bottom; Escape and the backdrop close it |
 | `Menu`                    | A small popover list (theme, account)                                                     | Closes on choice, Escape and outside click                           |
 | `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                            |
+| `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                     |
 | `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                         |
 | `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                            |
 | `Spinner`                 | Ring in `primary`                                                                         | With a label                                                         |
@@ -107,6 +108,12 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 - Board: one column on phones, two from `sm`, three from `lg`. Cards in a row are the **same height**
   (grid `stretch`); inside a card, "Up next" and the button sit at the bottom (`margin-top: auto`), so they line
   up across the row.
+
+### Admin pages
+
+Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
+with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
+groups its fields by feature, one card each ("Queue" for now); each field's hint says what it does and its range.
 
 ### Activity card (fixed structure)
 

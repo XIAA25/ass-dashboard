@@ -44,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {admin && (
               <>
                 <HeaderLink to="/">Board</HeaderLink>
+                <HeaderLink to="/admin/settings">Settings</HeaderLink>
                 <HeaderLink to="/admin/branding">Branding</HeaderLink>
               </>
             )}
@@ -73,14 +74,24 @@ export function AppShell({ children }: { children: ReactNode }) {
                   Logged in as <span className="font-semibold text-fg">{me?.username}</span>
                 </p>
                 {admin && (
-                  <MenuItem
-                    onSelect={() => {
-                      close()
-                      navigate('/admin/branding')
-                    }}
-                  >
-                    Branding
-                  </MenuItem>
+                  <>
+                    <MenuItem
+                      onSelect={() => {
+                        close()
+                        navigate('/admin/settings')
+                      }}
+                    >
+                      Settings
+                    </MenuItem>
+                    <MenuItem
+                      onSelect={() => {
+                        close()
+                        navigate('/admin/branding')
+                      }}
+                    >
+                      Branding
+                    </MenuItem>
+                  </>
                 )}
                 <MenuItem
                   onSelect={() => {

@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/api/admin/settings/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The queue's settings */
+        get: operations["get"];
+        /** Replace the queue's settings; they apply from the next offer, cooldown or join */
+        put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/branding": {
         parameters: {
             query?: never;
@@ -13,7 +31,7 @@ export interface paths {
         };
         get?: never;
         /** Replace the arcade's name and both colours; the logo is kept */
-        put: operations["update"];
+        put: operations["update_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -558,6 +576,58 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        UpdateQueueSettingsRequestDto: {
+            /**
+             * Format: int32
+             * @description Seconds to accept a turn offer, 30-600
+             * @example 120
+             */
+            turnOfferSeconds: number;
+            /**
+             * Format: int32
+             * @description Seconds to accept an offer while playing elsewhere, 10-300, at most turnOfferSeconds
+             * @example 30
+             */
+            crossActivityTurnOfferSeconds: number;
+            /**
+             * Format: int32
+             * @description Courtesy cooldown in seconds, 0-300 (0: off)
+             * @example 10
+             */
+            courtesyCooldownSeconds: number;
+            /**
+             * Format: int32
+             * @description Maximum catch-up in cycles, 0-10 (0: no catching up)
+             * @example 1
+             */
+            maxCatchUpCycles: number;
+        };
+        QueueSettingsDto: {
+            /**
+             * Format: int32
+             * @description Seconds to accept a turn offer
+             * @example 120
+             */
+            turnOfferSeconds?: number;
+            /**
+             * Format: int32
+             * @description Seconds to accept an offer while playing on another activity
+             * @example 30
+             */
+            crossActivityTurnOfferSeconds?: number;
+            /**
+             * Format: int32
+             * @description Seconds before rejoining an activity nobody was waiting for; 0: off
+             * @example 10
+             */
+            courtesyCooldownSeconds?: number;
+            /**
+             * Format: int32
+             * @description The fair queue's maximum catch-up, in cycles; 0: no catching up
+             * @example 1
+             */
+            maxCatchUpCycles?: number;
+        };
         UpdateBrandingRequestDto: {
             /**
              * @description The arcade's name, 1-40 characters
@@ -750,8 +820,7 @@ export interface components {
             pausedSince?: string;
             session?: components["schemas"]["ArcadeSessionDto"];
             activities?: components["schemas"]["BoardActivityDto"][];
-            /** Format: int32 */
-            maxCatchUpCycles?: number;
+            queueSettings?: components["schemas"]["QueueSettingsDto"];
         };
         ActivityDto: {
             /** Format: int64 */
@@ -771,7 +840,51 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QueueSettingsDto"];
+                };
+            };
+        };
+    };
     update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateQueueSettingsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QueueSettingsDto"];
+                };
+            };
+        };
+    };
+    update_1: {
         parameters: {
             query?: never;
             header?: never;

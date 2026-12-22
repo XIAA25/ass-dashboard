@@ -5,9 +5,10 @@
 // Covers: login and registration, the auth gate, admin-only screens, logout from the account menu, staying
 // logged in when the 15-minute access cookie is gone (refresh), each player's theme (light, dark, same as the
 // device, remembered on the device), and the branding: name, primary and secondary colours, text contrast on
-// them, the live previews, logo upload and refusal, favicon and title, persistence, the login screen. It changes
-// the installation's branding and puts back the branding it found (logo included) at the end, even when a check
-// fails. Screenshots and a JSON report go to e2e/out/foundation/.
+// them, the live previews, logo upload and refusal, favicon and title, persistence, the login screen; and the
+// admin's queue settings (shown, refused when invalid, saved, sent to players with the board). It changes the
+// installation's branding and queue settings and puts back what it found (logo included) at the end, even when a
+// check fails. Screenshots and a JSON report go to e2e/out/foundation/.
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
@@ -28,6 +29,8 @@ const adminApi = adminContext.request
 // The installation's branding as found: what the first checks expect, and what is put back at the end.
 const original = await (await adminApi.get(`${BASE}/api/branding`)).json()
 const originalLogo = original.logoUrl ? await (await adminApi.get(`${BASE}${original.logoUrl}`)).body() : null
+// The queue settings as found: admin only, so read once the admin is logged in (step 9), put back at the end.
+let originalSettings = null
 
 const cssVar = (page, name) =>
   page.evaluate(
@@ -306,6 +309,78 @@ try {
     (await adminApi.get(`${BASE}${logoSrc}`)).status() === 404,
     'still served',
   )
+
+  // 9. The admin's queue settings.
+  const settingsApi = `${BASE}/api/admin/settings/queue`
+  originalSettings = await (await adminApi.get(settingsApi)).json()
+  await adminPage.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click()
+  await adminPage.getByRole('heading', { name: 'Settings' }).waitFor()
+  const turnField = adminPage.getByLabel('Time to accept a turn')
+  const crossField = adminPage.getByLabel('Time to accept while playing elsewhere')
+  const cooldownField = adminPage.getByLabel('Courtesy cooldown')
+  const catchUpField = adminPage.getByLabel('Maximum catch-up')
+  const saveSettings = adminPage.getByRole('button', { name: 'Save queue settings' })
+  await turnField.waitFor()
+  check(
+    'the settings page shows the saved queue settings',
+    (await turnField.inputValue()) === String(originalSettings.turnOfferSeconds) &&
+      (await crossField.inputValue()) === String(originalSettings.crossActivityTurnOfferSeconds) &&
+      (await cooldownField.inputValue()) === String(originalSettings.courtesyCooldownSeconds) &&
+      (await catchUpField.inputValue()) === String(originalSettings.maxCatchUpCycles),
+    JSON.stringify(originalSettings),
+  )
+  await adminPage.screenshot({ path: join(OUT, 'settings-desktop.png'), fullPage: true })
+
+  await cooldownField.fill('')
+  check('an empty field cannot be saved', await saveSettings.isDisabled(), 'save enabled')
+
+  // Refused by the backend, which words the reason; nothing is stored.
+  await turnField.fill('40')
+  await crossField.fill('50')
+  await cooldownField.fill('0')
+  await catchUpField.fill('2')
+  await saveSettings.click()
+  const refusal = adminPage.getByRole('alert')
+  await refusal.waitFor()
+  check(
+    'an invalid combination is refused with the reason',
+    (await refusal.textContent()).includes('cannot be longer than the time to accept a turn'),
+    await refusal.textContent(),
+  )
+  check(
+    'a refused change stores nothing',
+    (await (await adminApi.get(settingsApi)).json()).turnOfferSeconds === originalSettings.turnOfferSeconds,
+    'stored anyway',
+  )
+
+  await crossField.fill('20')
+  await saveSettings.click()
+  await adminPage.getByText('Saved. Players see the new values within a few seconds.').waitFor()
+  const stored = await (await adminApi.get(settingsApi)).json()
+  check(
+    'saving stores the queue settings',
+    stored.turnOfferSeconds === 40 &&
+      stored.crossActivityTurnOfferSeconds === 20 &&
+      stored.courtesyCooldownSeconds === 0 &&
+      stored.maxCatchUpCycles === 2,
+    JSON.stringify(stored),
+  )
+  const boardSettings = (await (await adminApi.get(`${BASE}/api/board`)).json()).queueSettings
+  check(
+    'players get the new settings with the board',
+    JSON.stringify(boardSettings) === JSON.stringify(stored),
+    JSON.stringify(boardSettings),
+  )
+  await adminPage.reload()
+  await turnField.waitFor()
+  check(
+    'after a reload the page shows the saved values',
+    (await turnField.inputValue()) === '40',
+    await turnField.inputValue(),
+  )
+  await adminPage.emulateMedia({ colorScheme: 'dark' })
+  await adminPage.screenshot({ path: join(OUT, 'settings-desktop-dark.png'), fullPage: true })
+  await adminPage.emulateMedia({ colorScheme: 'light' })
 } catch (error) {
   check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))
   let index = 0
@@ -332,6 +407,14 @@ try {
     })
   } else {
     await adminApi.delete(`${BASE}/api/admin/branding/logo`)
+  }
+  if (originalSettings) {
+    const settingsRestored = await adminApi.put(`${BASE}/api/admin/settings/queue`, {
+      data: originalSettings,
+    })
+    if (!settingsRestored.ok()) {
+      console.log(`  WARNING: the queue settings could not be put back (HTTP ${settingsRestored.status()})`)
+    }
   }
   await browser.close()
 }
