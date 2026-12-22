@@ -15,10 +15,19 @@ import type {
   AchievementStatistic,
   Activity,
 } from '../api/types'
-import { ruleSentence, SCOPE_WORDS, STATISTIC_WORDS } from '../achievements/words'
+import { isResettable, isScoped, ruleSentence, SCOPE_WORDS, STATISTIC_WORDS } from '../achievements/words'
 import { useDebounced } from '../lib/useDebounced'
 import { DEFAULT_BRANDING } from '../theme/branding'
-import { Button, CloseIcon, ErrorMessage, IconButton, SelectField, Sheet, TextField } from '../components/ui'
+import {
+  Button,
+  CloseIcon,
+  ErrorMessage,
+  IconButton,
+  SelectField,
+  Sheet,
+  Switch,
+  TextField,
+} from '../components/ui'
 
 const FORM_ID = 'achievement-form'
 const POSITIVE_NUMBER = /^[1-9]\d*$/
@@ -71,6 +80,8 @@ export function AchievementFormSheet({
   // Kept while a statistic without activities is chosen, so switching back loses nothing.
   const [scope, setScope] = useState<AchievementScope>(rule?.scope ?? 'ANY_ACTIVITY')
   const [activityId, setActivityId] = useState<number | null>(rule?.activityId ?? null)
+  // Kept too while a statistic that never resets is chosen.
+  const [resets, setResets] = useState(rule?.resetsAfterPrestige ?? false)
   const [levels, setLevels] = useState<LevelFields[]>(
     rule?.levels.map((level) => ({
       threshold: String(level.threshold),
@@ -82,7 +93,7 @@ export function AchievementFormSheet({
   const [error, setError] = useState<unknown>(null)
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
 
-  const scoped = statistic !== 'DIFFERENT_ACTIVITIES'
+  const scoped = isScoped(statistic)
   const oneActivity = scoped && scope === 'ONE_ACTIVITY'
   const levelsComplete = levels.every(
     (level) => POSITIVE_NUMBER.test(level.threshold) && POSITIVE_NUMBER.test(level.reward),
@@ -93,6 +104,7 @@ export function AchievementFormSheet({
     statistic,
     scope: scoped ? scope : null,
     activityId: oneActivity ? activityId : null,
+    resetsAfterPrestige: isResettable(statistic) && resets,
     levels: levels.map((level) => ({ threshold: Number(level.threshold), reward: Number(level.reward) })),
   }
 
@@ -186,6 +198,24 @@ export function AchievementFormSheet({
             value={activityId ?? ''}
             onChange={(event) => setActivityId(event.target.value === '' ? null : Number(event.target.value))}
           />
+        )}
+        {isResettable(statistic) && (
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-[13px] font-semibold text-fg-muted">Resets after prestige</h3>
+              <p className="text-[13px] text-fg-subtle">
+                {resets
+                  ? 'Counts since the player’s last prestige, can be unlocked again after each one, and counts towards the next.'
+                  : 'Permanent: counts everything a player ever did, and is unlocked once.'}
+              </p>
+            </div>
+            <Switch
+              label="Resets after prestige"
+              checked={resets}
+              disabled={somebodyHasIt}
+              onChange={setResets}
+            />
+          </div>
         )}
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">

@@ -143,6 +143,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/settings/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The prestige settings, and how many repeatable achievements a run offers */
+        get: operations["getSettings_1"];
+        /** Replace the prestige settings; they apply at once */
+        put: operations["updateSettings_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/restaurants/{id}": {
         parameters: {
             query?: never;
@@ -766,6 +784,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/achievements/prestige": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prestige: get paid and start a new run. Answers like GET /api/achievements; 409 when too early */
+        post: operations["prestige"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/me": {
         parameters: {
             query?: never;
@@ -1100,6 +1135,26 @@ export interface components {
             /** Format: int32 */
             orderingMinutes?: number;
         };
+        UpdateAchievementSettingsRequestDto: {
+            /**
+             * Format: int32
+             * @description 1-1000
+             */
+            prestigeThreshold: number;
+            /**
+             * Format: int32
+             * @description 1-1000000
+             */
+            prestigeReward: number;
+        };
+        AchievementSettingsDto: {
+            /** Format: int32 */
+            prestigeThreshold?: number;
+            /** Format: int32 */
+            prestigeReward?: number;
+            /** Format: int32 */
+            offeredPerRun?: number;
+        };
         UpdateRestaurantRequestDto: {
             /** @description 1-80 characters, unique ignoring case */
             name: string;
@@ -1212,9 +1267,9 @@ export interface components {
             /** @description 1-80 characters */
             name: string;
             /** @enum {string} */
-            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
+            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
             /**
-             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES
+             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES and TIMES_PRESTIGED
              * @enum {string}
              */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
@@ -1223,6 +1278,8 @@ export interface components {
              * @description Only for the scope ONE_ACTIVITY
              */
             activityId?: number;
+            /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED */
+            resetsAfterPrestige: boolean;
             /** @description 1-20 levels, each reaching a different number */
             levels: components["schemas"]["AchievementLevelDto"][];
             enabled: boolean;
@@ -1232,11 +1289,12 @@ export interface components {
             id?: number;
             name?: string;
             /** @enum {string} */
-            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
             /** @enum {string} */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
             /** Format: int64 */
             activityId?: number;
+            resetsAfterPrestige?: boolean;
             levels?: components["schemas"]["AchievementLevelDto"][];
             enabled?: boolean;
             unlockedThresholds?: number[];
@@ -1379,9 +1437,9 @@ export interface components {
             /** @description 1-80 characters */
             name: string;
             /** @enum {string} */
-            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
+            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
             /**
-             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES
+             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES and TIMES_PRESTIGED
              * @enum {string}
              */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
@@ -1390,6 +1448,8 @@ export interface components {
              * @description Only for the scope ONE_ACTIVITY
              */
             activityId?: number;
+            /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED */
+            resetsAfterPrestige: boolean;
             /** @description 1-20 levels, each reaching a different number */
             levels: components["schemas"]["AchievementLevelDto"][];
         };
@@ -1399,6 +1459,46 @@ export interface components {
             /** Format: int32 */
             players?: number;
             /** Format: int64 */
+            reward?: number;
+        };
+        AchievementLevelProgressDto: {
+            /** Format: int32 */
+            threshold?: number;
+            /** Format: int32 */
+            reward?: number;
+            /** Format: date-time */
+            unlockedAt?: string;
+        };
+        AchievementProgressDto: {
+            /** Format: int64 */
+            ruleId?: number;
+            name?: string;
+            /** @enum {string} */
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
+            /** @enum {string} */
+            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
+            /** Format: int64 */
+            activityId?: number;
+            activityName?: string;
+            resetsAfterPrestige?: boolean;
+            /** Format: int64 */
+            value?: number;
+            levels?: components["schemas"]["AchievementLevelProgressDto"][];
+        };
+        PlayerAchievementsDto: {
+            /** Format: int64 */
+            balance?: number;
+            prestige?: components["schemas"]["PrestigeProgressDto"];
+            achievements?: components["schemas"]["AchievementProgressDto"][];
+        };
+        PrestigeProgressDto: {
+            /** Format: int32 */
+            timesPrestiged?: number;
+            /** Format: int32 */
+            unlocksThisRun?: number;
+            /** Format: int32 */
+            threshold?: number;
+            /** Format: int32 */
             reward?: number;
         };
         DiscordSettingsDto: {
@@ -1492,34 +1592,6 @@ export interface components {
             playing?: number;
             /** Format: int32 */
             capacity?: number;
-        };
-        AchievementLevelProgressDto: {
-            /** Format: int32 */
-            threshold?: number;
-            /** Format: int32 */
-            reward?: number;
-            /** Format: date-time */
-            unlockedAt?: string;
-        };
-        AchievementProgressDto: {
-            /** Format: int64 */
-            ruleId?: number;
-            name?: string;
-            /** @enum {string} */
-            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES";
-            /** @enum {string} */
-            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
-            /** Format: int64 */
-            activityId?: number;
-            activityName?: string;
-            /** Format: int64 */
-            value?: number;
-            levels?: components["schemas"]["AchievementLevelProgressDto"][];
-        };
-        PlayerAchievementsDto: {
-            /** Format: int64 */
-            balance?: number;
-            achievements?: components["schemas"]["AchievementProgressDto"][];
         };
     };
     responses: never;
@@ -1762,6 +1834,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DinnerSettingsDto"];
+                };
+            };
+        };
+    };
+    getSettings_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementSettingsDto"];
+                };
+            };
+        };
+    };
+    updateSettings_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAchievementSettingsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AchievementSettingsDto"];
                 };
             };
         };
@@ -2671,6 +2787,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ActivityQueueDto"];
+                };
+            };
+        };
+    };
+    prestige: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlayerAchievementsDto"];
                 };
             };
         };

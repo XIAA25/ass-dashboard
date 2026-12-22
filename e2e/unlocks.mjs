@@ -119,6 +119,7 @@ try {
     statistic: 'CYCLES',
     scope: 'ALL_ACTIVITIES',
     activityId: null,
+    resetsAfterPrestige: false,
     levels: [
       { threshold: 2, reward: 50 },
       { threshold: 100, reward: 900 },
