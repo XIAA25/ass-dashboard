@@ -13,6 +13,11 @@ type AllRequired<T> = { [K in keyof T]-?: NonNullable<T[K]> }
 
 export type User = AllRequired<Schemas['UserDto']>
 
+/** `discordUserId` is null when the user gets no messages; `available` is false in an arcade without a bot. */
+export type DiscordSettings = AllRequired<Omit<Schemas['DiscordSettingsDto'], 'discordUserId'>> & {
+  discordUserId: string | null
+}
+
 /** `logoUrl` is null when the arcade has no logo. */
 export type Branding = AllRequired<Omit<Schemas['BrandingDto'], 'logoUrl'>> & { logoUrl: string | null }
 

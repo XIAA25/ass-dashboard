@@ -131,6 +131,12 @@ Dragging starts **only on the grip**, so the rest of the row still scrolls the l
 room as it moves. The buttons stay: they are the way for a keyboard and a screen reader. Nothing changes until "Save
 my order"; "Back to alphabetical" removes the player's order.
 
+### Discord sheet
+
+"Discord messages" in the account menu, only when the arcade has a bot. One field for the player's Discord user ID,
+where to find it in three steps on `surface-2`, and one primary button: "Turn on", or "Save" once they are on. The
+subtitle says whether they are on; "Turn off" (ghost) appears only then.
+
 ### Activity card (fixed structure)
 
 1. Title row: activity name (Title) and `SeatDots`.

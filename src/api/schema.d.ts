@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/api/users/me/discord": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the logged-in user gets Discord messages; nobody else can read it */
+        get: operations["getDiscordSettings"];
+        /** Turn Discord messages on (with one's own Discord user id) or off (null) */
+        put: operations["updateDiscordSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/settings/queue": {
         parameters: {
             query?: never;
@@ -596,6 +614,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        UpdateDiscordSettingsRequestDto: {
+            /**
+             * @description 15 to 25 digits; null turns the messages off
+             * @example 123456789012345678
+             */
+            discordUserId?: string;
+        };
         UpdateQueueSettingsRequestDto: {
             /**
              * Format: int32
@@ -818,6 +843,15 @@ export interface components {
             catchUps?: number;
             prioritized?: boolean;
         };
+        DiscordSettingsDto: {
+            /** @description Whether this arcade has a Discord bot; without one, no messages are sent */
+            available?: boolean;
+            /**
+             * @description The user's own Discord user id; null: no messages
+             * @example 123456789012345678
+             */
+            discordUserId?: string;
+        };
         PlayerCycleTotalsDto: {
             /** Format: int64 */
             userId?: number;
@@ -871,6 +905,48 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getDiscordSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DiscordSettingsDto"];
+                };
+            };
+        };
+    };
+    updateDiscordSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDiscordSettingsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get: {
         parameters: {
             query?: never;
