@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { logout, useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
+import { useDiscordSettings } from '../api/discord'
 import { isAdmin } from '../api/types'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { useThemePreference, type ThemePreference } from '../theme/theme'
+import { DiscordSheet } from './DiscordSheet'
 import { Avatar, BrandMark, DeviceIcon, Menu, MenuItem, MoonIcon, SunIcon } from './ui'
 
 const THEMES: { value: ThemePreference; label: string; icon: ReactNode }[] = [
@@ -18,6 +20,8 @@ const THEMES: { value: ThemePreference; label: string; icon: ReactNode }[] = [
 export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe().data
   const branding = useBranding().data ?? DEFAULT_BRANDING
+  const discord = useDiscordSettings().data
+  const [discordOpen, setDiscordOpen] = useState(false)
   const [theme, setTheme] = useThemePreference()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -102,6 +106,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </MenuItem>
                   </>
                 )}
+                {discord?.available && (
+                  <MenuItem
+                    onSelect={() => {
+                      close()
+                      setDiscordOpen(true)
+                    }}
+                  >
+                    Discord messages
+                  </MenuItem>
+                )}
                 <MenuItem
                   onSelect={() => {
                     close()
@@ -116,6 +130,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-4 sm:px-6 sm:py-6">{children}</main>
+      {discordOpen && discord && (
+        <DiscordSheet savedId={discord.discordUserId} onClose={() => setDiscordOpen(false)} />
+      )}
     </div>
   )
 }
