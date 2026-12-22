@@ -91,7 +91,7 @@ export function BoardPage() {
           open={open}
           busy={actions.pending !== null}
           error={actions.errorFor(detailsActivity.id)}
-          maxCatchUpCycles={data.maxCatchUpCycles}
+          maxCatchUpCycles={data.queueSettings.maxCatchUpCycles}
           onAction={(action) => act(detailsActivity.id, action)}
           onClose={() => setDetailsFor(null)}
         />

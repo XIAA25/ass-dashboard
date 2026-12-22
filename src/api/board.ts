@@ -6,7 +6,7 @@ export const boardKeys = {
   board: ['board'] as const,
 }
 
-/** How often the board is read. Each read costs the backend a fixed 8 queries (ADR-008). */
+/** How often the board is read. Each read costs the backend a fixed 9 queries (ADR-008). */
 export const BOARD_POLL_INTERVAL_MS = 2000
 
 /**

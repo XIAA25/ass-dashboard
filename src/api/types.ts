@@ -26,6 +26,9 @@ export type QueuePlayer = AllRequired<Omit<Schemas['QueuePlayerDto'], 'offerExpi
   playStartedAt: string | null
 }
 
+/** The queue's admin settings (times in seconds). The board carries them too. */
+export type QueueSettings = AllRequired<Schemas['QueueSettingsDto']>
+
 export type ArcadeSession = AllRequired<Omit<Schemas['ArcadeSessionDto'], 'endedAt'>> & {
   endedAt: string | null
 }
@@ -49,6 +52,6 @@ export type Board = {
   pausedSince: string | null
   session: ArcadeSession | null
   activities: BoardActivity[]
-  /** The fair queue's maximum catch-up (K): the order explanation uses it. */
-  maxCatchUpCycles: number
+  /** The accept times draw the "your turn" ring; the maximum catch-up words the order explanation. */
+  queueSettings: QueueSettings
 }

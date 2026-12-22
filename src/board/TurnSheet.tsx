@@ -5,11 +5,6 @@ import { formatDuration, secondsBetween } from '../lib/time'
 import { offerOf, playingActivityOf } from './places'
 import { useTurnAlert } from './useTurnAlert'
 
-// The usual time to accept (ass.queue.turn-offer-timeout and its cross-activity variant). Only used to draw the
-// ring; the deadline itself always comes from the backend.
-const OFFER_SECONDS = 120
-const CROSS_ACTIVITY_OFFER_SECONDS = 30
-
 /**
  * "Your turn" (DESIGN.md): a sheet that only the player's choice closes, with a countdown ring, Accept and Skip,
  * and a note when accepting ends a play elsewhere. Hidden while paused (nothing can be accepted then).
@@ -40,7 +35,11 @@ export function TurnSheet({
   if (!offer || !offer.player.offerExpiresAt) return null
 
   const left = Math.max(0, secondsBetween(now, offer.player.offerExpiresAt))
-  const total = playingElsewhere ? CROSS_ACTIVITY_OFFER_SECONDS : OFFER_SECONDS
+  // The admin's accept time only sizes the ring; the deadline itself always comes from the backend. An offer made
+  // before the setting was shortened can have more left than the new total: the ring is then full.
+  const total = playingElsewhere
+    ? board.queueSettings.crossActivityTurnOfferSeconds
+    : board.queueSettings.turnOfferSeconds
   const fraction = Math.min(1, left / total)
   const circumference = 2 * Math.PI * 70
 
