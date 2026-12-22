@@ -1,8 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMe } from '../api/auth'
 import { useBoard } from '../api/board'
 import { isUnauthorized, toUserMessage } from '../api/errors'
+import { forgetUser } from '../api/queryClient'
 import { isAdmin } from '../api/types'
 import { Banner, Button, ErrorMessage, Sheet, Spinner } from '../components/ui'
 import { serverTime, useTick } from '../lib/time'
@@ -23,16 +25,20 @@ export function BoardPage() {
   const actions = useQueueActions()
   const tick = useTick()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [detailsFor, setDetailsFor] = useState<number | null>(null)
   // The admin's player picker takes the place of the queue sheet of `detailsFor`.
   const [picking, setPicking] = useState(false)
   const [arranging, setArranging] = useState(false)
   const [confirmDoneFor, setConfirmDoneFor] = useState<number | null>(null)
 
-  // The login lapsed and could not be refreshed: back to the login screen.
+  // The login lapsed and could not be refreshed, or the player was banned: back to the login screen.
   useEffect(() => {
-    if (board.isError && isUnauthorized(board.error)) navigate('/login', { replace: true })
-  }, [board.isError, board.error, navigate])
+    if (board.isError && isUnauthorized(board.error)) {
+      forgetUser(queryClient)
+      navigate('/login', { replace: true })
+    }
+  }, [board.isError, board.error, queryClient, navigate])
 
   if (!me) return null
   if (board.isPending) return <Spinner label="Loading the queues…" />

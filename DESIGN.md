@@ -124,7 +124,9 @@ asks first **only when someone is on the activity**, and says what happens to th
 the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled.
 
 Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
-what the admin can do for that person.
+what the admin can do for that person: a reset code, and "Ban this player", which asks first and says what happens.
+Banned players are in a second card, "Banned", with the date; it is only there when someone is. Their sheet has one
+action, "Unban". They are left out of the player picker.
 
 ### Passwords
 

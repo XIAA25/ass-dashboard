@@ -14,14 +14,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "api:types": "openapi-typescript http://localhost:8080/api-docs -o src/api/schema.d.ts",
-    "e2e": "node e2e/foundation.mjs && node e2e/activities.mjs && node e2e/queue.mjs && node e2e/admin-queue.mjs && node e2e/activity-order.mjs && node e2e/discord.mjs && node e2e/passwords.mjs",
+    "e2e": "node e2e/foundation.mjs && node e2e/activities.mjs && node e2e/queue.mjs && node e2e/admin-queue.mjs && node e2e/activity-order.mjs && node e2e/discord.mjs && node e2e/passwords.mjs && node e2e/ban.mjs",
     "e2e:foundation": "node e2e/foundation.mjs",
     "e2e:activities": "node e2e/activities.mjs",
     "e2e:queue": "node e2e/queue.mjs",
     "e2e:admin-queue": "node e2e/admin-queue.mjs",
     "e2e:activity-order": "node e2e/activity-order.mjs",
     "e2e:discord": "node e2e/discord.mjs",
-    "e2e:passwords": "node e2e/passwords.mjs"
+    "e2e:passwords": "node e2e/passwords.mjs",
+    "e2e:ban": "node e2e/ban.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

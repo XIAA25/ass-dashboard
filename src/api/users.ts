@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { apiJson } from './client'
 import type { PasswordResetCode, User } from './types'
 
@@ -6,13 +6,29 @@ export const userKeys = {
   all: ['users'] as const,
 }
 
-/** Every account, sorted by username. Admin only. Always read again: someone may have registered a moment ago. */
+/** Every account, banned ones too, sorted by username. Admin only. Always read again: someone may have registered a moment ago. */
 export function useUsers() {
   return useQuery<User[]>({
     queryKey: userKeys.all,
     queryFn: () => apiJson<User[]>('/admin/users'),
     staleTime: 0,
   })
+}
+
+/** Admin: the player leaves every queue and cannot log in until unbanned. */
+export function banUser(userId: number): Promise<User> {
+  return apiJson<User>(`/admin/users/${userId}/ban`, { method: 'POST' })
+}
+
+export function unbanUser(userId: number): Promise<User> {
+  return apiJson<User>(`/admin/users/${userId}/unban`, { method: 'POST' })
+}
+
+/** Puts a changed account in the loaded list, so the screen follows at once. */
+export function rememberUser(queryClient: QueryClient, changed: User) {
+  queryClient.setQueryData<User[]>(userKeys.all, (users) =>
+    users?.map((user) => (user.id === changed.id ? changed : user)),
+  )
 }
 
 /** Admin: a one-time code for someone who forgot their password. Replaces an earlier code. */
