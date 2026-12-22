@@ -44,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {admin && (
               <>
                 <HeaderLink to="/">Board</HeaderLink>
+                <HeaderLink to="/admin/activities">Activities</HeaderLink>
                 <HeaderLink to="/admin/settings">Settings</HeaderLink>
                 <HeaderLink to="/admin/branding">Branding</HeaderLink>
               </>
@@ -75,6 +76,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </p>
                 {admin && (
                   <>
+                    <MenuItem
+                      onSelect={() => {
+                        close()
+                        navigate('/admin/activities')
+                      }}
+                    >
+                      Activities
+                    </MenuItem>
                     <MenuItem
                       onSelect={() => {
                         close()

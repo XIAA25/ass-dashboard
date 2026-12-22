@@ -96,6 +96,8 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `Menu`                    | A small popover list (theme, account)                                                     | Closes on choice, Escape and outside click                           |
 | `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                            |
 | `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                     |
+| `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                       |
+| `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off              |
 | `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                         |
 | `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                            |
 | `Spinner`                 | Ring in `primary`                                                                         | With a label                                                         |
@@ -114,6 +116,12 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
 with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
 groups its fields by feature, one card each ("Queue" for now); each field's hint says what it does and its range.
+
+Activities is a list to manage, not a form: the title with "Add an activity" beside it, then one card with a
+`ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
+"Off" in its detail line. Adding and editing open a sheet with the fields; on/off is only in the list. Switching off
+asks first **only when someone is on the activity**, and says what happens to them ("2 plays end and 3 players leave
+the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled.
 
 ### Activity card (fixed structure)
 
