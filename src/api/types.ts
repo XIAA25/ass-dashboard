@@ -86,13 +86,13 @@ export type RarityEffect = Rarity['effect']
 /** What the admin saves for one rarity. Without an id it is a new one. */
 export type RarityFields = Omit<Rarity, 'id' | 'items' | 'waitingCreations'> & { id: number | null }
 
-/** `averageDuplicateReturn`: what a pull that is always a duplicate pays back. From the price on, pulls pay for themselves. */
+/** `averageDuplicateReturn`: what a pull that is always a duplicate pays back, without a prestige bonus. */
 export type GachaSettings = AllRequired<Schemas['GachaSettingsDto']>
 
 /** A rarity as the logged-in player sees it: how many items it has, and how many of those they have. */
 export type RarityProgress = AllRequired<Schemas['RarityProgressDto']>
 
-/** The rarities come from the most common to the rarest. */
+/** `bonusPercent`: how much more duplicates pay them, by their prestiges. The rarities come from the most common to the rarest. */
 export type PlayerGacha = AllRequired<Omit<Schemas['PlayerGachaDto'], 'rarities'>> & {
   rarities: RarityProgress[]
 }

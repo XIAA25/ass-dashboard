@@ -9,6 +9,7 @@ import { toUserMessage } from '../api/errors'
 import { isAdmin, type AchievementProgress, type PlayerAchievements } from '../api/types'
 import { MetaGameSheet } from '../components/MetaGameSheet'
 import { Button, Card, ErrorMessage, ProgressBar, SelectField, Spinner, TabLinks } from '../components/ui'
+import { formatCoins } from '../lib/coins'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { Leaderboard } from './Leaderboard'
 import { PrestigeCard } from './PrestigeCard'
@@ -38,7 +39,7 @@ export function AchievementsPage() {
             <p className="text-[15px] text-fg-muted">
               You have{' '}
               <span className="font-semibold text-fg">
-                {mine.data.balance.toLocaleString()} {currencyName}
+                {formatCoins(mine.data.balance)} {currencyName}
               </span>
               .
             </p>

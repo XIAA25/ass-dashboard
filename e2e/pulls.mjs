@@ -261,6 +261,25 @@ try {
   await adminPage.screenshot({ path: join(OUT, 'rarity-waiting-light.png') })
   await sheet.getByRole('button', { name: 'Done' }).click()
   await openAdminPage(adminPage, 'Settings')
+  const average = adminPage.getByText('A player who has every item gets back')
+  const base = (await (await ok(await api.get(`${BASE}/api/admin/settings/gacha`))).json())
+    .averageDuplicateReturn
+  await adminPage.getByLabel('Bonus per prestige').fill('1')
+  await adminPage.getByLabel('Prestiges that count').fill('200')
+  // Between what a pull returns without a bonus, and three times that.
+  await adminPage.getByLabel('Price of a pull').fill(String(Math.ceil(base * 2)))
+  check(
+    'the warning counts the highest prestige bonus',
+    /With that bonus, pulling costs them nothing/.test(await average.innerText()),
+    await average.innerText(),
+  )
+  await adminPage.getByLabel('Prestiges that count').fill('0')
+  check(
+    'and is gone without that bonus',
+    !/costs them nothing|highest/.test(await average.innerText()),
+    await average.innerText(),
+  )
+  await adminPage.getByLabel('Prestiges that count').fill('200')
   await adminPage.getByLabel('Price of a pull').fill('1')
   await adminPage.getByLabel('Limit on waiting creations').fill('11')
   const card = adminPage.getByText('A player who has every item gets back')

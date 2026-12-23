@@ -7,6 +7,7 @@ import { toUserMessage } from '../api/errors'
 import { useMyGacha } from '../api/gacha'
 import { MetaGameSheet } from '../components/MetaGameSheet'
 import { Button, Card, ErrorMessage, Spinner, TabLinks } from '../components/ui'
+import { formatCoins } from '../lib/coins'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { MyItems } from './MyItems'
 import { PullTab } from './PullTab'
@@ -28,7 +29,7 @@ export function GachaPage() {
           <p className="text-[15px] text-fg-muted">
             You have{' '}
             <span className="font-semibold text-fg">
-              {gacha.data.balance.toLocaleString()} {currencyName}
+              {formatCoins(gacha.data.balance)} {currencyName}
             </span>
             {gacha.data.freePulls > 0 && (
               <>
