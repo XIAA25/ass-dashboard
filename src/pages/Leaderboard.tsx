@@ -1,26 +1,62 @@
 import { useState } from 'react'
-import { counted, progressSubject, unlockedWords } from '../achievements/words'
-import { useLeaderboard, usePlayerProfile } from '../api/achievements'
+import { counted } from '../achievements/words'
+import { useLeaderboard, type LeaderboardKind } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
-import type { LeaderboardEntry, UnlockedAchievement } from '../api/types'
-import { Avatar, Card, ErrorMessage, Sheet, Spinner } from '../components/ui'
+import type { LeaderboardEntry } from '../api/types'
+import { Avatar, Card, ErrorMessage, Spinner, TabLinks } from '../components/ui'
+import { ProfileSheet } from './ProfileSheet'
 
-/** Everyone's permanent achievements and prestiges (DESIGN.md, Achievements); a row opens what that player has. */
-export function Leaderboard({ myId }: { myId: number | undefined }) {
-  const leaderboard = useLeaderboard()
+const KINDS: LeaderboardKind[] = ['achievements', 'prestiges', 'items']
+
+const WORDS: Record<LeaderboardKind, { tab: string; one: string; many: string; empty: string }> = {
+  achievements: {
+    tab: 'Achievements',
+    one: 'achievement',
+    many: 'achievements',
+    empty: 'Nobody has a permanent achievement yet.',
+  },
+  prestiges: { tab: 'Prestiges', one: 'prestige', many: 'prestiges', empty: 'Nobody has prestiged yet.' },
+  items: { tab: 'Items', one: 'item', many: 'items', empty: 'Nobody has an item yet.' },
+}
+
+/** Who has the most permanent achievements, prestiges or items (DESIGN.md); a row opens what that player has. */
+export function Leaderboard({ by, myId }: { by: string | null; myId: number | undefined }) {
+  const kind = KINDS.find((one) => one === by) ?? 'achievements'
+  return (
+    <>
+      <TabLinks
+        label="Leaderboards"
+        tabs={KINDS.map((one) => ({
+          to: `/achievements?tab=leaderboard&by=${one}`,
+          label: WORDS[one].tab,
+          current: one === kind,
+        }))}
+      />
+      <Ranking key={kind} kind={kind} myId={myId} />
+    </>
+  )
+}
+
+function Ranking({ kind, myId }: { kind: LeaderboardKind; myId: number | undefined }) {
+  const leaderboard = useLeaderboard(kind)
   const [opened, setOpened] = useState<LeaderboardEntry | null>(null)
+  const words = WORDS[kind]
 
   if (leaderboard.isPending) return <Spinner />
   if (leaderboard.isError) return <ErrorMessage>{toUserMessage(leaderboard.error)}</ErrorMessage>
   if (leaderboard.data.length === 0) {
     return (
       <Card>
-        <p className="text-[15px] text-fg-subtle">Nobody has a permanent achievement or a prestige yet.</p>
+        <p className="text-[15px] text-fg-subtle">{words.empty}</p>
       </Card>
     )
   }
   return (
     <>
+      <p className="text-[13px] text-fg-subtle">
+        {kind === 'achievements' && 'Only permanent achievements count. '}
+        With the same number, whoever got there first is higher.
+      </p>
       <Card>
         <ol aria-label="Leaderboard" className="-my-2 flex flex-col divide-y divide-border">
           {leaderboard.data.map((entry) => (
@@ -39,68 +75,23 @@ export function Leaderboard({ myId }: { myId: number | undefined }) {
                     {entry.username}
                     {entry.userId === myId && ' (you)'}
                   </span>
-                  <span className="text-[13px] text-fg-subtle">{numbers(entry)}</span>
+                  <span className="text-[13px] text-fg-subtle">
+                    {counted(entry.score, words.one, words.many)}
+                  </span>
                 </span>
               </button>
             </li>
           ))}
         </ol>
       </Card>
-      {opened && <PlayerSheet entry={opened} onClose={() => setOpened(null)} />}
-    </>
-  )
-}
-
-/** "14 permanent · 2 prestiges" */
-function numbers({
-  permanentAchievements,
-  timesPrestiged,
-}: Pick<LeaderboardEntry, 'permanentAchievements' | 'timesPrestiged'>): string {
-  return `${permanentAchievements.toLocaleString()} permanent · ${counted(timesPrestiged, 'prestige', 'prestiges')}`
-}
-
-function PlayerSheet({ entry, onClose }: { entry: LeaderboardEntry; onClose: () => void }) {
-  const profile = usePlayerProfile(entry.userId)
-  return (
-    <Sheet title={entry.username} subtitle={numbers(profile.data ?? entry)} onClose={onClose}>
-      {profile.data ? (
-        profile.data.achievements.length + profile.data.hiddenSecrets === 0 ? (
-          <p className="pb-4 text-[15px] text-fg-subtle">Nothing unlocked at the moment.</p>
-        ) : (
-          <ul aria-label="Unlocked achievements" className="flex flex-col divide-y divide-border pb-4">
-            {profile.data.achievements.map((achievement) => (
-              <UnlockedRow
-                key={`${achievement.ruleId}-${achievement.activityId}`}
-                achievement={achievement}
-              />
-            ))}
-            {Array.from({ length: profile.data.hiddenSecrets }, (_, index) => (
-              <li key={`secret-${index}`} className="py-3 text-[15px] font-semibold text-fg-subtle">
-                Secret achievement
-              </li>
-            ))}
-          </ul>
-        )
-      ) : profile.isError ? (
-        <ErrorMessage>{toUserMessage(profile.error)}</ErrorMessage>
-      ) : (
-        <Spinner />
+      {opened && (
+        <ProfileSheet
+          userId={opened.userId}
+          username={opened.username}
+          startOnItems={kind === 'items'}
+          onClose={() => setOpened(null)}
+        />
       )}
-    </Sheet>
-  )
-}
-
-function UnlockedRow({ achievement }: { achievement: UnlockedAchievement }) {
-  return (
-    <li className="flex flex-col gap-1 py-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 text-[15px] font-semibold text-fg">{achievement.name}</span>
-        {achievement.secret && <span className="shrink-0 text-[13px] text-fg-subtle">Secret</span>}
-      </div>
-      <span className="text-[13px] text-fg-subtle">{progressSubject(achievement)}</span>
-      <span className="text-[13px] text-fg-muted">
-        {unlockedWords(achievement.statistic, achievement.levels)}
-      </span>
-    </li>
+    </>
   )
 }

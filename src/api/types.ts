@@ -120,6 +120,17 @@ export interface PullOutcome {
 /** An item in the player's own collection. */
 export type OwnedItem = WithAuthor<Schemas['OwnedItemDto']>
 
+/** How many items of a rarity a player has. */
+export type CollectionRarity = AllRequired<Schemas['CollectionRarityDto']>
+
+/** Another player's items: `items` holds only those the logged-in player has too, the others are only counted. */
+export interface PlayerCollection {
+  userId: number
+  username: string
+  rarities: CollectionRarity[]
+  items: OwnedItem[]
+}
+
 /** An item as the admin manages it. */
 export type AdminItem = WithAuthor<Schemas['AdminItemDto']>
 
@@ -179,6 +190,7 @@ export interface PlayerAchievements {
 }
 
 /** Players with the same numbers share a rank. */
+/** `score`: how many they have of what that leaderboard counts. */
 export type LeaderboardEntry = AllRequired<Schemas['LeaderboardEntryDto']>
 
 /** What another player has of an achievement: only the levels they unlocked, without their totals. */

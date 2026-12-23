@@ -68,7 +68,7 @@ export function AchievementsPage() {
             ]}
           />
           {onLeaderboard ? (
-            <Leaderboard myId={me?.id} />
+            <Leaderboard by={searchParams.get('by')} myId={me?.id} />
           ) : mine.data ? (
             <MyAchievements mine={mine.data} currencyName={currencyName} />
           ) : mine.isError ? (

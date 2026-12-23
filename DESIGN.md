@@ -106,6 +106,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
 | `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
 | `TabLinks`                | Two or more views of one page, as links in a `surface-2` track                            | The current one on `surface`; each has its own address, so "back" works                           |
+| `TabButtons`              | The same inside a sheet, which has no address of its own                                  | Buttons that say which one is chosen (`aria-pressed`)                                             |
 | `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                                                      |
 | `Notice`                  | Good news on `secondary-soft`: a title in `secondary-ink`, its content, a close button    | Stays until it is closed; never covers the page                                                   |
 | `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                                                         |
@@ -275,10 +276,15 @@ name, what the player did for it ("3 cycles on maimai") and what it paid. The ne
 your achievements" links to the page. It is not a sheet, because that could cover "Your turn", and it does not close by
 itself. Closing it closes it on the player's other devices too.
 
-**Leaderboard**: one card with a row per player: rank, avatar, name, and "14 permanent · 2 prestiges". The player's own row
-says "(you)". Players with the same numbers share a rank. A row opens a sheet with what that player unlocked, one line per
-achievement like on "Mine" but without progress. A secret achievement the viewer doesn't have is a line that only says
-"Secret achievement": the server sends nothing else about it.
+**Leaderboard**: a second `TabLinks` under the first: "Achievements", "Prestiges" and "Items". One line says that whoever
+got there first is higher, then one card with a row per player: rank, avatar, name, and the number ("14 achievements").
+The player's own row says "(you)".
+
+A row opens a sheet with "14 permanent · 2 prestiges" and `TabButtons`: "Achievements" and "Items", starting on items from
+the leaderboard for items. Achievements are one line each, like on "Mine" but without progress; a secret one the viewer
+doesn't have only says "Secret achievement". Items are grouped per rarity, the rarest first, with "3 of 14" and a small
+grid. Those the viewer doesn't have are one empty `RarityFrame` with their number and "You don't have them". The server
+sends nothing else about either.
 
 In the form, "Secret" is a second `Switch`, only there while the achievement is permanent.
 

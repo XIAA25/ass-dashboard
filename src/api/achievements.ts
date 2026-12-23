@@ -17,7 +17,7 @@ export const achievementKeys = {
   candidates: (ruleId: number) => ['achievements', 'candidates', ruleId] as const,
   mine: ['achievements', 'mine'] as const,
   unseen: ['achievements', 'unseen'] as const,
-  leaderboard: ['achievements', 'leaderboard'] as const,
+  leaderboard: (kind: LeaderboardKind) => ['achievements', 'leaderboard', kind] as const,
   player: (userId: number) => ['achievements', 'player', userId] as const,
   settings: ['settings', 'achievements'] as const,
 }
@@ -49,10 +49,18 @@ export function markUnlocksSeen(lastUnlockId: number): Promise<void> {
   return apiVoid('/achievements/seen', { method: 'POST', json: { lastUnlockId } })
 }
 
-export function useLeaderboard() {
+export type LeaderboardKind = 'achievements' | 'prestiges' | 'items'
+
+const LEADERBOARD_PATHS: Record<LeaderboardKind, string> = {
+  achievements: '/achievements/leaderboard',
+  prestiges: '/achievements/prestige-leaderboard',
+  items: '/gacha/leaderboard',
+}
+
+export function useLeaderboard(kind: LeaderboardKind) {
   return useQuery<LeaderboardEntry[]>({
-    queryKey: achievementKeys.leaderboard,
-    queryFn: () => apiJson<LeaderboardEntry[]>('/achievements/leaderboard'),
+    queryKey: achievementKeys.leaderboard(kind),
+    queryFn: () => apiJson<LeaderboardEntry[]>(LEADERBOARD_PATHS[kind]),
     staleTime: 0,
   })
 }
