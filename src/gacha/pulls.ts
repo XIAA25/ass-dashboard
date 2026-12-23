@@ -1,4 +1,4 @@
-import type { Pull, PulledItem, RarityProgress } from '../api/types'
+import type { PlayerGacha, Pull, PulledItem, RarityProgress } from '../api/types'
 
 export const PULLS_MAX = 1000
 
@@ -13,8 +13,15 @@ export function stagesOf(pullChance: number): number {
   return 1 + STAGE_CHANCES.filter((chance) => pullChance < chance).length
 }
 
-export function affordablePulls(balance: number, pullPrice: number): number {
-  return Math.min(PULLS_MAX, Math.floor(balance / pullPrice))
+type Funds = Pick<PlayerGacha, 'balance' | 'freePulls' | 'pullPrice'>
+
+export function affordablePulls({ balance, freePulls, pullPrice }: Funds): number {
+  return Math.min(PULLS_MAX, freePulls + Math.floor(balance / pullPrice))
+}
+
+/** What this many pulls cost: the free ones go first. */
+export function costOf(pulls: number, { freePulls, pullPrice }: Funds): number {
+  return Math.max(0, pulls - freePulls) * pullPrice
 }
 
 export interface RarityRecap {

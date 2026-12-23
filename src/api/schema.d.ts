@@ -353,7 +353,7 @@ export interface paths {
         put?: never;
         /**
          * Pull 1 to 1000 times
-         * @description All or nothing: 409 without the coins for all of them, or with too many creations waiting.
+         * @description All or nothing: Free pulls are used first. 409 without the coins for the rest, or with too many creations waiting.
          */
         post: operations["pull"];
         delete?: never;
@@ -377,6 +377,23 @@ export interface paths {
          * @description Answers like GET /api/gacha. The image is a PNG, JPEG or WebP of at most 10 MB. 409 without a creation of that rarity, or when an item has that name already.
          */
         post: operations["useCreation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/gifts/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one's own gifts as seen, up to and including this one */
+        post: operations["markGiftsSeen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -496,6 +513,46 @@ export interface paths {
         put?: never;
         /** A one-time code for a player who forgot their password; replaces an earlier code. Not for admins: 409 */
         post: operations["createPasswordResetCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/free-pulls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a player free pulls. Not while banned or with the meta-game off: 409. Can't be undone
+         * @description They are used before the player's own currency.
+         */
+        post: operations["giveFreePulls"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/creations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let a player create items of a rarity. Not while banned or with the meta-game off: 409. Can't be undone
+         * @description It may take them past the limit of waiting creations; then they can't pull until below it.
+         */
+        post: operations["giveCreations"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1079,7 +1136,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One's own balance, the price of a pull, and per rarity what one has and may create */
+        /** One's own balance and free pulls, the price of a pull, and per rarity what one has and may create */
         get: operations["getGacha"];
         put?: never;
         post?: never;
@@ -1115,6 +1172,23 @@ export interface paths {
         };
         /** Whether an item in any rarity has this name, ignoring capitals and spaces around it */
         get: operations["checkItemName"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/gifts/unseen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What an admin gave one and one did not mark as seen yet, newest first */
+        get: operations["listUnseenGifts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1775,6 +1849,8 @@ export interface components {
             /** Format: int64 */
             balance?: number;
             /** Format: int32 */
+            freePulls?: number;
+            /** Format: int32 */
             pullPrice?: number;
             /** Format: int32 */
             maxWaitingCreations?: number;
@@ -1817,6 +1893,10 @@ export interface components {
             owned?: number;
             /** Format: int32 */
             waitingCreations?: number;
+        };
+        MarkGiftsSeenRequestDto: {
+            /** Format: int64 */
+            lastGiftId: number;
         };
         ResetPasswordRequestDto: {
             /** @example player1 */
@@ -1872,6 +1952,24 @@ export interface components {
             code?: string;
             /** Format: date-time */
             expiresAt?: string;
+        };
+        GiveFreePullsRequestDto: {
+            /**
+             * Format: int32
+             * @description 1-1000
+             * @example 5
+             */
+            amount: number;
+        };
+        GiveCreationsRequestDto: {
+            /** Format: int64 */
+            rarityId: number;
+            /**
+             * Format: int32
+             * @description 1-100
+             * @example 5
+             */
+            amount: number;
         };
         GiveCoinsRequestDto: {
             /**
@@ -2076,6 +2174,16 @@ export interface components {
         };
         ItemNameCheckDto: {
             taken?: boolean;
+        };
+        GiftDto: {
+            /** Format: int64 */
+            id?: number;
+            /** @enum {string} */
+            kind?: "COINS" | "FREE_PULLS" | "CREATIONS";
+            /** Format: int32 */
+            amount?: number;
+            /** @description Of the creations; null for the other kinds */
+            rarityName?: string | null;
         };
         DinnerDto: {
             /** Format: date-time */
@@ -2918,6 +3026,28 @@ export interface operations {
             };
         };
     };
+    markGiftsSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkGiftsSeenRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     resetPassword: {
         parameters: {
             query?: never;
@@ -3069,6 +3199,54 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PasswordResetCodeDto"];
                 };
+            };
+        };
+    };
+    giveFreePulls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveFreePullsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    giveCreations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveCreationsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3917,6 +4095,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ItemNameCheckDto"];
+                };
+            };
+        };
+    };
+    listUnseenGifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GiftDto"][];
                 };
             };
         };

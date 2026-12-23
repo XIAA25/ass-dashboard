@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { UnlockNotice } from '../achievements/UnlockNotice'
+import { GiftNotice } from '../gacha/GiftNotice'
 import { logout, useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
 import { useDiscordSettings } from '../api/discord'
@@ -171,6 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
         {me && <UnlockNotice metaGameOptIn={me.metaGameOptIn} />}
+        {me && <GiftNotice metaGameOptIn={me.metaGameOptIn} />}
         <div>{children}</div>
       </main>
       {changingPassword && <ChangePasswordSheet onClose={() => setChangingPassword(false)} />}

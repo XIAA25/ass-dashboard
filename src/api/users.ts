@@ -36,6 +36,16 @@ export function giveCoins(userId: number, amount: number): Promise<void> {
   return apiVoid(`/admin/users/${userId}/coins`, { method: 'POST', json: { amount } })
 }
 
+/** Admin: pulls that cost the player nothing; it can't be undone. */
+export function giveFreePulls(userId: number, amount: number): Promise<void> {
+  return apiVoid(`/admin/users/${userId}/free-pulls`, { method: 'POST', json: { amount } })
+}
+
+/** Admin: lets the player create this many items of a rarity; it can't be undone. */
+export function giveCreations(userId: number, rarityId: number, amount: number): Promise<void> {
+  return apiVoid(`/admin/users/${userId}/creations`, { method: 'POST', json: { rarityId, amount } })
+}
+
 /** Admin: a one-time code for someone who forgot their password. Replaces an earlier code. */
 export function createPasswordResetCode(userId: number): Promise<PasswordResetCode> {
   return apiJson<PasswordResetCode>(`/admin/users/${userId}/password-reset-code`, { method: 'POST' })

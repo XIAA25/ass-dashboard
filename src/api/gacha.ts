@@ -3,6 +3,7 @@ import { apiJson, apiVoid } from './client'
 import type {
   AdminItem,
   GachaSettings,
+  Gift,
   ItemNameCheck,
   OwnedItem,
   PlayerGacha,
@@ -19,6 +20,7 @@ export const gachaKeys = {
   mine: ['gacha', 'mine'] as const,
   myItems: ['gacha', 'my-items'] as const,
   settings: ['gacha', 'settings'] as const,
+  unseenGifts: ['gacha', 'unseen-gifts'] as const,
   nameCheck: (name: string) => ['gacha', 'name-check', name] as const,
 }
 
@@ -58,6 +60,22 @@ export function useItemNameCheck(name: string) {
 /** Uses one of the player's waiting creations of this rarity. */
 export function saveCreation(fields: ItemFields): Promise<PlayerGacha> {
   return apiJson<PlayerGacha>('/gacha/items', { method: 'POST', formData: toFormData(fields) })
+}
+
+/** What an admin gave the logged-in player and they have not closed the notice of, newest first. */
+export function useUnseenGifts(metaGameOptIn: boolean) {
+  return useQuery<Gift[]>({
+    queryKey: gachaKeys.unseenGifts,
+    queryFn: () => apiJson<Gift[]>('/gacha/gifts/unseen'),
+    enabled: metaGameOptIn,
+    refetchInterval: 5000,
+    staleTime: 0,
+  })
+}
+
+/** Closes the notice on all the player's devices. One given after `lastGiftId` is still announced. */
+export function markGiftsSeen(lastGiftId: number): Promise<void> {
+  return apiVoid('/gacha/gifts/seen', { method: 'POST', json: { lastGiftId } })
 }
 
 export function useGachaSettings() {
