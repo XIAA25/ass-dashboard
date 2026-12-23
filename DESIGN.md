@@ -103,6 +103,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
 | `TabLinks`                | Two or more views of one page, as links in a `surface-2` track                            | The current one on `surface`; each has its own address, so "back" works                           |
 | `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                                                      |
+| `Notice`                  | Good news on `secondary-soft`: a title in `secondary-ink`, its content, a close button    | Stays until it is closed; never covers the page                                                   |
 | `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                                                         |
 | `Spinner`                 | Ring in `primary`                                                                         | With a label                                                                                      |
 
@@ -190,6 +191,11 @@ prestige can't be undone. In Settings, its card says how many repeatable achieve
 (`warning-soft`) when that is below the threshold, because nobody can prestige then.
 
 One the admin gives shows no progress: only its reward, and "Unlocked" once the player has it.
+
+**Unlock notice**: a `Notice` on top of every page, above its content: "You unlocked 2 achievements", then for each its
+name, what the player did for it ("3 cycles on maimai") and what it paid. The newest three are named; "And 5 more: see
+your achievements" links to the page. It is not a sheet, because that could cover "Your turn", and it does not close by
+itself. Closing it closes it on the player's other devices too.
 
 **Leaderboard**: one card with a row per player: rank, avatar, name, and "14 permanent · 2 prestiges". The player's own row
 says "(you)". Players with the same numbers share a rank. A row opens a sheet with what that player unlocked, one line per

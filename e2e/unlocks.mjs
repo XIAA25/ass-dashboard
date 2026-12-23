@@ -132,9 +132,21 @@ try {
   const balance = await waitForBalance(150)
   check('finishing a cycle unlocks and pays by itself', balance === 150, balance)
 
-  // 3. The player's page.
+  // 3. The notice, then the player's page.
   const playerPage = await playerContext.newPage()
   await playerPage.goto(`${BASE}/`)
+  const notice = playerPage.getByRole('region', { name: 'You unlocked 2 achievements' })
+  await notice.waitFor()
+  const noticeText = await notice.innerText()
+  check(
+    'the notice names both, with what the player did for them',
+    [regular, `1 cycle on ${games[0]}`, together, '2 cycles on all activities together'].every((part) =>
+      noticeText.includes(part),
+    ),
+    noticeText,
+  )
+  await notice.getByRole('button', { name: 'Close' }).click()
+  await notice.waitFor({ state: 'detached' })
   await playerPage.getByRole('button', { name: 'Account' }).click()
   await playerPage.getByRole('menuitem', { name: 'Achievements' }).click()
   const list = playerPage.getByRole('list', { name: 'Your achievements' })
