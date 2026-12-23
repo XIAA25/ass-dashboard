@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { apiJson } from './client'
+import { apiJson, apiVoid } from './client'
 import type {
   AchievementPreview,
   AchievementRule,
@@ -8,10 +8,12 @@ import type {
   LeaderboardEntry,
   PlayerAchievements,
   PlayerProfile,
+  User,
 } from './types'
 
 export const achievementKeys = {
   rules: ['achievements', 'rules'] as const,
+  candidates: (ruleId: number) => ['achievements', 'candidates', ruleId] as const,
   mine: ['achievements', 'mine'] as const,
   leaderboard: ['achievements', 'leaderboard'] as const,
   player: (userId: number) => ['achievements', 'player', userId] as const,
@@ -97,6 +99,22 @@ export function useAchievementPreview(ruleId: number | null, fields: Achievement
     staleTime: 0,
     gcTime: 0,
   })
+}
+
+/** Who can still be given this achievement by hand, sorted by username. Admin only. */
+export function useAchievementCandidates(ruleId: number) {
+  return useQuery<User[]>({
+    queryKey: achievementKeys.candidates(ruleId),
+    queryFn: () => apiJson<User[]>(`/admin/achievements/${ruleId}/candidates`),
+    staleTime: 0,
+    // Not even for a moment the old list: the player who just got it would still be on it.
+    gcTime: 0,
+  })
+}
+
+/** Pays the player at once; it can't be undone. */
+export function giveAchievement(ruleId: number, userId: number): Promise<void> {
+  return apiVoid(`/admin/achievements/${ruleId}/give`, { method: 'POST', json: { userId } })
 }
 
 /** A new achievement starts on. */

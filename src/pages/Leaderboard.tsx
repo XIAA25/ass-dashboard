@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { counted, progressSubject } from '../achievements/words'
+import { counted, progressSubject, unlockedWords } from '../achievements/words'
 import { useLeaderboard, usePlayerProfile } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import type { LeaderboardEntry, UnlockedAchievement } from '../api/types'
@@ -99,7 +99,7 @@ function UnlockedRow({ achievement }: { achievement: UnlockedAchievement }) {
       </div>
       <span className="text-[13px] text-fg-subtle">{progressSubject(achievement)}</span>
       <span className="text-[13px] text-fg-muted">
-        Unlocked: {achievement.levels.map((level) => level.threshold.toLocaleString()).join(' / ')}
+        {unlockedWords(achievement.statistic, achievement.levels)}
       </span>
     </li>
   )

@@ -15,7 +15,14 @@ import type {
   AchievementStatistic,
   Activity,
 } from '../api/types'
-import { isResettable, isScoped, ruleSentence, SCOPE_WORDS, STATISTIC_WORDS } from '../achievements/words'
+import {
+  isGiven,
+  isResettable,
+  isScoped,
+  ruleSentence,
+  SCOPE_WORDS,
+  STATISTIC_WORDS,
+} from '../achievements/words'
 import { useDebounced } from '../lib/useDebounced'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import {
@@ -94,10 +101,13 @@ export function AchievementFormSheet({
   const [error, setError] = useState<unknown>(null)
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
 
+  const given = isGiven(statistic)
   const scoped = isScoped(statistic)
   const repeatable = isResettable(statistic) && resets
   const oneActivity = scoped && scope === 'ONE_ACTIVITY'
-  const levelsComplete = levels.every(
+  // One the admin gives only has a reward. The other levels are kept, so switching back loses nothing.
+  const usedLevels = given ? [{ ...levels[0], threshold: '1' }] : levels
+  const levelsComplete = usedLevels.every(
     (level) => POSITIVE_NUMBER.test(level.threshold) && POSITIVE_NUMBER.test(level.reward),
   )
   const complete = name.trim() !== '' && levelsComplete && (!oneActivity || activityId !== null)
@@ -108,13 +118,16 @@ export function AchievementFormSheet({
     activityId: oneActivity ? activityId : null,
     resetsAfterPrestige: repeatable,
     secret: !repeatable && secret,
-    levels: levels.map((level) => ({ threshold: Number(level.threshold), reward: Number(level.reward) })),
+    levels: usedLevels.map((level) => ({ threshold: Number(level.threshold), reward: Number(level.reward) })),
   }
 
   // As text, because two objects with the same content are not equal, and the wait would start over on every render.
   const wanted = complete ? JSON.stringify(fields) : null
   const settled = useDebounced(wanted)
-  const preview = useAchievementPreview(rule?.id ?? null, settled === null ? null : JSON.parse(settled))
+  const preview = useAchievementPreview(
+    rule?.id ?? null,
+    settled === null || given ? null : JSON.parse(settled),
+  )
   const previewing = wanted !== settled || preview.isFetching
   const somebodyHasIt = rule !== null && rule.unlockedThresholds.length > 0
 
@@ -227,68 +240,89 @@ export function AchievementFormSheet({
               <p className="text-[13px] text-fg-subtle">
                 {secret
                   ? 'Players see that there is one, but only who unlocks it sees what it is.'
-                  : 'Everyone sees what it is and how far they are.'}
+                  : 'Everyone sees what it is.'}
               </p>
             </div>
             <Switch label="Secret" checked={secret} onChange={setSecret} />
           </div>
         )}
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-[13px] font-semibold text-fg-muted">Levels</h3>
-            <p className="text-[13px] text-fg-subtle">
-              Each level is unlocked on its own and pays its reward. Rewards in the hundreds work best: later
-              bonuses of 1% then make a difference.
-            </p>
-          </div>
-          {levels.map((level, index) => (
-            // Levels have no id of their own, and every field is controlled: the position is enough.
-            <div key={index} role="group" aria-label={`Level ${index + 1}`} className="flex items-end gap-2">
-              <div className="min-w-0 flex-1">
-                <TextField
-                  id={`achievement-threshold-${index}`}
-                  label="Reach"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  required
-                  disabled={level.fixed}
-                  value={level.threshold}
-                  onChange={(event) => changeLevel(index, { threshold: event.target.value })}
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <TextField
-                  id={`achievement-reward-${index}`}
-                  label="Reward"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  required
-                  value={level.reward}
-                  onChange={(event) => changeLevel(index, { reward: event.target.value })}
-                />
-              </div>
-              <IconButton
-                type="button"
-                label={`Remove level ${index + 1}`}
-                disabled={levels.length === 1 || level.fixed}
-                onClick={() => setLevels(levels.filter((_, position) => position !== index))}
-              >
-                <CloseIcon size={18} />
-              </IconButton>
+        {given && (
+          <TextField
+            id="achievement-given-reward"
+            label="Reward"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            required
+            value={levels[0].reward}
+            onChange={(event) => changeLevel(0, { reward: event.target.value })}
+          />
+        )}
+        {!given && (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-[13px] font-semibold text-fg-muted">Levels</h3>
+              <p className="text-[13px] text-fg-subtle">
+                Each level is unlocked on its own and pays its reward. Rewards in the hundreds work best:
+                later bonuses of 1% then make a difference.
+              </p>
             </div>
-          ))}
-          {levels.length < MAX_LEVELS && (
-            <Button type="button" variant="secondary" onClick={() => setLevels([...levels, EMPTY_LEVEL])}>
-              Add a level
-            </Button>
-          )}
-        </div>
+            {levels.map((level, index) => (
+              // Levels have no id of their own, and every field is controlled: the position is enough.
+              <div
+                key={index}
+                role="group"
+                aria-label={`Level ${index + 1}`}
+                className="flex items-end gap-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <TextField
+                    id={`achievement-threshold-${index}`}
+                    label="Reach"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    required
+                    disabled={level.fixed}
+                    value={level.threshold}
+                    onChange={(event) => changeLevel(index, { threshold: event.target.value })}
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <TextField
+                    id={`achievement-reward-${index}`}
+                    label="Reward"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    required
+                    value={level.reward}
+                    onChange={(event) => changeLevel(index, { reward: event.target.value })}
+                  />
+                </div>
+                <IconButton
+                  type="button"
+                  label={`Remove level ${index + 1}`}
+                  disabled={levels.length === 1 || level.fixed}
+                  onClick={() => setLevels(levels.filter((_, position) => position !== index))}
+                >
+                  <CloseIcon size={18} />
+                </IconButton>
+              </div>
+            ))}
+            {levels.length < MAX_LEVELS && (
+              <Button type="button" variant="secondary" onClick={() => setLevels([...levels, EMPTY_LEVEL])}>
+                Add a level
+              </Button>
+            )}
+          </div>
+        )}
         {complete && (
           <div role="status" className="flex flex-col gap-1 rounded-xl bg-secondary-soft px-3 py-2.5 text-fg">
             <p className="text-[15px]">{ruleSentence(fields, activities)}.</p>
-            {previewing ? (
+            {given ? (
+              <p className="text-[13px]">Nobody unlocks this by themselves: choose “Give” in the list.</p>
+            ) : previewing ? (
               <p className="text-[13px]">Checking who already reached it…</p>
             ) : (
               // Refused, for example two equal levels: saving shows the reason.

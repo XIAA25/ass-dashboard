@@ -4,9 +4,10 @@ import { achievementKeys, updateAchievementRule, useAchievementRules } from '../
 import { useActivities } from '../api/activities'
 import { toUserMessage } from '../api/errors'
 import type { AchievementRule } from '../api/types'
-import { ruleSentence } from '../achievements/words'
+import { isGiven, ruleSentence } from '../achievements/words'
 import { Button, Card, ErrorMessage, ListRow, Spinner, Switch } from '../components/ui'
 import { AchievementFormSheet } from './AchievementFormSheet'
+import { GiveAchievementSheet } from './GiveAchievementSheet'
 
 /** The admin's list of achievements (DESIGN.md, Admin pages): add, edit, switch on and off. Never deleted. */
 export function AdminAchievementsPage() {
@@ -14,11 +15,13 @@ export function AdminAchievementsPage() {
   const activities = useActivities()
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState<number | 'new' | null>(null)
+  const [givingId, setGivingId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
   const list = rules.data ?? []
   const edited = list.find((rule) => rule.id === editing) ?? null
+  const giving = list.find((rule) => rule.id === givingId)
   const failure = rules.error ?? activities.error
 
   async function setEnabled(rule: AchievementRule, enabled: boolean) {
@@ -64,12 +67,23 @@ export function AdminAchievementsPage() {
                   muted={!rule.enabled}
                   onSelect={() => setEditing(rule.id)}
                   trailing={
-                    <Switch
-                      label={rule.name}
-                      checked={rule.enabled}
-                      disabled={busy}
-                      onChange={(enabled) => void setEnabled(rule, enabled)}
-                    />
+                    <>
+                      {isGiven(rule.statistic) && rule.enabled && (
+                        <Button
+                          variant="secondary"
+                          aria-label={`Give ${rule.name}`}
+                          onClick={() => setGivingId(rule.id)}
+                        >
+                          Give
+                        </Button>
+                      )}
+                      <Switch
+                        label={rule.name}
+                        checked={rule.enabled}
+                        disabled={busy}
+                        onChange={(enabled) => void setEnabled(rule, enabled)}
+                      />
+                    </>
                   }
                 />
               ))}
@@ -85,6 +99,7 @@ export function AdminAchievementsPage() {
       {(editing === 'new' || edited) && activities.data && (
         <AchievementFormSheet rule={edited} activities={activities.data} onClose={() => setEditing(null)} />
       )}
+      {giving && <GiveAchievementSheet rule={giving} onClose={() => setGivingId(null)} />}
     </div>
   )
 }
