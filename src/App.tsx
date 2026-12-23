@@ -6,6 +6,9 @@ import { DinnerPage } from './dinner/DinnerPage'
 import { AchievementsPage } from './pages/AchievementsPage'
 import { AdminAchievementsPage } from './pages/AdminAchievementsPage'
 import { AdminActivitiesPage } from './pages/AdminActivitiesPage'
+import { AdminItemsPage } from './pages/AdminItemsPage'
+import { AdminRaritiesPage } from './pages/AdminRaritiesPage'
+import { AdminRarityItemsPage } from './pages/AdminRarityItemsPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminBrandingPage } from './pages/AdminBrandingPage'
 import { AdminPlayersPage } from './pages/AdminPlayersPage'
@@ -41,6 +44,30 @@ export function App() {
             element={
               <AdminRoute>
                 <AdminAchievementsPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/items"
+            element={
+              <AdminRoute>
+                <AdminItemsPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/items/rarities"
+            element={
+              <AdminRoute>
+                <AdminRaritiesPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/items/:rarityId"
+            element={
+              <AdminRoute>
+                <AdminRarityItemsPage />
               </AdminRoute>
             }
           />

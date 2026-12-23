@@ -214,7 +214,8 @@ try {
   )
   check(
     'the board shows no cycle counts',
-    !(await card(bob.page, solo).innerText()).includes('cycle'),
+    // What a cycle pays is there, and is not a count.
+    !(await card(bob.page, solo).innerText()).replace(/^.* per cycle$/m, '').includes('cycle'),
     rows.join(' | '),
   )
   // Ann's screen learns of it on its next poll.

@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useMe } from '../api/auth'
 import { useBoard } from '../api/board'
+import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { isAdmin } from '../api/types'
 import { useLoginLapsed } from '../auth/useLoginLapsed'
 import { Banner, Button, ErrorMessage, Sheet, Spinner } from '../components/ui'
 import { DinnerBanner } from '../dinner/DinnerBanner'
 import { serverTime, useTick } from '../lib/time'
+import { DEFAULT_BRANDING } from '../theme/branding'
 import { ActivityCard } from './ActivityCard'
 import { ActivityOrderSheet } from './ActivityOrderSheet'
 import { AdminEventBar } from './AdminEventBar'
@@ -21,6 +23,7 @@ import { useQueueActions } from './useQueueActions'
 export function BoardPage() {
   const me = useMe().data
   const board = useBoard()
+  const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const actions = useQueueActions()
   const tick = useTick()
   const [detailsFor, setDetailsFor] = useState<number | null>(null)
@@ -85,6 +88,7 @@ export function BoardPage() {
                 key={activity.id}
                 activity={activity}
                 me={me.id}
+                currencyName={me.metaGameOptIn ? currencyName : null}
                 now={now}
                 open={open}
                 busy={actions.busy}

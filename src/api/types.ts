@@ -79,6 +79,16 @@ export type Board = {
   queueSettings: QueueSettings
 }
 
+/** A tier of the gacha. Chances are in hundredths of a percent: 3800 is 38%. */
+export type Rarity = AllRequired<Schemas['RarityDto']>
+export type RarityEffect = Rarity['effect']
+
+/** What the admin saves for one rarity. Without an id it is a new one. */
+export type RarityFields = Omit<Rarity, 'id' | 'items'> & { id: number | null }
+
+/** An item as the admin manages it. */
+export type AdminItem = AllRequired<Schemas['AdminItemDto']>
+
 export type AchievementLevel = AllRequired<Schemas['AchievementLevelDto']>
 
 export type AchievementStatistic = NonNullable<Schemas['AchievementRuleDto']['statistic']>

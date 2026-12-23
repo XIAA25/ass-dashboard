@@ -99,6 +99,8 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                                                  |
 | `SelectField`             | Like `TextField`, for a choice from a fixed list: the device's own picker                 | The hint says what the choice means                                                               |
 | `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
+| `RarityLabel`             | A rarity's name on the admin's colour, with its effect                                    | Dark or white text, whichever reads best                                                          |
+| `RarityFrame`             | The border of an item's image, in the same colour and effect                              | The image is a square, cropped                                                                    |
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
 | `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
 | `TabLinks`                | Two or more views of one page, as links in a `surface-2` track                            | The current one on `surface`; each has its own address, so "back" works                           |
@@ -149,6 +151,24 @@ what the admin can do for that person: a reset code, "Give coins" (outlined, nam
 meta-game off), whose button says how much, because it can't be undone, and "Ban this player", which asks first and says what happens.
 Banned players are in a second card, "Banned", with the date; it is only there when someone is. Their sheet has one
 action, "Unban". They are left out of the player picker.
+
+### Manage items
+
+A list of the rarities, each a `ListRow` with its `RarityLabel`, how many items it has and its share of the pulls. **No item
+is on this page**: the admin plays too, and only opening a rarity shows its items. That page is a grid of images in a
+`RarityFrame` with the name below; one opens the sheet to edit or delete it. Deleting asks first, in place.
+
+"Change the rarities" is a page of its own, saved as a whole with one button: a row per rarity with its label, its pull
+chance as a field in the row (so all of them can be balanced side by side) and up and down buttons. A line under the
+list says what the chances add up to and what is missing; the button waits for exactly 100%. Tapping a label opens a
+sheet with the rest: name, colour, effect, maximum creation chance, what a duplicate pays, and a live preview in both
+themes. "Remove this rarity" is disabled while it has items, and says how many.
+
+### Rarities
+
+The admin picks each rarity's colour and one **effect**: none, shine (a streak of light now and then), glow (a soft
+pulse in its colour) or rainbow (shifting colours instead of its own). The rainbow's colours are fixed: it stands for
+every colour. With reduced motion, nothing moves: the glow and the rainbow stay, standing still.
 
 ### Passwords
 
@@ -215,7 +235,8 @@ nothing is deleted, and the same button undoes it.
 
 ### Activity card (fixed structure)
 
-1. Title row: activity name (Title) and `SeatDots`.
+1. Title row: activity name (Title) and `SeatDots`. With the meta-game on, one quiet line under the name says what a cycle
+   pays ("500 coins per cycle"); nothing when it pays nothing.
 2. **Playing**: one row per seat in use (avatar, name, time played); a turn offer shows as a row with "Offered"
    and its countdown. Nobody: "No one is playing".
 3. **Up next**: label with the number waiting and "See all"; then exactly **three reserved rows** (position,

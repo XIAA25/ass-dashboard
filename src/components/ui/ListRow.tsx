@@ -12,7 +12,7 @@ export function ListRow({
   onSelect,
   trailing,
 }: {
-  title: string
+  title: ReactNode
   detail: string
   /** For an item that is off: it stays in place, quieter. */
   muted?: boolean
@@ -28,7 +28,10 @@ export function ListRow({
         onClick={onSelect}
         className="flex min-h-14 min-w-0 flex-1 flex-col justify-center rounded-xl px-2 text-left transition-colors enabled:hover:bg-surface-2 disabled:cursor-not-allowed"
       >
-        <span className={`w-full truncate text-[15px] font-semibold ${muted ? 'text-fg-subtle' : 'text-fg'}`}>
+        <span
+          // Only text is cut off: a label may glow past its edges.
+          className={`w-full ${typeof title === 'string' ? 'truncate' : 'py-0.5'} text-[15px] font-semibold ${muted ? 'text-fg-subtle' : 'text-fg'}`}
+        >
           {title}
         </span>
         <span className="w-full text-[13px] text-fg-subtle">{detail}</span>
