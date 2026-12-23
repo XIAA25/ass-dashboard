@@ -1,9 +1,9 @@
 import type {
-  AchievementProgress,
   AchievementRuleFields,
   AchievementScope,
   AchievementStatistic,
   Activity,
+  UnlockedAchievement,
 } from '../api/types'
 
 export const STATISTIC_WORDS: Record<AchievementStatistic, string> = {
@@ -31,7 +31,12 @@ export const SCOPE_WORDS: Record<AchievementScope, string> = {
 
 /** The achievement as the admin reads it: "Cycles on any activity reach 1 / 3 / 10". */
 export function ruleSentence(
-  { statistic, scope, activityId, levels }: Omit<AchievementRuleFields, 'name' | 'resetsAfterPrestige'>,
+  {
+    statistic,
+    scope,
+    activityId,
+    levels,
+  }: Pick<AchievementRuleFields, 'statistic' | 'scope' | 'activityId' | 'levels'>,
   activities: Activity[],
 ): string {
   // While the activities load, or before one is chosen, the general words stand in for its name.
@@ -53,9 +58,14 @@ export function progressSubject({
   scope,
   activityName,
   resetsAfterPrestige,
-}: AchievementProgress): string {
+}: Pick<UnlockedAchievement, 'statistic' | 'scope' | 'activityName' | 'resetsAfterPrestige'>): string {
   const where = scope === null ? '' : ` on ${activityName ?? SCOPE_WORDS[scope]}`
   return `${STATISTIC_WORDS[statistic]}${where}${resetsAfterPrestige ? ' · this run' : ''}`
+}
+
+/** "1 achievement", "3 achievements" */
+export function counted(count: number, one: string, many: string): string {
+  return `${count.toLocaleString()} ${count === 1 ? one : many}`
 }
 
 /** "2 of 3 cycles" */

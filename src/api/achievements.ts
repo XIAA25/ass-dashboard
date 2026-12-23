@@ -5,12 +5,16 @@ import type {
   AchievementRule,
   AchievementRuleFields,
   AchievementSettings,
+  LeaderboardEntry,
   PlayerAchievements,
+  PlayerProfile,
 } from './types'
 
 export const achievementKeys = {
   rules: ['achievements', 'rules'] as const,
   mine: ['achievements', 'mine'] as const,
+  leaderboard: ['achievements', 'leaderboard'] as const,
+  player: (userId: number) => ['achievements', 'player', userId] as const,
   settings: ['settings', 'achievements'] as const,
 }
 
@@ -21,6 +25,23 @@ export function useMyAchievements(metaGameOptIn: boolean) {
     queryFn: () => apiJson<PlayerAchievements>('/achievements'),
     enabled: metaGameOptIn,
     // Always fresh on opening the page: a cycle may just have ended.
+    staleTime: 0,
+  })
+}
+
+export function useLeaderboard() {
+  return useQuery<LeaderboardEntry[]>({
+    queryKey: achievementKeys.leaderboard,
+    queryFn: () => apiJson<LeaderboardEntry[]>('/achievements/leaderboard'),
+    staleTime: 0,
+  })
+}
+
+/** What a player on the leaderboard has, as the logged-in player may see it. */
+export function usePlayerProfile(userId: number) {
+  return useQuery<PlayerProfile>({
+    queryKey: achievementKeys.player(userId),
+    queryFn: () => apiJson<PlayerProfile>(`/achievements/players/${userId}`),
     staleTime: 0,
   })
 }

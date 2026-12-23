@@ -58,7 +58,9 @@ export function AdminAchievementsPage() {
                   title={rule.name}
                   detail={`${rule.enabled ? '' : 'Off · '}${ruleSentence(rule, activities.data)} · pays ${rule.levels
                     .map((level) => level.reward)
-                    .join(' / ')}${rule.resetsAfterPrestige ? ' · resets after prestige' : ''}`}
+                    .join(
+                      ' / ',
+                    )}${rule.resetsAfterPrestige ? ' · resets after prestige' : ''}${rule.secret ? ' · secret' : ''}`}
                   muted={!rule.enabled}
                   onSelect={() => setEditing(rule.id)}
                   trailing={

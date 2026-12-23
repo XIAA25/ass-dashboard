@@ -101,6 +101,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
 | `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
+| `TabLinks`                | Two or more views of one page, as links in a `surface-2` track                            | The current one on `surface`; each has its own address, so "back" works                           |
 | `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                                                      |
 | `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                                                         |
 | `Spinner`                 | Ring in `primary`                                                                         | With a label                                                                                      |
@@ -168,18 +169,30 @@ subtitle says whether they are on; "Turn off" (ghost) appears only then.
 
 ### Achievements
 
-A player's own page: the title with their balance under it (and "Manage" beside it for an admin), a "Sort by" field, then
+The title with the player's balance under it (and "Manage" beside it for an admin), then `TabLinks`: "Mine" and
+"Leaderboard".
+
+**Mine**: a "Sort by" field, then
 one card with **every** achievement open in a list. A row has the name with the next reward (`secondary-ink`), what it
 counts with the progress in words ("2 of 3 cycles"), a `ProgressBar` to the next level, and the levels already unlocked.
 With "any activity" there is a row per activity. A repeatable achievement says "this run" after what it counts, and shows
-only this run. With nothing left to unlock, the reward and the bar are gone. With the
-meta-game off, one line says so, with one button that opens the meta-game sheet.
+only this run. With nothing left to unlock, the reward and the bar are gone.
+A secret achievement they have says "Secret" there and never that levels are left; under the list, one line says how many
+secret achievements are left to find. With the
+meta-game off, there are no tabs: one line says so, with one button that opens the meta-game sheet.
 
-Between the title and the list, a **Prestige** card, once there is a repeatable achievement or the player ever prestiged:
+Above the list, a **Prestige** card, once there is a repeatable achievement or the player ever prestiged:
 how often they did, the achievements of this run with a `ProgressBar` to the threshold, what a prestige pays, and one
 primary button, disabled until it is possible. It asks first, in a sheet that says what starts over and what stays: a
 prestige can't be undone. In Settings, its card says how many repeatable achievements a run offers, and warns
 (`warning-soft`) when that is below the threshold, because nobody can prestige then.
+
+**Leaderboard**: one card with a row per player: rank, avatar, name, and "14 permanent · 2 prestiges". The player's own row
+says "(you)". Players with the same numbers share a rank. A row opens a sheet with what that player unlocked, one line per
+achievement like on "Mine" but without progress. A secret achievement the viewer doesn't have is a line that only says
+"Secret achievement": the server sends nothing else about it.
+
+In the form, "Secret" is a second `Switch`, only there while the achievement is permanent.
 
 ### Meta-game sheet
 
