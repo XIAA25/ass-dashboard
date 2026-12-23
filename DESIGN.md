@@ -149,8 +149,9 @@ page is reached from "Manage" on the Achievements page and from the Admin menu. 
 doesn't ask first: nobody loses anything.
 
 Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
-what the admin can do for that person: a reset code, "Give coins" (outlined, named after the currency; not with the
-meta-game off), whose button says how much, because it can't be undone, and "Ban this player", which asks first and says what happens.
+what the admin can do for that person: a reset code, "Give coins" (named after the currency), "Give free pulls" and
+"Give creations" (outlined; not with the meta-game off), whose button says exactly what, because it can't be undone, and
+"Ban this player", which asks first and says what happens.
 Banned players are in a second card, "Banned", with the date; it is only there when someone is. Their sheet has one
 action, "Unban". They are left out of the player picker.
 
@@ -179,9 +180,14 @@ The title with the player's balance under it, then `TabLinks`: "Pull" and "My it
 tabs, like on Achievements.
 
 **Pull**: one card with the price and three ways to pull: once (primary), a number the player types, and "Pull as many as I
-can". Every button says what it costs, and is disabled when the player can't afford it, with one line saying so. A second
+can". Every button says what it costs ("for free" when free pulls cover it), and is disabled when the player can't afford it, with one line saying so. A second
 card counts the **waiting creations** per rarity, the rarest first, each with a "Create an item" button (outlined). With too many of them, a `warning-soft` line says why
 all buttons are disabled.
+
+**Free pulls** are named next to the balance, and a line in the card says that they are used first.
+
+**Gift notice**: a `Notice` on top of every page, under the one about unlocks: "You got 5 Rare creations", or "You got
+gifts" with a list, where gifts of the same kind are added up. It says they are from the admin and links to the gacha.
 
 **Pulling** opens a sheet. Each pull has a build-up of one to five stages: every pull starts with the same quiet orb, and
 the lower the rarity's pull chance, the further it goes (rings, then rays and a shake, then faster and larger, then every

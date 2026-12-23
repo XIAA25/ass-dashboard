@@ -106,6 +106,9 @@ export type PulledItem = WithAuthor<Schemas['PulledItemDto']>
 
 export type ItemNameCheck = AllRequired<Schemas['ItemNameCheckDto']>
 
+/** What an admin gave the player. `rarityName` is null unless it is about creations. */
+export type Gift = AllRequired<Omit<Schemas['GiftDto'], 'rarityName'>> & { rarityName: string | null }
+
 /** What one pull gave. `item` is null for a creation; `coins` is what a duplicate was sold for, otherwise 0. */
 export type Pull = AllRequired<Omit<Schemas['PullDto'], 'item'>> & { item: PulledItem | null }
 

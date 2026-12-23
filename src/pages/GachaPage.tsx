@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { counted } from '../achievements/words'
 import { useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
@@ -29,6 +30,15 @@ export function GachaPage() {
             <span className="font-semibold text-fg">
               {gacha.data.balance.toLocaleString()} {currencyName}
             </span>
+            {gacha.data.freePulls > 0 && (
+              <>
+                {' '}
+                and{' '}
+                <span className="font-semibold text-fg">
+                  {counted(gacha.data.freePulls, 'free pull', 'free pulls')}
+                </span>
+              </>
+            )}
             .
           </p>
         )}

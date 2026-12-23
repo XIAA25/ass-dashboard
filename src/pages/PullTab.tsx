@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { counted } from '../achievements/words'
 import { achievementKeys } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import { gachaKeys, pull } from '../api/gacha'
 import type { PlayerGacha, PullOutcome } from '../api/types'
 import { Button, Card, ErrorMessage, NumberField, RarityLabel } from '../components/ui'
-import { affordablePulls, PULLS_MAX } from '../gacha/pulls'
+import { affordablePulls, costOf, PULLS_MAX } from '../gacha/pulls'
 import { CreateItemSheet } from './CreateItemSheet'
 import { PullSheet } from './PullSheet'
 
@@ -21,13 +22,18 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
   const [createdName, setCreatedName] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<PullOutcome | null>(null)
 
-  const { pullPrice, maxWaitingCreations, rarities } = gacha
-  const affordable = affordablePulls(gacha.balance, pullPrice)
+  const { freePulls, pullPrice, maxWaitingCreations, rarities } = gacha
+  const affordable = affordablePulls(gacha)
   const creatingRarity = rarities.find((rarity) => rarity.id === creatingRarityId)
   const waiting = rarities.reduce((sum, rarity) => sum + rarity.waitingCreations, 0)
   const bankFull = waiting >= maxWaitingCreations
   const count = WHOLE_NUMBER.test(typedCount) ? Number(typedCount) : 0
-  const price = (pulls: number) => `${(pulls * pullPrice).toLocaleString()} ${currencyName}`
+  const money = (amount: number) => `${amount.toLocaleString()} ${currencyName}`
+  // "for 700 coins", or "for free" when free pulls cover them all.
+  const forPrice = (pulls: number) => {
+    const cost = costOf(pulls, gacha)
+    return cost === 0 ? 'for free' : `for ${money(cost)}`
+  }
   const possible = (pulls: number) => !busy && !bankFull && pulls >= 1 && pulls <= affordable
 
   async function handlePull(pulls: number) {
@@ -59,8 +65,15 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">Pull</h2>
           <p className="text-[13px] text-fg-muted">
-            A pull costs {price(1)}. It gives an item, or a creation: the right to add an item of your own.
+            A pull costs {money(pullPrice)}. It gives an item, or a creation: the right to add an item of your
+            own.
           </p>
+          {freePulls > 0 && (
+            <p className="text-[13px] font-medium text-secondary-ink">
+              You have {counted(freePulls, 'free pull', 'free pulls')}.{' '}
+              {freePulls === 1 ? 'It is' : 'They are'} used first.
+            </p>
+          )}
         </div>
         {bankFull ? (
           <p className="rounded-xl bg-warning-soft px-3 py-2.5 text-[13px] text-fg">
@@ -75,7 +88,7 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
           )
         )}
         <Button size="lg" disabled={!possible(1)} onClick={() => void handlePull(1)}>
-          Pull once for {price(1)}
+          Pull once {forPrice(1)}
         </Button>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <NumberField
@@ -90,11 +103,11 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
           />
           {!bankFull && count > affordable && count <= PULLS_MAX && affordable > 0 && (
             <p className="text-[13px] text-danger-ink">
-              That costs {price(count)}. You can afford {affordable.toLocaleString()}.
+              That costs {money(costOf(count, gacha))}. You can afford {affordable.toLocaleString()}.
             </p>
           )}
           <Button type="submit" variant="secondary" disabled={!possible(count)}>
-            {count >= 1 && count <= PULLS_MAX ? `Pull ${count.toLocaleString()} for ${price(count)}` : 'Pull'}
+            {count >= 1 && count <= PULLS_MAX ? `Pull ${count.toLocaleString()} ${forPrice(count)}` : 'Pull'}
           </Button>
         </form>
         <Button
@@ -104,7 +117,7 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
         >
           {affordable === 0
             ? 'Pull as many as I can'
-            : `Pull as many as I can: ${affordable.toLocaleString()} for ${price(affordable)}`}
+            : `Pull as many as I can: ${affordable.toLocaleString()} ${forPrice(affordable)}`}
         </Button>
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
       </Card>
