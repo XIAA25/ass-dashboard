@@ -144,7 +144,81 @@
   }
 }
 
+@layer components {
+  /*
+    A rarity's colour (--rarity, the admin's choice) with its effect: a label, or the border of an item's image. The
+    rainbow's own colours are the only fixed ones: it stands for "every colour", so it can't follow the brand.
+  */
+  .rarity {
+    color: var(--on-rarity);
+    background-color: var(--rarity);
+  }
+
+  .rarity[data-effect='SHINE'] {
+    background-image: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 0.5) 50%, transparent 58%);
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    animation: rarity-shine 4s ease-in-out infinite;
+  }
+
+  .rarity[data-effect='GLOW'] {
+    box-shadow: 0 0 10px 1px color-mix(in oklab, var(--rarity) 65%, transparent);
+    animation: rarity-glow 2.4s ease-in-out infinite;
+  }
+
+  .rarity[data-effect='RAINBOW'] {
+    color: #17171c;
+    background-image: linear-gradient(
+      90deg,
+      #ff9a9e,
+      #ffd27a,
+      #a8f0a0,
+      #8fe3f5,
+      #b9a7ff,
+      #ff9de0,
+      #ff9a9e,
+      #ffd27a,
+      #a8f0a0,
+      #8fe3f5,
+      #b9a7ff,
+      #ff9de0,
+      #ff9a9e
+    );
+    background-size: 200% 100%;
+    animation: rarity-rainbow 5s linear infinite;
+  }
+}
+
+/* The streak crosses in the first third, then the label rests. */
+@keyframes rarity-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  35%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes rarity-glow {
+  50% {
+    box-shadow: 0 0 3px 0 color-mix(in oklab, var(--rarity) 35%, transparent);
+  }
+}
+
+/* The colours are there twice, so one full width later it looks the same and starts over unseen. */
+@keyframes rarity-rainbow {
+  to {
+    background-position: 100% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Endless animations stop: shortened like the others, they would flicker. */
+  .rarity[data-effect] {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

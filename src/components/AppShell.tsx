@@ -23,6 +23,7 @@ const THEMES: { value: ThemePreference; label: string; icon: ReactNode }[] = [
 const ADMIN_PAGES = [
   { path: '/admin/activities', label: 'Activities' },
   { path: '/admin/achievements', label: 'Manage achievements' },
+  { path: '/admin/items', label: 'Manage items' },
   { path: '/admin/players', label: 'Players' },
   { path: '/admin/settings', label: 'Settings' },
   { path: '/admin/branding', label: 'Branding' },

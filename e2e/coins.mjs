@@ -62,7 +62,7 @@ try {
   check(
     'the Admin menu lists the admin pages',
     (await menu.getByRole('menuitem').allInnerTexts()).join() ===
-      'Activities,Manage achievements,Players,Settings,Branding',
+      'Activities,Manage achievements,Manage items,Players,Settings,Branding',
     await menu.innerText(),
   )
   await page.screenshot({ path: join(OUT, 'admin-menu-light.png') })
@@ -115,6 +115,17 @@ try {
   )
   await ok(await adminApi.post(`${BASE}/api/admin/sessions/start`))
   startedEvent = true
+  const playerPage = await playerContext.newPage()
+  await playerPage.goto(`${BASE}/`)
+  const card = (name) => playerPage.getByRole('article', { name })
+  await card(chore).waitFor()
+  check(
+    'the board says what each activity pays',
+    (await card(chore).innerText()).includes(`500 ${currencyName} per cycle`) &&
+      (await card(popular).innerText()).includes(`120 ${currencyName} per cycle`),
+    await card(chore).innerText(),
+  )
+  await playerPage.screenshot({ path: join(OUT, 'board-light.png') })
   await playOnce(popular)
   check('a cycle pays the default', (await balance()) === 120, await balance())
   await playOnce(chore)
@@ -143,6 +154,9 @@ try {
   // 6. Without the meta-game.
   await ok(await playerApi.put(`${BASE}/api/users/me/meta-game`, { data: { metaGameOptIn: false } }))
   await playOnce(chore)
+  await playerPage.reload()
+  await card(chore).waitFor()
+  check('the board says nothing about it then', !(await card(chore).innerText()).includes('per cycle'))
   const refused = await adminApi.post(`${BASE}/api/admin/users/${playerId}/coins`, { data: { amount: 5 } })
   await phone.reload()
   await phone.getByLabel('Find a player').fill(player)

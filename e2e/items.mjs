@@ -1,0 +1,222 @@
+// End-to-end test of the admin's items and rarities, in a real browser against the running stack.
+//
+//   BASE_URL=http://localhost:8081 npm run e2e:items
+//
+// Adding, moving and deleting items with a real image, names that exist, and changing the rarities: chances that must
+// add up, colours and effects, and a rarity that can only go once it is empty. Puts the rarities back.
+
+import { chromium } from 'playwright'
+import { join } from 'node:path'
+import { adminCredentials, BASE, check, css, finish, logIn, openAdminPage, outDir, RUN } from './lib.mjs'
+
+const OUT = outDir('items')
+const browser = await chromium.launch()
+const admin = adminCredentials()
+const context = await browser.newContext({ viewport: { width: 1024, height: 900 } })
+const api = context.request
+const phoneContext = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  colorScheme: 'dark',
+  reducedMotion: 'reduce',
+})
+const kirby = `Kirby ${RUN}`
+const tier = `Tier ${RUN}`
+
+async function ok(response) {
+  if (!response.ok()) throw new Error(`${response.url()}: ${response.status()} ${await response.text()}`)
+  return response
+}
+const rarities = async () => (await ok(await api.get(`${BASE}/api/admin/gacha/rarities`))).json()
+const itemsOf = async (id) => (await ok(await api.get(`${BASE}/api/admin/gacha/rarities/${id}/items`))).json()
+let original
+
+try {
+  console.log(`Items E2E run ${RUN} against ${BASE}`)
+  const page = await context.newPage()
+  // A real picture, drawn by the browser itself.
+  await page.setContent('<body style="margin:0;background:linear-gradient(135deg,hotpink,gold)">')
+  const picture = await page.screenshot({ clip: { x: 0, y: 0, width: 300, height: 200 } })
+  await logIn(page, admin.username, admin.password)
+  original = await rarities()
+  const [first, second] = original
+
+  // 1. The overview gives nothing away.
+  await openAdminPage(page, 'Manage items')
+  const overview = page.getByRole('list', { name: 'Rarities' })
+  await overview.waitFor()
+  check(
+    'the overview lists every rarity',
+    (await overview.getByRole('listitem').count()) === original.length,
+    await overview.innerText(),
+  )
+
+  // 2. Adding an item.
+  await page.getByRole('button', { name: 'Add an item' }).click()
+  const form = page.getByRole('dialog', { name: 'Add an item' })
+  await form.getByLabel('Name').fill(kirby)
+  await form.getByLabel('Description').fill('Eats everything.')
+  await form.getByLabel('Rarity').selectOption(String(second.id))
+  const add = form.getByRole('button', { name: 'Add the item' })
+  check('an item needs an image', await add.isDisabled())
+  await form.locator('input[type=file]').setInputFiles({
+    name: 'kirby.png',
+    mimeType: 'image/png',
+    buffer: picture,
+  })
+  await form.getByRole('img', { name: "The item's image" }).waitFor()
+  await page.screenshot({ path: join(OUT, 'item-form-light.png') })
+  await add.click()
+  await form.waitFor({ state: 'hidden' })
+  const row = overview.getByRole('listitem').filter({ hasText: second.name })
+  check(
+    'the overview counts it without naming it',
+    (await row.innerText()).includes(`${second.items + 1} item`) &&
+      !(await page.locator('main').innerText()).includes(kirby),
+    await row.innerText(),
+  )
+
+  // 3. Opening the rarity.
+  await row.getByRole('button').click()
+  const tile = page.getByRole('list', { name: 'Items' }).getByRole('button', { name: kirby })
+  await tile.waitFor()
+  await tile.scrollIntoViewIfNeeded()
+  await page.waitForFunction((name) => {
+    const image = [...document.querySelectorAll('li button')].find((b) => b.innerText.includes(name))
+    return image?.querySelector('img')?.naturalWidth === 300
+  }, kirby)
+  check('its page shows the item with its image', true)
+  await page.screenshot({ path: join(OUT, 'rarity-items-light.png') })
+
+  // 4. A name that exists.
+  await page.getByRole('button', { name: 'Add an item' }).click()
+  await form.getByLabel('Name').fill(` ${kirby.toUpperCase()} `)
+  await form.getByLabel('Description').fill('Another one.')
+  await form.locator('input[type=file]').setInputFiles({
+    name: 'other.png',
+    mimeType: 'image/png',
+    buffer: picture,
+  })
+  await add.click()
+  await form.getByText(/already exists/).waitFor()
+  check('a name that exists in other capitals is refused', true)
+  await page.keyboard.press('Escape')
+
+  // 5. The rarities: a new one, in both themes.
+  await page.getByRole('link', { name: 'All rarities' }).click()
+  await page.getByRole('button', { name: 'Change the rarities' }).click()
+  await page.getByRole('heading', { name: 'Change the rarities' }).waitFor()
+  await page.getByRole('button', { name: 'Add a rarity' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add a rarity' })
+  await sheet.getByLabel('Name').fill(tier)
+  await sheet.getByLabel('Colour as #rrggbb').fill('#ffee00')
+  await sheet.getByLabel('Effect').selectOption('GLOW')
+  const preview = sheet.getByRole('region', { name: 'Preview' })
+  const label = preview.getByText(tier).first().locator('..')
+  check(
+    'the preview shows the colour with dark text and the glow',
+    (await css(label, 'backgroundColor')) === 'rgb(255, 238, 0)' &&
+      (await css(label, 'color')) === 'rgb(23, 23, 28)' &&
+      (await css(label, 'animationName')) === 'rarity-glow',
+    `${await css(label, 'backgroundColor')} ${await css(label, 'color')} ${await css(label, 'animationName')}`,
+  )
+  await page.screenshot({ path: join(OUT, 'rarity-sheet-light.png') })
+  await sheet.getByRole('button', { name: 'Done' }).click()
+
+  const save = page.getByRole('button', { name: 'Save the rarities' })
+  await page.getByLabel(`Pull chance of ${tier}`).fill('0,5')
+  await page.getByText('add up to 100.5%. Take away 0.5% to reach 100%.').waitFor()
+  check('chances that do not add up cannot be saved', await save.isDisabled())
+  await page.getByLabel(`Pull chance of ${first.name}`).fill(String((first.pullChance - 50) / 100))
+  for (let place = original.length; place > 0; place--) {
+    await page.getByRole('button', { name: `Move ${tier} up` }).click()
+  }
+  await page.screenshot({ path: join(OUT, 'rarities-light.png'), fullPage: true })
+  await save.click()
+  await page.getByText('Saved. It counts from now on.').waitFor()
+  const changed = await rarities()
+  check(
+    'saving stores the new one, first in line, and the changed chance',
+    changed[0].name === tier &&
+      changed[0].pullChance === 50 &&
+      changed[0].effect === 'GLOW' &&
+      changed[1].id === first.id &&
+      changed[1].pullChance === first.pullChance - 50,
+    JSON.stringify(changed.slice(0, 2)),
+  )
+
+  // 6. On a phone in the dark, without motion: moving the item, and removing the rarity.
+  await ok(await phoneContext.request.post(`${BASE}/api/authentication/login`, { data: admin }))
+  const phone = await phoneContext.newPage()
+  await phone.goto(`${BASE}/admin/items/${second.id}`)
+  await phone.getByRole('button', { name: kirby }).click()
+  const edit = phone.getByRole('dialog', { name: `Edit ${kirby}` })
+  await edit.getByLabel('Rarity').selectOption(String(changed[0].id))
+  await phone.screenshot({ path: join(OUT, 'phone-item-dark.png') })
+  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await edit.waitFor({ state: 'hidden' })
+  check(
+    'an item moves to another rarity and keeps its image',
+    (await itemsOf(changed[0].id)).some((item) => item.name === kirby) &&
+      !(await itemsOf(second.id)).some((item) => item.name === kirby),
+  )
+  await phone.goto(`${BASE}/admin/items/rarities`)
+  const phoneLabel = phone.getByRole('list', { name: 'Rarities' }).getByText(tier).locator('..')
+  await phoneLabel.waitFor()
+  check('without motion the label stands still', (await css(phoneLabel, 'animationName')) === 'none')
+  check(
+    'the page fits a phone',
+    await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  )
+  await phone.screenshot({ path: join(OUT, 'phone-rarities-dark.png') })
+  await phoneLabel.click()
+  const rarity = phone.getByRole('dialog', { name: 'Edit the rarity' })
+  check(
+    'a rarity with an item cannot be removed',
+    (await rarity.getByRole('button', { name: 'Remove this rarity' }).isDisabled()) &&
+      (await rarity.innerText()).includes('It still has 1 item.'),
+    await rarity.innerText(),
+  )
+  await phone.screenshot({ path: join(OUT, 'phone-rarity-dark.png') })
+
+  // 7. Deleting the item, then the rarity.
+  await phone.goto(`${BASE}/admin/items/${changed[0].id}`)
+  await phone.getByRole('button', { name: kirby }).click()
+  await edit.getByRole('button', { name: 'Delete this item' }).click()
+  await phone
+    .getByRole('dialog', { name: `Delete ${kirby}?` })
+    .getByRole('button', { name: 'Delete it' })
+    .click()
+  await phone.getByText('No items yet.').waitFor()
+  check('a deleted item is gone', (await itemsOf(changed[0].id)).length === 0)
+  await phone.goto(`${BASE}/admin/items/rarities`)
+  await phoneLabel.click()
+  await rarity.getByRole('button', { name: 'Remove this rarity' }).click()
+  await phone.getByLabel(`Pull chance of ${first.name}`).fill(String(first.pullChance / 100))
+  await phone.getByRole('button', { name: 'Save the rarities' }).click()
+  await phone.getByText('Saved. It counts from now on.').waitFor()
+  check(
+    'an empty rarity can be removed, and all is as before',
+    JSON.stringify(await rarities()) === JSON.stringify(original),
+    JSON.stringify(await rarities()),
+  )
+} catch (error) {
+  check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))
+  let index = 0
+  for (const open of browser.contexts()) {
+    for (const page of open.pages()) {
+      await page.screenshot({ path: join(OUT, `failure-${++index}.png`), fullPage: true }).catch(() => {})
+    }
+  }
+} finally {
+  if (original) {
+    for (const { id } of await rarities().catch(() => [])) {
+      for (const item of (await itemsOf(id)).filter(({ name }) => name === kirby)) {
+        await api.delete(`${BASE}/api/admin/gacha/items/${item.id}`)
+      }
+    }
+    await api.put(`${BASE}/api/admin/gacha/rarities`, { data: { rarities: original } })
+  }
+  await browser.close()
+}
+
+process.exit(finish('ITEMS E2E', OUT))

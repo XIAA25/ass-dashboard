@@ -178,6 +178,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/gacha/rarities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rarities, from the most common to the rarest, with how many items each has */
+        get: operations["listRarities"];
+        /**
+         * Replace all rarities at once: their pull chances must add up to 100%
+         * @description One that is missing is removed. That is refused (409) while it still has items.
+         */
+        put: operations["updateRarities"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/gacha/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change an item's name, description and rarity, and its image when one is sent */
+        put: operations["updateItem"];
+        post?: never;
+        /** Delete an item for good */
+        delete: operations["deleteItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/dinner/visibility": {
         parameters: {
             query?: never;
@@ -521,6 +560,26 @@ export interface paths {
         put?: never;
         /** Pause every queue: all queue actions are refused and timers stand still */
         post: operations["pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/gacha/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an item. The image is a PNG, JPEG or WebP of at most 5 MB
+         * @description 409 when an item has that name already, in any rarity and ignoring capitals.
+         */
+        post: operations["createItem"];
         delete?: never;
         options?: never;
         head?: never;
@@ -944,7 +1003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** An image's bytes, cacheable for good */
+        /** The logo's bytes, cacheable for good. Any other image is not found here */
         get: operations["getImage"];
         put?: never;
         post?: never;
@@ -1020,6 +1079,40 @@ export interface paths {
         };
         /** Every user, banned ones too, sorted by username */
         get: operations["listUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/gacha/rarities/{rarityId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every item of a rarity, sorted by name */
+        get: operations["listItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/gacha/items/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An item's image */
+        get: operations["getItemImage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1299,6 +1392,87 @@ export interface components {
             name?: string;
             mapsUrl?: string;
             enabled?: boolean;
+        };
+        UpdateRaritiesRequestDto: {
+            /** @description All of them, from the most common to the rarest; one that is missing is removed */
+            rarities: components["schemas"]["UpdateRarityRequestDto"][];
+        };
+        UpdateRarityRequestDto: {
+            /**
+             * Format: int64
+             * @description Left out for a new rarity
+             */
+            id?: number;
+            /**
+             * @description 1-30 characters, unique ignoring case
+             * @example Legendary
+             */
+            name: string;
+            /** @example #f0a020 */
+            color: string;
+            /** @enum {string} */
+            effect: "NONE" | "SHINE" | "GLOW" | "RAINBOW";
+            /**
+             * Format: int32
+             * @description In hundredths of a percent; together exactly 10000
+             * @example 3800
+             */
+            pullChance: number;
+            /**
+             * Format: int32
+             * @description In hundredths of a percent, 0-10000
+             * @example 2000
+             */
+            maxCreationChance: number;
+            /**
+             * Format: int32
+             * @description What a duplicate is sold for, 0-1000000
+             * @example 5
+             */
+            duplicateCoins: number;
+        };
+        RarityDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            /** @example #f0a020 */
+            color?: string;
+            /** @enum {string} */
+            effect?: "NONE" | "SHINE" | "GLOW" | "RAINBOW";
+            /**
+             * Format: int32
+             * @description In hundredths of a percent: 3800 is 38%
+             * @example 3800
+             */
+            pullChance?: number;
+            /**
+             * Format: int32
+             * @description In hundredths of a percent: 2000 is 20%
+             * @example 2000
+             */
+            maxCreationChance?: number;
+            /**
+             * Format: int32
+             * @description What a duplicate is sold for
+             * @example 5
+             */
+            duplicateCoins?: number;
+            /**
+             * Format: int32
+             * @description How many items have this rarity
+             * @example 74
+             */
+            items?: number;
+        };
+        AdminItemDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            description?: string;
+            /** Format: int64 */
+            rarityId?: number;
+            /** @description Changes with every new image, so browsers can keep each one */
+            imageUrl?: string;
         };
         DinnerVisibilityRequestDto: {
             hidden: boolean;
@@ -1740,6 +1914,8 @@ export interface components {
             name?: string;
             /** Format: int32 */
             capacity?: number;
+            /** Format: int32 */
+            coinsPerCycle?: number;
             playing?: components["schemas"]["QueuePlayerDto"][];
             offered?: components["schemas"]["QueuePlayerDto"][];
             waiting?: components["schemas"]["QueuePlayerDto"][];
@@ -2126,6 +2302,103 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["RestaurantDto"];
                 };
+            };
+        };
+    };
+    listRarities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RarityDto"][];
+                };
+            };
+        };
+    };
+    updateRarities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRaritiesRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RarityDto"][];
+                };
+            };
+        };
+    };
+    updateItem: {
+        parameters: {
+            query: {
+                name: string;
+                description: string;
+                rarityId: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    image?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminItemDto"];
+                };
+            };
+        };
+    };
+    deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2638,6 +2911,37 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["QueueStatusDto"];
+                };
+            };
+        };
+    };
+    createItem: {
+        parameters: {
+            query: {
+                name: string;
+                description: string;
+                rarityId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminItemDto"];
                 };
             };
         };
@@ -3302,6 +3606,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserDto"][];
+                };
+            };
+        };
+    };
+    listItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rarityId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminItemDto"][];
+                };
+            };
+        };
+    };
+    getItemImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };

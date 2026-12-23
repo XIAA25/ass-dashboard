@@ -23,6 +23,7 @@ const UP_NEXT_ROWS = 3
 export function ActivityCard({
   activity,
   me,
+  currencyName,
   now,
   open,
   busy,
@@ -32,6 +33,8 @@ export function ActivityCard({
 }: {
   activity: BoardActivity
   me: number
+  /** Null for a player without the meta-game, who earns nothing. */
+  currencyName: string | null
   now: number
   /** A session runs and the queues are not paused. */
   open: boolean
@@ -49,14 +52,21 @@ export function ActivityCard({
     <article id={`activity-${activity.id}`} aria-label={activity.name} className="scroll-mt-24">
       <Card className={`flex h-full flex-col gap-4 ${place ? 'border-secondary/40' : ''}`}>
         <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onOpenDetails}
-            className="-m-1 flex min-w-0 items-center gap-1 rounded-lg p-1 text-left hover:text-secondary-ink"
-          >
-            <h2 className="truncate text-lg font-semibold">{activity.name}</h2>
-            <ChevronRightIcon size={16} className="shrink-0 text-fg-subtle" />
-          </button>
+          <div className="flex min-w-0 flex-col">
+            <button
+              type="button"
+              onClick={onOpenDetails}
+              className="-m-1 flex min-w-0 items-center gap-1 rounded-lg p-1 text-left hover:text-secondary-ink"
+            >
+              <h2 className="truncate text-lg font-semibold">{activity.name}</h2>
+              <ChevronRightIcon size={16} className="shrink-0 text-fg-subtle" />
+            </button>
+            {currencyName !== null && activity.coinsPerCycle > 0 && (
+              <p className="truncate text-[13px] text-fg-subtle">
+                {activity.coinsPerCycle.toLocaleString()} {currencyName} per cycle
+              </p>
+            )}
+          </div>
           <SeatDots taken={taken} capacity={activity.capacity} />
         </div>
 
