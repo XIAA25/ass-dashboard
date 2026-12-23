@@ -165,7 +165,7 @@ export function ItemFormSheet({
                 className="sr-only"
               />
             </label>
-            <p className="text-[13px] text-fg-subtle">PNG, JPEG or WebP, up to 5 MB. Shown as a square.</p>
+            <p className="text-[13px] text-fg-subtle">PNG, JPEG or WebP, up to 10 MB. Shown as a square.</p>
           </div>
         </div>
       </form>

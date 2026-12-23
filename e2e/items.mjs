@@ -151,13 +151,40 @@ try {
   await phone.getByRole('button', { name: kirby }).click()
   const edit = phone.getByRole('dialog', { name: `Edit ${kirby}` })
   await edit.getByLabel('Rarity').selectOption(String(changed[0].id))
+  // A large WebP, which the server stores smaller and as another type.
+  const webp = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 2000
+    canvas.height = 1000
+    const drawing = canvas.getContext('2d')
+    drawing.fillStyle = 'teal'
+    drawing.fillRect(0, 0, 2000, 1000)
+    return canvas.toDataURL('image/webp').split(',')[1]
+  })
+  await edit.locator('input[type=file]').setInputFiles({
+    name: 'large.webp',
+    mimeType: 'image/webp',
+    buffer: Buffer.from(webp, 'base64'),
+  })
   await phone.screenshot({ path: join(OUT, 'phone-item-dark.png') })
   await edit.getByRole('button', { name: 'Save changes' }).click()
   await edit.waitFor({ state: 'hidden' })
+  const moved = (await itemsOf(changed[0].id)).find((item) => item.name === kirby)
   check(
-    'an item moves to another rarity and keeps its image',
-    (await itemsOf(changed[0].id)).some((item) => item.name === kirby) &&
-      !(await itemsOf(second.id)).some((item) => item.name === kirby),
+    'an item moves to another rarity',
+    moved && !(await itemsOf(second.id)).some((item) => item.name === kirby),
+  )
+  const stored = await ok(await api.get(`${BASE}${moved.imageUrl}`))
+  const size = await phone.evaluate(async (address) => {
+    const image = new Image()
+    image.src = address
+    await image.decode()
+    return `${image.naturalWidth} x ${image.naturalHeight}`
+  }, moved.imageUrl)
+  check(
+    'a large WebP is stored at 800 pixels, as a JPEG or PNG',
+    size === '800 x 400' && /image\/(png|jpeg)/.test(stored.headers()['content-type']),
+    `${size} ${stored.headers()['content-type']}`,
   )
   await phone.goto(`${BASE}/admin/items/rarities`)
   const phoneLabel = phone.getByRole('list', { name: 'Rarities' }).getByText(tier).locator('..')
