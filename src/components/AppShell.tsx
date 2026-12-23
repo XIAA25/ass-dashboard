@@ -63,6 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HeaderLink to="/">Board</HeaderLink>
             <HeaderLink to="/dinner">Dinner</HeaderLink>
             {me?.metaGameOptIn && <HeaderLink to="/achievements">Achievements</HeaderLink>}
+            {me?.metaGameOptIn && <HeaderLink to="/gacha">Gacha</HeaderLink>}
             {admin && (
               <Menu label="Admin" button={<AdminMenuLabel />}>
                 {(close) => <AdminMenuItems onSelect={close} />}
@@ -109,6 +110,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                     }}
                   >
                     Achievements
+                  </MenuItem>
+                )}
+                {me?.metaGameOptIn && (
+                  <MenuItem
+                    onSelect={() => {
+                      close()
+                      navigate('/gacha')
+                    }}
+                  >
+                    Gacha
                   </MenuItem>
                 )}
                 {admin && (

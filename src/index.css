@@ -189,6 +189,138 @@
   }
 }
 
+@layer components {
+  /*
+    The build-up of a pull (PullBuildUp). Each stage adds to the ones before it: 1 a pulsing orb, 2 rings, 3 rays and
+    a shake, 4 faster and larger, 5 every colour. Brand colours until then: only the length may hint at the rarity.
+  */
+  .build-up {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 280px;
+    max-width: 100%;
+    height: 280px;
+    overflow: hidden;
+    --glow: var(--brand-secondary);
+  }
+
+  .build-up > * {
+    grid-area: 1 / 1;
+    border-radius: 9999px;
+  }
+
+  .build-up-orb {
+    width: 72px;
+    height: 72px;
+    background: radial-gradient(circle at 35% 30%, #ffffff, var(--glow) 65%);
+    box-shadow: 0 0 24px 4px color-mix(in oklab, var(--glow) 60%, transparent);
+    transition: scale 0.6s ease-in;
+    animation: build-up-pulse 0.6s ease-in-out infinite alternate;
+  }
+
+  .build-up-ring {
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--glow);
+    opacity: 0;
+  }
+
+  .build-up-rays {
+    width: 280px;
+    height: 280px;
+    background: repeating-conic-gradient(var(--glow) 0 10deg, transparent 10deg 30deg);
+    mask-image: radial-gradient(circle, black 10%, transparent 68%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    animation: build-up-turn 9s linear infinite;
+  }
+
+  .build-up:not([data-stage='1']) .build-up-ring {
+    animation: build-up-ring 1s ease-out infinite;
+  }
+
+  .build-up:not([data-stage='1']) .build-up-ring-late {
+    animation-delay: 0.5s;
+  }
+
+  .build-up:is([data-stage='3'], [data-stage='4'], [data-stage='5']) .build-up-orb {
+    scale: 1.25;
+    animation: build-up-shake 0.18s linear infinite;
+  }
+
+  .build-up:is([data-stage='3'], [data-stage='4'], [data-stage='5']) .build-up-rays {
+    opacity: 0.35;
+  }
+
+  .build-up:is([data-stage='4'], [data-stage='5']) .build-up-orb {
+    scale: 1.6;
+    animation-duration: 0.1s;
+  }
+
+  .build-up:is([data-stage='4'], [data-stage='5']) .build-up-rays {
+    opacity: 0.7;
+  }
+
+  .build-up:is([data-stage='4'], [data-stage='5']) .build-up-ring {
+    animation-duration: 0.6s;
+  }
+
+  .build-up[data-stage='5'] .build-up-orb {
+    scale: 1.3;
+  }
+
+  .build-up[data-stage='5'] .build-up-rays {
+    opacity: 1;
+    background: conic-gradient(#ff9a9e, #ffd27a, #a8f0a0, #8fe3f5, #b9a7ff, #ff9de0, #ff9a9e);
+    mask-image: radial-gradient(circle, black 45%, transparent 70%);
+    animation-duration: 2s;
+  }
+
+  .pull-result {
+    animation: pull-result 0.35s ease-out;
+  }
+}
+
+@keyframes build-up-pulse {
+  to {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes build-up-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.6);
+  }
+}
+
+@keyframes build-up-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes build-up-shake {
+  25% {
+    transform: translate(3px, -2px);
+  }
+  75% {
+    transform: translate(-3px, 2px);
+  }
+}
+
+@keyframes pull-result {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
 /* The streak crosses in the first third, then the label rests. */
 @keyframes rarity-shine {
   0% {

@@ -1,12 +1,59 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiJson, apiVoid } from './client'
-import type { AdminItem, Rarity, RarityFields } from './types'
+import type {
+  AdminItem,
+  GachaSettings,
+  OwnedItem,
+  PlayerGacha,
+  PullOutcome,
+  Rarity,
+  RarityFields,
+} from './types'
 
 export const gachaKeys = {
   rarities: ['gacha', 'rarities'] as const,
   /** Every rarity's items: editing one can move it to another rarity. */
   allItems: ['gacha', 'items'] as const,
   items: (rarityId: number) => ['gacha', 'items', rarityId] as const,
+  mine: ['gacha', 'mine'] as const,
+  myItems: ['gacha', 'my-items'] as const,
+  settings: ['gacha', 'settings'] as const,
+}
+
+/** The player's balance, the price, and per rarity what they have. Fetched on every visit: a cycle may just have paid. */
+export function useMyGacha(metaGameOptIn: boolean) {
+  return useQuery<PlayerGacha>({
+    queryKey: gachaKeys.mine,
+    queryFn: () => apiJson<PlayerGacha>('/gacha'),
+    enabled: metaGameOptIn,
+    staleTime: 0,
+  })
+}
+
+/** The player's collection, the latest first. */
+export function useMyItems() {
+  return useQuery<OwnedItem[]>({
+    queryKey: gachaKeys.myItems,
+    queryFn: () => apiJson<OwnedItem[]>('/gacha/items'),
+  })
+}
+
+/** All of them or, when the player can't afford that, none. */
+export function pull(count: number): Promise<PullOutcome> {
+  return apiJson<PullOutcome>('/gacha/pulls', { method: 'POST', json: { count } })
+}
+
+export function useGachaSettings() {
+  return useQuery<GachaSettings>({
+    queryKey: gachaKeys.settings,
+    queryFn: () => apiJson<GachaSettings>('/admin/settings/gacha'),
+  })
+}
+
+export function updateGachaSettings(
+  settings: Omit<GachaSettings, 'averageDuplicateReturn'>,
+): Promise<GachaSettings> {
+  return apiJson<GachaSettings>('/admin/settings/gacha', { method: 'PUT', json: settings })
 }
 
 /** From the most common to the rarest, with how many items each has. Admin only. */

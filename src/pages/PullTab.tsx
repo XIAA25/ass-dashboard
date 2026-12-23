@@ -1,0 +1,135 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
+import { achievementKeys } from '../api/achievements'
+import { toUserMessage } from '../api/errors'
+import { gachaKeys, pull } from '../api/gacha'
+import type { PlayerGacha, PullOutcome } from '../api/types'
+import { Button, Card, ErrorMessage, NumberField, RarityLabel } from '../components/ui'
+import { affordablePulls, PULLS_MAX } from '../gacha/pulls'
+import { PullSheet } from './PullSheet'
+
+const WHOLE_NUMBER = /^\d+$/
+
+/** Pulling: once, a number of times, or as often as the player can afford. */
+export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyName: string }) {
+  const queryClient = useQueryClient()
+  const [typedCount, setTypedCount] = useState('10')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const [outcome, setOutcome] = useState<PullOutcome | null>(null)
+
+  const { pullPrice, maxWaitingCreations, rarities } = gacha
+  const affordable = affordablePulls(gacha.balance, pullPrice)
+  const waiting = rarities.reduce((sum, rarity) => sum + rarity.waitingCreations, 0)
+  const bankFull = waiting >= maxWaitingCreations
+  const count = WHOLE_NUMBER.test(typedCount) ? Number(typedCount) : 0
+  const price = (pulls: number) => `${(pulls * pullPrice).toLocaleString()} ${currencyName}`
+  const possible = (pulls: number) => !busy && !bankFull && pulls >= 1 && pulls <= affordable
+
+  async function handlePull(pulls: number) {
+    setBusy(true)
+    setError(null)
+    try {
+      const result = await pull(pulls)
+      queryClient.setQueryData(gachaKeys.mine, result.gacha)
+      void queryClient.invalidateQueries({ queryKey: gachaKeys.myItems })
+      void queryClient.invalidateQueries({ queryKey: achievementKeys.mine })
+      setOutcome(result)
+    } catch (failure) {
+      setError(failure)
+      // What the page shows may be old: coins spent in another tab, a new price.
+      void queryClient.invalidateQueries({ queryKey: gachaKeys.mine })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    void handlePull(count)
+  }
+
+  return (
+    <>
+      <Card className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">Pull</h2>
+          <p className="text-[13px] text-fg-muted">
+            A pull costs {price(1)}. It gives an item, or a creation: the right to add an item of your own.
+          </p>
+        </div>
+        {bankFull ? (
+          <p className="rounded-xl bg-warning-soft px-3 py-2.5 text-[13px] text-fg">
+            You have {waiting} creations waiting. You can pull again when you have fewer than{' '}
+            {maxWaitingCreations}.
+          </p>
+        ) : (
+          affordable === 0 && (
+            <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
+              You can&apos;t afford a pull yet. Playing earns you {currencyName}.
+            </p>
+          )
+        )}
+        <Button size="lg" disabled={!possible(1)} onClick={() => void handlePull(1)}>
+          Pull once for {price(1)}
+        </Button>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <NumberField
+            id="pull-count"
+            label="Or a number of times"
+            unit={count === 1 ? 'pull' : 'pulls'}
+            hint={`1 to ${PULLS_MAX.toLocaleString()} at once.`}
+            min={1}
+            max={PULLS_MAX}
+            value={typedCount}
+            onChange={(event) => setTypedCount(event.target.value)}
+          />
+          {!bankFull && count > affordable && count <= PULLS_MAX && affordable > 0 && (
+            <p className="text-[13px] text-danger-ink">
+              That costs {price(count)}. You can afford {affordable.toLocaleString()}.
+            </p>
+          )}
+          <Button type="submit" variant="secondary" disabled={!possible(count)}>
+            {count >= 1 && count <= PULLS_MAX ? `Pull ${count.toLocaleString()} for ${price(count)}` : 'Pull'}
+          </Button>
+        </form>
+        <Button
+          variant="secondary"
+          disabled={!possible(affordable)}
+          onClick={() => void handlePull(affordable)}
+        >
+          {affordable === 0
+            ? 'Pull as many as I can'
+            : `Pull as many as I can: ${affordable.toLocaleString()} for ${price(affordable)}`}
+        </Button>
+        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">Waiting creations</h2>
+          <p className="text-[13px] text-fg-muted">
+            {waiting} waiting. With {maxWaitingCreations} or more you can&apos;t pull. Using them to add items
+            comes soon.
+          </p>
+        </div>
+        {waiting > 0 && (
+          <ul aria-label="Waiting creations" className="flex flex-col divide-y divide-border">
+            {rarities
+              .filter((rarity) => rarity.waitingCreations > 0)
+              .reverse()
+              .map((rarity) => (
+                <li key={rarity.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <RarityLabel rarity={rarity} />
+                  <span className="text-[15px] font-semibold">{rarity.waitingCreations}</span>
+                </li>
+              ))}
+          </ul>
+        )}
+      </Card>
+      {outcome && (
+        <PullSheet outcome={outcome} currencyName={currencyName} onClose={() => setOutcome(null)} />
+      )}
+    </>
+  )
+}

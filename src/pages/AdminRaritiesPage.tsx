@@ -77,6 +77,7 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
       key: crypto.getRandomValues(new Uint32Array(2)).join('-'),
       id: null,
       items: 0,
+      waitingCreations: 0,
       name: '',
       color: '#8a8f98',
       effect: 'NONE',
@@ -104,6 +105,8 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
         })),
       )
       queryClient.setQueryData(gachaKeys.rarities, updated)
+      void queryClient.invalidateQueries({ queryKey: gachaKeys.settings })
+      void queryClient.invalidateQueries({ queryKey: gachaKeys.mine })
       setDrafts(updated.map(toDraft))
       setSavedMessage(true)
     } catch (failure) {

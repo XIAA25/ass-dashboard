@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { counted } from '../achievements/words'
 import { useBranding } from '../api/branding'
 import type { Rarity, RarityEffect } from '../api/types'
 import {
@@ -14,7 +15,10 @@ import {
 import { brandVariables, DEFAULT_BRANDING } from '../theme/branding'
 
 /** A rarity while it is edited: the numbers as typed, so a field can be emptied. */
-export interface RarityDraft extends Pick<Rarity, 'name' | 'color' | 'effect' | 'items'> {
+export interface RarityDraft extends Pick<
+  Rarity,
+  'name' | 'color' | 'effect' | 'items' | 'waitingCreations'
+> {
   /** Stable while editing: a new rarity has no id yet. */
   key: string
   id: number | null
@@ -73,6 +77,12 @@ export function RaritySheet({
             <p className="text-center text-[13px] text-fg-subtle">
               It still has {rarity.items}{' '}
               {rarity.items === 1 ? 'item. Move or delete it' : 'items. Move or delete them'} first.
+            </p>
+          )}
+          {!last && rarity.items === 0 && rarity.waitingCreations > 0 && (
+            <p className="text-center text-[13px] text-danger-ink">
+              Players have {counted(rarity.waitingCreations, 'creation', 'creations')} of it waiting. Removing
+              it loses {rarity.waitingCreations === 1 ? 'it' : 'them'}, without compensation.
             </p>
           )}
         </>
