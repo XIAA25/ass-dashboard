@@ -9,7 +9,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, outDir, openAdminPage, RUN } from './lib.mjs'
 
 const OUT = outDir('dinner')
 const TIMEOUT = 12_000 // the dinner is polled every 5 s
@@ -247,7 +247,7 @@ try {
   await page.screenshot({ path: join(OUT, 'desktop-closed-dark.png'), fullPage: true })
 
   // 9. The times, in Settings; the header still fits a tablet.
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click()
+  await openAdminPage(page, 'Settings')
   const voting = page.getByLabel('Time to vote')
   await voting.waitFor()
   const before = await voting.inputValue()

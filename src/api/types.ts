@@ -44,8 +44,10 @@ export type QueuePlayer = AllRequired<Omit<Schemas['QueuePlayerDto'], 'offerExpi
 /** The queue's admin settings (times in seconds). The board carries them too. */
 export type QueueSettings = AllRequired<Schemas['QueueSettingsDto']>
 
-/** An activity as the admin manages it, on or off. */
-export type Activity = AllRequired<Schemas['AdminActivityDto']>
+/** An activity as the admin manages it, on or off. `coinsPerCycle` is null when it pays the default. */
+export type Activity = AllRequired<Omit<Schemas['AdminActivityDto'], 'coinsPerCycle'>> & {
+  coinsPerCycle: number | null
+}
 
 /** What the admin fills in for a new activity. */
 export type ActivityFields = Omit<Activity, 'id' | 'enabled'>

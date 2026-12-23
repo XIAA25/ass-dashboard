@@ -1,10 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
 import { boardKeys } from '../api/board'
+import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { settingsKeys, updateQueueSettings, useQueueSettings } from '../api/settings'
 import type { QueueSettings } from '../api/types'
 import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
+import { DEFAULT_BRANDING } from '../theme/branding'
 import { DinnerSettingsCard } from './DinnerSettingsCard'
 import { PrestigeSettingsCard } from './PrestigeSettingsCard'
 
@@ -21,6 +23,7 @@ function toDraft(settings: QueueSettings): Draft {
     crossActivityTurnOfferSeconds: String(settings.crossActivityTurnOfferSeconds),
     courtesyCooldownSeconds: String(settings.courtesyCooldownSeconds),
     maxCatchUpCycles: String(settings.maxCatchUpCycles),
+    coinsPerCycle: String(settings.coinsPerCycle),
   }
 }
 
@@ -48,6 +51,7 @@ export function AdminSettingsPage() {
 
 function QueueSettingsForm({ saved }: { saved: QueueSettings }) {
   const queryClient = useQueryClient()
+  const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const [draft, setDraft] = useState<Draft>(() => toDraft(saved))
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -84,6 +88,7 @@ function QueueSettingsForm({ saved }: { saved: QueueSettings }) {
         crossActivityTurnOfferSeconds: Number(draft.crossActivityTurnOfferSeconds),
         courtesyCooldownSeconds: Number(draft.courtesyCooldownSeconds),
         maxCatchUpCycles: Number(draft.maxCatchUpCycles),
+        coinsPerCycle: Number(draft.coinsPerCycle),
       })
       queryClient.setQueryData(settingsKeys.queue, updated)
       void queryClient.invalidateQueries({ queryKey: boardKeys.board })
@@ -131,6 +136,13 @@ function QueueSettingsForm({ saved }: { saved: QueueSettings }) {
           hint="0 to 10; 0 switches catching up off. How far behind whoever has played a game the most tonight a player joining it is counted. A bigger gap is forgiven: those cycles count as played."
           max={10}
           {...field('maxCatchUpCycles')}
+        />
+        <NumberField
+          label="Reward per cycle"
+          unit={currencyName}
+          hint="0 to 1,000,000. What a finished cycle pays players with the meta-game on. An activity can have its own amount instead, on the Activities page."
+          max={1000000}
+          {...field('coinsPerCycle')}
         />
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
         <Button type="submit" disabled={busy || !complete}>

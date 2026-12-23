@@ -2,9 +2,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { activityKeys, createActivity, updateActivity } from '../api/activities'
 import { boardKeys } from '../api/board'
+import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
+import { useQueueSettings } from '../api/settings'
 import type { Activity } from '../api/types'
 import { Button, ErrorMessage, NumberField, Sheet, TextField } from '../components/ui'
+import { DEFAULT_BRANDING } from '../theme/branding'
 
 const FORM_ID = 'activity-form'
 const WHOLE_NUMBER = /^\d+$/
@@ -29,10 +32,18 @@ export function ActivityFormSheet({
   const [name, setName] = useState(activity?.name ?? '')
   const [capacity, setCapacity] = useState(String(activity?.capacity ?? 1))
   const [minimumCycleSeconds, setMinimumCycleSeconds] = useState(String(activity?.minimumCycleSeconds ?? 60))
+  // Empty pays the default from the settings.
+  const [coinsPerCycle, setCoinsPerCycle] = useState(String(activity?.coinsPerCycle ?? ''))
+  const defaultCoins = useQueueSettings().data?.coinsPerCycle
+  const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
 
-  const complete = name.trim() !== '' && WHOLE_NUMBER.test(capacity) && WHOLE_NUMBER.test(minimumCycleSeconds)
+  const complete =
+    name.trim() !== '' &&
+    WHOLE_NUMBER.test(capacity) &&
+    WHOLE_NUMBER.test(minimumCycleSeconds) &&
+    (coinsPerCycle === '' || WHOLE_NUMBER.test(coinsPerCycle))
   const belowTakenSeats = WHOLE_NUMBER.test(capacity) && Number(capacity) < takenSeats
 
   async function handleSubmit(event: FormEvent) {
@@ -43,6 +54,7 @@ export function ActivityFormSheet({
       name,
       capacity: Number(capacity),
       minimumCycleSeconds: Number(minimumCycleSeconds),
+      coinsPerCycle: coinsPerCycle === '' ? null : Number(coinsPerCycle),
     }
     try {
       if (activity) await updateActivity({ ...activity, ...fields })
@@ -106,6 +118,19 @@ export function ActivityFormSheet({
           max={3600}
           required
           onChange={(event) => setMinimumCycleSeconds(event.target.value)}
+        />
+        <NumberField
+          id="activity-coins"
+          label="Reward per cycle"
+          unit={currencyName}
+          hint={`0 to 1,000,000. Leave it empty for the default from Settings${
+            defaultCoins === undefined ? '' : `, now ${defaultCoins.toLocaleString()}`
+          }. Only players with the meta-game on earn it.`}
+          value={coinsPerCycle}
+          placeholder={defaultCoins === undefined ? undefined : String(defaultCoins)}
+          min={0}
+          max={1000000}
+          onChange={(event) => setCoinsPerCycle(event.target.value)}
         />
       </form>
     </Sheet>

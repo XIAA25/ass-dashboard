@@ -111,7 +111,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 - Page: `bg`, content `max-width` 1120 px, 16 px side padding on phones, 24 px from `sm`.
 - Header: 56 px on phones, 64 px from `sm`, `surface` with a bottom border: logo and name, then navigation
-  (from `lg`: Board, Dinner, Achievements with the meta-game on, and the admin's pages), then the theme and account menus. Below `lg` the pages are
+  (from `lg`: Board, Dinner, Achievements with the meta-game on, and for admins one "Admin" menu with their pages), then the theme and account menus. Below `lg` all pages are
   in the account menu, and the logo leads to the board.
 - Board: one column on phones, two from `sm`, three from `lg`. Cards in a row are the **same height**
   (grid `stretch`); inside a card, "Up next" and the button sit at the bottom (`margin-top: auto`), so they line
@@ -127,7 +127,9 @@ Activities is a list to manage, not a form: the title with "Add an activity" bes
 `ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
 "Off" in its detail line. Adding and editing open a sheet with the fields; on/off is only in the list. Switching off
 asks first **only when someone is on the activity**, and says what happens to them ("2 plays end and 3 players leave
-the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled.
+the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled. An activity
+with its own reward per cycle ends its detail line with it ("pays 500 coins"); an empty field in the sheet means the
+default from Settings, which the hint names.
 
 Manage achievements is the same kind of list; the detail line is the achievement as a sentence, with what it pays
 ("Cycles on any activity reach 1 / 3 / 10 · pays 100 / 200 / 500"). Its sheet asks for the parts of that sentence: what
@@ -139,11 +141,12 @@ sheet to find a player, then one that asks "Give Champion to alice?" with what i
 prestige". Once complete, the sentence they make shows at the end
 on `secondary-soft`, and under it what saving unlocks and pays at once, asked from the server; the button waits for that
 answer. Once somebody has the achievement, a note says so, and what it counts and the levels they have are disabled. The
-page is reached from "Manage" on the Achievements page and from the account menu, not from the header. Numbers in a row of two use `TextField`, sharing the width, instead of `NumberField`. Switching one off
+page is reached from "Manage" on the Achievements page and from the Admin menu. Numbers in a row of two use `TextField`, sharing the width, instead of `NumberField`. Switching one off
 doesn't ask first: nobody loses anything.
 
 Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
-what the admin can do for that person: a reset code, and "Ban this player", which asks first and says what happens.
+what the admin can do for that person: a reset code, "Give coins" (outlined, named after the currency; not with the
+meta-game off), whose button says how much, because it can't be undone, and "Ban this player", which asks first and says what happens.
 Banned players are in a second card, "Banned", with the date; it is only there when someone is. Their sheet has one
 action, "Unban". They are left out of the player picker.
 

@@ -24,7 +24,7 @@ export function AdminPlayersPage() {
       <div className="flex flex-col gap-1">
         <h1 className="text-[28px] font-bold">Players</h1>
         <p className="text-[15px] text-fg-muted">
-          Everyone with an account. Open one to help with a password, or to ban them.
+          Everyone with an account. Open one to help with a password, to give them something, or to ban them.
         </p>
       </div>
       {users.isPending ? (
