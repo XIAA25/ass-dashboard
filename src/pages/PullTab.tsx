@@ -6,6 +6,7 @@ import { gachaKeys, pull } from '../api/gacha'
 import type { PlayerGacha, PullOutcome } from '../api/types'
 import { Button, Card, ErrorMessage, NumberField, RarityLabel } from '../components/ui'
 import { affordablePulls, PULLS_MAX } from '../gacha/pulls'
+import { CreateItemSheet } from './CreateItemSheet'
 import { PullSheet } from './PullSheet'
 
 const WHOLE_NUMBER = /^\d+$/
@@ -16,10 +17,13 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
   const [typedCount, setTypedCount] = useState('10')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  const [creatingRarityId, setCreatingRarityId] = useState<number | null>(null)
+  const [createdName, setCreatedName] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<PullOutcome | null>(null)
 
   const { pullPrice, maxWaitingCreations, rarities } = gacha
   const affordable = affordablePulls(gacha.balance, pullPrice)
+  const creatingRarity = rarities.find((rarity) => rarity.id === creatingRarityId)
   const waiting = rarities.reduce((sum, rarity) => sum + rarity.waitingCreations, 0)
   const bankFull = waiting >= maxWaitingCreations
   const count = WHOLE_NUMBER.test(typedCount) ? Number(typedCount) : 0
@@ -109,8 +113,8 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">Waiting creations</h2>
           <p className="text-[13px] text-fg-muted">
-            {waiting} waiting. With {maxWaitingCreations} or more you can&apos;t pull. Using them to add items
-            comes soon.
+            {waiting} waiting. With {maxWaitingCreations} or more you can&apos;t pull. Each one lets you add
+            an item of your own.
           </p>
         </div>
         {waiting > 0 && (
@@ -121,12 +125,37 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
               .map((rarity) => (
                 <li key={rarity.id} className="flex items-center justify-between gap-3 py-2.5">
                   <RarityLabel rarity={rarity} />
-                  <span className="text-[15px] font-semibold">{rarity.waitingCreations}</span>
+                  <span className="flex-1 text-[15px] font-semibold">{rarity.waitingCreations}</span>
+                  <Button
+                    variant="secondary"
+                    aria-label={`Create a new ${rarity.name} item`}
+                    onClick={() => {
+                      setCreatedName(null)
+                      setCreatingRarityId(rarity.id)
+                    }}
+                  >
+                    Create an item
+                  </Button>
                 </li>
               ))}
           </ul>
         )}
+        {createdName !== null && (
+          <p role="status" className="text-[13px] font-medium text-fg-muted">
+            {createdName} is in the gacha now, and in your items.
+          </p>
+        )}
       </Card>
+      {creatingRarity && (
+        <CreateItemSheet
+          rarity={creatingRarity}
+          onCreated={(name) => {
+            setCreatingRarityId(null)
+            setCreatedName(name)
+          }}
+          onClose={() => setCreatingRarityId(null)}
+        />
+      )}
       {outcome && (
         <PullSheet outcome={outcome} currencyName={currencyName} onClose={() => setOutcome(null)} />
       )}

@@ -102,6 +102,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `RarityLabel`             | A rarity's name on the admin's colour, with its effect                                    | Dark or white text, whichever reads best                                                          |
 | `RarityFrame`             | The border of an item's image, in the same colour and effect                              | The image is a square, cropped                                                                    |
 | `PullBuildUp`             | The build-up before a pull is shown, in five stages                                       | Brand colours until the last stage: only its length says how rare the pull is                     |
+| `ImageFileButton`         | Picks an item's image from the device                                                     | Outlined; says what is allowed under it                                                           |
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
 | `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
 | `TabLinks`                | Two or more views of one page, as links in a `surface-2` track                            | The current one on `surface`; each has its own address, so "back" works                           |
@@ -179,7 +180,7 @@ tabs, like on Achievements.
 
 **Pull**: one card with the price and three ways to pull: once (primary), a number the player types, and "Pull as many as I
 can". Every button says what it costs, and is disabled when the player can't afford it, with one line saying so. A second
-card counts the **waiting creations** per rarity, the rarest first. With too many of them, a `warning-soft` line says why
+card counts the **waiting creations** per rarity, the rarest first, each with a "Create an item" button (outlined). With too many of them, a `warning-soft` line says why
 all buttons are disabled.
 
 **Pulling** opens a sheet. Each pull has a build-up of one to five stages: every pull starts with the same quiet orb, and
@@ -200,6 +201,15 @@ a creation is. "Show it" ends a build-up early. Several pulls follow each other 
 all" is there until the last one. Both ways end in a **recap of all of them**: per rarity what they gave, the rarest first,
 the images of the 20 rarest new items, and what the duplicates were sold for together. A single pull has no recap. Closing
 the sheet is skipping: nothing is lost. With reduced motion there is no build-up, and nothing moves on by itself.
+
+**Create an item** opens a sheet: on top a live preview (image in its `RarityFrame`, label, name), then the name, the
+description and the image. The rarity is fixed. A line under the name says while typing whether it is free; "An item with
+this name already exists." in `danger-ink` says nothing else about that item, and the button waits. Above the button, one
+line says that the player can't change or delete it afterwards. Closing the sheet keeps the creation. Afterwards a short
+confirmation shows under the list.
+
+An item made by a player says "Created by alice", quietly, where it is shown large: after a pull, in the collection and on
+the admin's sheet. One the admin added says nothing.
 
 **My items**: how many the player has of how many there are, a search field (name and description) and "Sort by": rarity,
 date or name, each both ways. By rarity, the grid is split into one section per rarity with its label and "12 of 74", also

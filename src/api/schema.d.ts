@@ -362,6 +362,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gacha/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One's own collection, the latest first */
+        get: operations["listOwnedItems"];
+        put?: never;
+        /**
+         * Create an item with one of one's own waiting creations, and own it at once
+         * @description Answers like GET /api/gacha. The image is a PNG, JPEG or WebP of at most 10 MB. 409 without a creation of that rarity, or when an item has that name already.
+         */
+        post: operations["useCreation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/authentication/reset-password": {
         parameters: {
             query?: never;
@@ -1068,23 +1089,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/gacha/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One's own collection, the latest first */
-        get: operations["listOwnedItems"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/gacha/items/{id}/image": {
         parameters: {
             query?: never;
@@ -1094,6 +1098,23 @@ export interface paths {
         };
         /** The image of an item one has; any other is not found */
         get: operations["getItemImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/items/name-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether an item in any rarity has this name, ignoring capitals and spaces around it */
+        get: operations["checkItemName"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1587,6 +1608,8 @@ export interface components {
             rarityId?: number;
             /** @description Changes with every new image, so browsers can keep each one */
             imageUrl?: string;
+            /** @description Who created it from a creation; null for one the admin added */
+            author?: string | null;
         };
         DinnerVisibilityRequestDto: {
             hidden: boolean;
@@ -1776,6 +1799,8 @@ export interface components {
             name?: string;
             description?: string;
             imageUrl?: string;
+            /** @description Who created it from a creation; null for one the admin added */
+            author?: string | null;
         };
         RarityProgressDto: {
             /** Format: int64 */
@@ -2044,8 +2069,13 @@ export interface components {
             /** Format: int64 */
             rarityId?: number;
             imageUrl?: string;
+            /** @description Who created it from a creation; null for one the admin added */
+            author?: string | null;
             /** Format: date-time */
             unlockedAt?: string;
+        };
+        ItemNameCheckDto: {
+            taken?: boolean;
         };
         DinnerDto: {
             /** Format: date-time */
@@ -2833,6 +2863,57 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PullOutcomeDto"];
+                };
+            };
+        };
+    };
+    listOwnedItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnedItemDto"][];
+                };
+            };
+        };
+    };
+    useCreation: {
+        parameters: {
+            query: {
+                name: string;
+                description: string;
+                rarityId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlayerGachaDto"];
                 };
             };
         };
@@ -3796,26 +3877,6 @@ export interface operations {
             };
         };
     };
-    listOwnedItems: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["OwnedItemDto"][];
-                };
-            };
-        };
-    };
     getItemImage: {
         parameters: {
             query?: never;
@@ -3834,6 +3895,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    checkItemName: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ItemNameCheckDto"];
                 };
             };
         };

@@ -164,6 +164,7 @@ function ItemSheet({
           </>
         )}
         <p className="w-full text-[15px] break-words whitespace-pre-line text-fg-muted">{item.description}</p>
+        {item.author && <p className="w-full text-[13px] text-fg-subtle">Created by {item.author}</p>}
       </div>
     </Sheet>
   )

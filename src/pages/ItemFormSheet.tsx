@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { toUserMessage } from '../api/errors'
 import { deleteItem, gachaKeys, saveItem } from '../api/gacha'
 import type { AdminItem, Rarity } from '../api/types'
 import {
   Button,
   ErrorMessage,
+  ImageFileButton,
   RarityFrame,
   RarityLabel,
   SelectField,
@@ -13,6 +14,7 @@ import {
   TextArea,
   TextField,
 } from '../components/ui'
+import { useObjectUrl } from '../lib/useObjectUrl'
 
 const FORM_ID = 'item-form'
 
@@ -99,6 +101,7 @@ export function ItemFormSheet({
   return (
     <Sheet
       title={item ? `Edit ${item.name}` : 'Add an item'}
+      subtitle={item?.author ? `Created by ${item.author}` : undefined}
       onClose={onClose}
       footer={
         <>
@@ -152,35 +155,10 @@ export function ItemFormSheet({
           </div>
           <div className="flex min-w-0 flex-col items-start gap-2">
             <RarityLabel rarity={rarity} />
-            <label
-              htmlFor="item-image"
-              className="inline-flex h-11 items-center rounded-xl border border-border-strong bg-surface px-4 text-[15px] font-semibold text-fg focus-within:border-secondary hover:bg-surface-2"
-            >
-              {imageUrl ? 'Replace the image' : 'Choose an image'}
-              <input
-                id="item-image"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(event) => setImage(event.target.files?.[0] ?? image)}
-                className="sr-only"
-              />
-            </label>
-            <p className="text-[13px] text-fg-subtle">PNG, JPEG or WebP, up to 10 MB. Shown as a square.</p>
+            <ImageFileButton chosen={imageUrl !== undefined} onChoose={setImage} />
           </div>
         </div>
       </form>
     </Sheet>
   )
-}
-
-/** An address for a file that is not uploaded yet, so it can be shown; given back to the browser when done. */
-function useObjectUrl(file: File | null): string | null {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    if (!file) return
-    const created = URL.createObjectURL(file)
-    setUrl(created)
-    return () => URL.revokeObjectURL(created)
-  }, [file])
-  return url
 }

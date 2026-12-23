@@ -3,6 +3,7 @@ import { apiJson, apiVoid } from './client'
 import type {
   AdminItem,
   GachaSettings,
+  ItemNameCheck,
   OwnedItem,
   PlayerGacha,
   PullOutcome,
@@ -18,6 +19,7 @@ export const gachaKeys = {
   mine: ['gacha', 'mine'] as const,
   myItems: ['gacha', 'my-items'] as const,
   settings: ['gacha', 'settings'] as const,
+  nameCheck: (name: string) => ['gacha', 'name-check', name] as const,
 }
 
 /** The player's balance, the price, and per rarity what they have. Fetched on every visit: a cycle may just have paid. */
@@ -41,6 +43,21 @@ export function useMyItems() {
 /** All of them or, when the player can't afford that, none. */
 export function pull(count: number): Promise<PullOutcome> {
   return apiJson<PullOutcome>('/gacha/pulls', { method: 'POST', json: { count } })
+}
+
+/** Whether an item has this name already, in any rarity. Not asked for an empty one. */
+export function useItemNameCheck(name: string) {
+  return useQuery<ItemNameCheck>({
+    queryKey: gachaKeys.nameCheck(name),
+    queryFn: () => apiJson<ItemNameCheck>(`/gacha/items/name-check?name=${encodeURIComponent(name)}`),
+    enabled: name !== '',
+    staleTime: 0,
+  })
+}
+
+/** Uses one of the player's waiting creations of this rarity. */
+export function saveCreation(fields: ItemFields): Promise<PlayerGacha> {
+  return apiJson<PlayerGacha>('/gacha/items', { method: 'POST', formData: toFormData(fields) })
 }
 
 export function useGachaSettings() {
@@ -85,13 +102,18 @@ export interface ItemFields {
   image: File | null
 }
 
-/** @param id null for a new item, which needs an image */
-export function saveItem(id: number | null, fields: ItemFields): Promise<AdminItem> {
+function toFormData(fields: ItemFields): FormData {
   const formData = new FormData()
   formData.append('name', fields.name)
   formData.append('description', fields.description)
   formData.append('rarityId', String(fields.rarityId))
   if (fields.image) formData.append('image', fields.image)
+  return formData
+}
+
+/** @param id null for a new item, which needs an image */
+export function saveItem(id: number | null, fields: ItemFields): Promise<AdminItem> {
+  const formData = toFormData(fields)
   return id === null
     ? apiJson<AdminItem>('/admin/gacha/items', { method: 'POST', formData })
     : apiJson<AdminItem>(`/admin/gacha/items/${id}`, { method: 'PUT', formData })
