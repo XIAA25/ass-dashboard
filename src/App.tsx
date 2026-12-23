@@ -12,6 +12,7 @@ import { AdminRarityItemsPage } from './pages/AdminRarityItemsPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminBrandingPage } from './pages/AdminBrandingPage'
 import { AdminPlayersPage } from './pages/AdminPlayersPage'
+import { GachaPage } from './pages/GachaPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -31,6 +32,7 @@ export function App() {
           <Route path="/" element={<BoardPage />} />
           <Route path="/dinner" element={<DinnerPage />} />
           <Route path="/achievements" element={<AchievementsPage />} />
+          <Route path="/gacha" element={<GachaPage />} />
           <Route
             path="/admin/activities"
             element={

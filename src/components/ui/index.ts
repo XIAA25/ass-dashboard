@@ -9,6 +9,7 @@ export { ColorField, NumberField, SelectField, TextArea, TextField } from './fie
 export { ListRow } from './ListRow'
 export { Menu, MenuItem } from './Menu'
 export { ProgressBar } from './ProgressBar'
+export { PullBuildUp } from './PullBuildUp'
 export { RarityFrame, RarityLabel } from './Rarity'
 export { SeatDots } from './SeatDots'
 export { Sheet } from './Sheet'

@@ -101,6 +101,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
 | `RarityLabel`             | A rarity's name on the admin's colour, with its effect                                    | Dark or white text, whichever reads best                                                          |
 | `RarityFrame`             | The border of an item's image, in the same colour and effect                              | The image is a square, cropped                                                                    |
+| `PullBuildUp`             | The build-up before a pull is shown, in five stages                                       | Brand colours until the last stage: only its length says how rare the pull is                     |
 | `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
 | `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
 | `TabLinks`                | Two or more views of one page, as links in a `surface-2` track                            | The current one on `surface`; each has its own address, so "back" works                           |
@@ -113,7 +114,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 - Page: `bg`, content `max-width` 1120 px, 16 px side padding on phones, 24 px from `sm`.
 - Header: 56 px on phones, 64 px from `sm`, `surface` with a bottom border: logo and name, then navigation
-  (from `lg`: Board, Dinner, Achievements with the meta-game on, and for admins one "Admin" menu with their pages), then the theme and account menus. Below `lg` all pages are
+  (from `lg`: Board, Dinner, Achievements and Gacha with the meta-game on, and for admins one "Admin" menu with their pages), then the theme and account menus. Below `lg` all pages are
   in the account menu, and the logo leads to the board.
 - Board: one column on phones, two from `sm`, three from `lg`. Cards in a row are the **same height**
   (grid `stretch`); inside a card, "Up next" and the button sit at the bottom (`margin-top: auto`), so they line
@@ -123,7 +124,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
 with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
-groups its fields by feature, one card each ("Queue", "Dinner", "Prestige"); each field's hint says what it does and its range.
+groups its fields by feature, one card each ("Queue", "Dinner", "Prestige", "Gacha"); each field's hint says what it does and its range.
 
 Activities is a list to manage, not a form: the title with "Add an activity" beside it, then one card with a
 `ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
@@ -162,13 +163,51 @@ is on this page**: the admin plays too, and only opening a rarity shows its item
 chance as a field in the row (so all of them can be balanced side by side) and up and down buttons. A line under the
 list says what the chances add up to and what is missing; the button waits for exactly 100%. Tapping a label opens a
 sheet with the rest: name, colour, effect, maximum creation chance, what a duplicate pays, and a live preview in both
-themes. "Remove this rarity" is disabled while it has items, and says how many.
+themes. "Remove this rarity" is disabled while it has items, and says how many. Without items, but with creations waiting, a line in
+`danger-ink` says how many of those are lost.
 
 ### Rarities
 
 The admin picks each rarity's colour and one **effect**: none, shine (a streak of light now and then), glow (a soft
 pulse in its colour) or rainbow (shifting colours instead of its own). The rainbow's colours are fixed: it stands for
 every colour. With reduced motion, nothing moves: the glow and the rainbow stay, standing still.
+
+### Gacha
+
+The title with the player's balance under it, then `TabLinks`: "Pull" and "My items". With the meta-game off, there are no
+tabs, like on Achievements.
+
+**Pull**: one card with the price and three ways to pull: once (primary), a number the player types, and "Pull as many as I
+can". Every button says what it costs, and is disabled when the player can't afford it, with one line saying so. A second
+card counts the **waiting creations** per rarity, the rarest first. With too many of them, a `warning-soft` line says why
+all buttons are disabled.
+
+**Pulling** opens a sheet. Each pull has a build-up of one to five stages: every pull starts with the same quiet orb, and
+the lower the rarity's pull chance, the further it goes (rings, then rays and a shake, then faster and larger, then every
+colour). From 0.6 seconds for a common pull to 5.4 for the rarest. The chance decides, not the name, so it follows the
+admin's rarities:
+
+| Pull chance | Stages |
+| ----------- | ------ |
+| 20% or more | 1      |
+| Below 20%   | 2      |
+| Below 5%    | 3      |
+| Below 1%    | 4      |
+| Below 0.2%  | 5      |
+
+Then the result: the image in its `RarityFrame`, the rarity, the name, and "New!", what the duplicate was sold for, or what
+a creation is. "Show it" ends a build-up early. Several pulls follow each other by themselves; "Next" goes faster, and "Skip
+all" is there until the last one. Both ways end in a **recap of all of them**: per rarity what they gave, the rarest first,
+the images of the 20 rarest new items, and what the duplicates were sold for together. A single pull has no recap. Closing
+the sheet is skipping: nothing is lost. With reduced motion there is no build-up, and nothing moves on by itself.
+
+**My items**: how many the player has of how many there are, a search field (name and description) and "Sort by": rarity,
+date or name, each both ways. By rarity, the grid is split into one section per rarity with its label and "12 of 74", also
+for a rarity they have nothing of. An item opens a sheet with its image large, its rarity and its description. Nothing
+says which items they miss.
+
+In Settings, the Gacha card says what a pull pays back on average to a player who has every item, and warns
+(`warning-soft`) from the price on.
 
 ### Passwords
 

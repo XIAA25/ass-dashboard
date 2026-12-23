@@ -8,6 +8,7 @@ import type { QueueSettings } from '../api/types'
 import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { DinnerSettingsCard } from './DinnerSettingsCard'
+import { GachaSettingsCard } from './GachaSettingsCard'
 import { PrestigeSettingsCard } from './PrestigeSettingsCard'
 
 const WHOLE_NUMBER = /^\d+$/
@@ -45,6 +46,7 @@ export function AdminSettingsPage() {
       )}
       <DinnerSettingsCard />
       <PrestigeSettingsCard />
+      <GachaSettingsCard />
     </div>
   )
 }

@@ -84,7 +84,31 @@ export type Rarity = AllRequired<Schemas['RarityDto']>
 export type RarityEffect = Rarity['effect']
 
 /** What the admin saves for one rarity. Without an id it is a new one. */
-export type RarityFields = Omit<Rarity, 'id' | 'items'> & { id: number | null }
+export type RarityFields = Omit<Rarity, 'id' | 'items' | 'waitingCreations'> & { id: number | null }
+
+/** `averageDuplicateReturn`: what a pull that is always a duplicate pays back. From the price on, pulls pay for themselves. */
+export type GachaSettings = AllRequired<Schemas['GachaSettingsDto']>
+
+/** A rarity as the logged-in player sees it: how many items it has, and how many of those they have. */
+export type RarityProgress = AllRequired<Schemas['RarityProgressDto']>
+
+/** The rarities come from the most common to the rarest. */
+export type PlayerGacha = AllRequired<Omit<Schemas['PlayerGachaDto'], 'rarities'>> & {
+  rarities: RarityProgress[]
+}
+
+export type PulledItem = AllRequired<Schemas['PulledItemDto']>
+
+/** What one pull gave. `item` is null for a creation; `coins` is what a duplicate was sold for, otherwise 0. */
+export type Pull = AllRequired<Omit<Schemas['PullDto'], 'item'>> & { item: PulledItem | null }
+
+export interface PullOutcome {
+  pulls: Pull[]
+  gacha: PlayerGacha
+}
+
+/** An item in the player's own collection. */
+export type OwnedItem = AllRequired<Schemas['OwnedItemDto']>
 
 /** An item as the admin manages it. */
 export type AdminItem = AllRequired<Schemas['AdminItemDto']>

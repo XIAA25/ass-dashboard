@@ -125,6 +125,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/settings/gacha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The price of a pull, the limit on waiting creations, and what duplicates pay back on average */
+        get: operations["getSettings"];
+        /** Replace the gacha settings; they apply at once */
+        put: operations["updateSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/settings/dinner": {
         parameters: {
             query?: never;
@@ -133,9 +151,9 @@ export interface paths {
             cookie?: never;
         };
         /** The dinner settings */
-        get: operations["getSettings"];
+        get: operations["getSettings_1"];
         /** Replace the dinner settings; they apply from the next poll */
-        put: operations["updateSettings"];
+        put: operations["updateSettings_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -151,9 +169,9 @@ export interface paths {
             cookie?: never;
         };
         /** The prestige settings, and how many repeatable achievements a run offers */
-        get: operations["getSettings_1"];
+        get: operations["getSettings_2"];
         /** Replace the prestige settings; they apply at once */
-        put: operations["updateSettings_1"];
+        put: operations["updateSettings_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -318,6 +336,26 @@ export interface paths {
          */
         put: operations["updateActivityOrder"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/pulls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pull 1 to 1000 times
+         * @description All or nothing: 409 without the coins for all of them, or with too many creations waiting.
+         */
+        post: operations["pull"];
         delete?: never;
         options?: never;
         head?: never;
@@ -576,8 +614,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Add an item. The image is a PNG, JPEG or WebP of at most 5 MB
-         * @description 409 when an item has that name already, in any rarity and ignoring capitals.
+         * Add an item. The image is a PNG, JPEG or WebP of at most 10 MB
+         * @description The image is stored with sides of at most 800 pixels. 409 when an item has that name already, in any rarity and ignoring capitals.
          */
         post: operations["createItem"];
         delete?: never;
@@ -1013,6 +1051,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gacha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One's own balance, the price of a pull, and per rarity what one has and may create */
+        get: operations["getGacha"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One's own collection, the latest first */
+        get: operations["listOwnedItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/items/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The image of an item one has; any other is not found */
+        get: operations["getItemImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dinner": {
         parameters: {
             query?: never;
@@ -1112,7 +1201,7 @@ export interface paths {
             cookie?: never;
         };
         /** An item's image */
-        get: operations["getItemImage"];
+        get: operations["getItemImage_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1341,6 +1430,26 @@ export interface components {
              */
             coinsPerCycle?: number;
         };
+        UpdateGachaSettingsRequestDto: {
+            /**
+             * Format: int32
+             * @description 1-1000000
+             */
+            pullPrice: number;
+            /**
+             * Format: int32
+             * @description 1-1000
+             */
+            maxWaitingCreations: number;
+        };
+        GachaSettingsDto: {
+            /** Format: int32 */
+            pullPrice?: number;
+            /** Format: int32 */
+            maxWaitingCreations?: number;
+            /** Format: double */
+            averageDuplicateReturn?: number;
+        };
         UpdateDinnerSettingsRequestDto: {
             /**
              * Format: int32
@@ -1463,6 +1572,11 @@ export interface components {
              * @example 74
              */
             items?: number;
+            /**
+             * Format: int32
+             * @description The creations of all players waiting for it, lost when it is removed
+             */
+            waitingCreations?: number;
         };
         AdminItemDto: {
             /** Format: int64 */
@@ -1625,6 +1739,59 @@ export interface components {
              *     ]
              */
             activityIds: number[];
+        };
+        PullRequestDto: {
+            /**
+             * Format: int32
+             * @description 1-1000
+             * @example 10
+             */
+            count: number;
+        };
+        PlayerGachaDto: {
+            /** Format: int64 */
+            balance?: number;
+            /** Format: int32 */
+            pullPrice?: number;
+            /** Format: int32 */
+            maxWaitingCreations?: number;
+            rarities?: components["schemas"]["RarityProgressDto"][];
+        };
+        PullDto: {
+            /** @enum {string} */
+            kind?: "NEW_ITEM" | "DUPLICATE" | "CREATION";
+            /** Format: int64 */
+            rarityId?: number;
+            item?: components["schemas"]["PulledItemDto"];
+            /** Format: int32 */
+            coins?: number;
+        };
+        PullOutcomeDto: {
+            pulls?: components["schemas"]["PullDto"][];
+            gacha?: components["schemas"]["PlayerGachaDto"];
+        };
+        PulledItemDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            description?: string;
+            imageUrl?: string;
+        };
+        RarityProgressDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            color?: string;
+            /** @enum {string} */
+            effect?: "NONE" | "SHINE" | "GLOW" | "RAINBOW";
+            /** Format: int32 */
+            pullChance?: number;
+            /** Format: int32 */
+            items?: number;
+            /** Format: int32 */
+            owned?: number;
+            /** Format: int32 */
+            waitingCreations?: number;
         };
         ResetPasswordRequestDto: {
             /** @example player1 */
@@ -1868,6 +2035,17 @@ export interface components {
         SessionSummaryDto: {
             session?: components["schemas"]["ArcadeSessionDto"];
             totals?: components["schemas"]["PlayerCycleTotalsDto"][];
+        };
+        OwnedItemDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            description?: string;
+            /** Format: int64 */
+            rarityId?: number;
+            imageUrl?: string;
+            /** Format: date-time */
+            unlockedAt?: string;
         };
         DinnerDto: {
             /** Format: date-time */
@@ -2206,12 +2384,56 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["DinnerSettingsDto"];
+                    "*/*": components["schemas"]["GachaSettingsDto"];
                 };
             };
         };
     };
     updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGachaSettingsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GachaSettingsDto"];
+                };
+            };
+        };
+    };
+    getSettings_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DinnerSettingsDto"];
+                };
+            };
+        };
+    };
+    updateSettings_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2235,7 +2457,7 @@ export interface operations {
             };
         };
     };
-    getSettings_1: {
+    getSettings_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2255,7 +2477,7 @@ export interface operations {
             };
         };
     };
-    updateSettings_1: {
+    updateSettings_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2588,6 +2810,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    pull: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PullRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PullOutcomeDto"];
+                };
             };
         };
     };
@@ -3530,6 +3776,68 @@ export interface operations {
             };
         };
     };
+    getGacha: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlayerGachaDto"];
+                };
+            };
+        };
+    };
+    listOwnedItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OwnedItemDto"][];
+                };
+            };
+        };
+    };
+    getItemImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     getDinner: {
         parameters: {
             query?: never;
@@ -3632,7 +3940,7 @@ export interface operations {
             };
         };
     };
-    getItemImage: {
+    getItemImage_1: {
         parameters: {
             query?: never;
             header?: never;
