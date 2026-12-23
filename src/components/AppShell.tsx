@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { UnlockNotice } from '../achievements/UnlockNotice'
 import { logout, useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
@@ -12,12 +12,20 @@ import { useThemePreference, type ThemePreference } from '../theme/theme'
 import { ChangePasswordSheet } from './ChangePasswordSheet'
 import { DiscordSheet } from './DiscordSheet'
 import { MetaGameSheet } from './MetaGameSheet'
-import { Avatar, BrandMark, DeviceIcon, Menu, MenuItem, MoonIcon, SunIcon } from './ui'
+import { Avatar, BrandMark, ChevronDownIcon, DeviceIcon, Menu, MenuItem, MoonIcon, SunIcon } from './ui'
 
 const THEMES: { value: ThemePreference; label: string; icon: ReactNode }[] = [
   { value: 'light', label: 'Light', icon: <SunIcon size={18} /> },
   { value: 'dark', label: 'Dark', icon: <MoonIcon size={18} /> },
   { value: 'system', label: 'Same as my device', icon: <DeviceIcon size={18} /> },
+]
+
+const ADMIN_PAGES = [
+  { path: '/admin/activities', label: 'Activities' },
+  { path: '/admin/achievements', label: 'Manage achievements' },
+  { path: '/admin/players', label: 'Players' },
+  { path: '/admin/settings', label: 'Settings' },
+  { path: '/admin/branding', label: 'Branding' },
 ]
 
 /** The frame of every logged-in screen (DESIGN.md, Layout): the arcade's mark, admin navigation, theme, account. */
@@ -55,12 +63,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HeaderLink to="/dinner">Dinner</HeaderLink>
             {me?.metaGameOptIn && <HeaderLink to="/achievements">Achievements</HeaderLink>}
             {admin && (
-              <>
-                <HeaderLink to="/admin/activities">Activities</HeaderLink>
-                <HeaderLink to="/admin/players">Players</HeaderLink>
-                <HeaderLink to="/admin/settings">Settings</HeaderLink>
-                <HeaderLink to="/admin/branding">Branding</HeaderLink>
-              </>
+              <Menu label="Admin" button={<AdminMenuLabel />}>
+                {(close) => <AdminMenuItems onSelect={close} />}
+              </Menu>
             )}
           </nav>
           <span className="flex-1 lg:hidden" />
@@ -106,48 +111,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </MenuItem>
                 )}
                 {admin && (
-                  <>
-                    <MenuItem
-                      onSelect={() => {
-                        close()
-                        navigate('/admin/activities')
-                      }}
-                    >
-                      Activities
-                    </MenuItem>
-                    <MenuItem
-                      onSelect={() => {
-                        close()
-                        navigate('/admin/achievements')
-                      }}
-                    >
-                      Manage achievements
-                    </MenuItem>
-                    <MenuItem
-                      onSelect={() => {
-                        close()
-                        navigate('/admin/players')
-                      }}
-                    >
-                      Players
-                    </MenuItem>
-                    <MenuItem
-                      onSelect={() => {
-                        close()
-                        navigate('/admin/settings')
-                      }}
-                    >
-                      Settings
-                    </MenuItem>
-                    <MenuItem
-                      onSelect={() => {
-                        close()
-                        navigate('/admin/branding')
-                      }}
-                    >
-                      Branding
-                    </MenuItem>
-                  </>
+                  <div className="contents lg:hidden">
+                    <AdminMenuItems onSelect={close} />
+                  </div>
                 )}
                 <MenuItem
                   onSelect={() => {
@@ -204,6 +170,36 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
     </div>
   )
+}
+
+/** Looks like the links beside it, also when one of its pages is open. */
+function AdminMenuLabel() {
+  const active = useLocation().pathname.startsWith('/admin/')
+  return (
+    <span
+      className={`inline-flex h-9 items-center gap-1 rounded-xl pr-2.5 pl-3.5 text-sm font-semibold ${
+        active ? 'bg-surface-2 text-fg' : ''
+      }`}
+    >
+      Admin
+      <ChevronDownIcon size={16} />
+    </span>
+  )
+}
+
+function AdminMenuItems({ onSelect }: { onSelect: () => void }) {
+  const navigate = useNavigate()
+  return ADMIN_PAGES.map(({ path, label }) => (
+    <MenuItem
+      key={path}
+      onSelect={() => {
+        onSelect()
+        navigate(path)
+      }}
+    >
+      {label}
+    </MenuItem>
+  ))
 }
 
 function HeaderLink({ to, children }: { to: string; children: ReactNode }) {

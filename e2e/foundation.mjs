@@ -12,7 +12,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, outDir, openAdminPage, RUN } from './lib.mjs'
 
 const OUT = outDir('foundation')
 // A real 2x2 orange PNG, so the browser can actually draw it.
@@ -146,7 +146,7 @@ try {
   // 6. The admin changes the branding.
   const adminPage = await adminContext.newPage()
   await logIn(adminPage, admin.username, admin.password)
-  await adminPage.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Branding' }).click()
+  await openAdminPage(adminPage, 'Branding')
   await adminPage.getByRole('heading', { name: 'Branding' }).waitFor()
 
   // The previews follow the unsaved colours; the rest of the app does not change until saving.
@@ -316,7 +316,7 @@ try {
   // 9. The admin's queue settings.
   const settingsApi = `${BASE}/api/admin/settings/queue`
   originalSettings = await (await adminApi.get(settingsApi)).json()
-  await adminPage.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click()
+  await openAdminPage(adminPage, 'Settings')
   await adminPage.getByRole('heading', { name: 'Settings' }).waitFor()
   const turnField = adminPage.getByLabel('Time to accept a turn')
   const crossField = adminPage.getByLabel('Time to accept while playing elsewhere')

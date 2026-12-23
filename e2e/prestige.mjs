@@ -77,7 +77,13 @@ try {
   settingsBefore = await (await adminApi.get(SETTINGS)).json()
   const activities = []
   for (const name of games) {
-    const response = await post(adminApi, '/admin/activities', { name, capacity: 1, minimumCycleSeconds: 0 })
+    const response = await post(adminApi, '/admin/activities', {
+      name,
+      capacity: 1,
+      minimumCycleSeconds: 0,
+      // So the balance is only what the achievements pay.
+      coinsPerCycle: 0,
+    })
     activities.push(await response.json())
   }
   await post(playerApi, '/authentication/register', {

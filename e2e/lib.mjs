@@ -50,5 +50,11 @@ export async function logIn(page, username, password) {
   await page.waitForURL((url) => !url.pathname.endsWith('/login'))
 }
 
+/** Opens an admin page from the header's Admin menu (a wide window; on phones the pages are in the account menu). */
+export async function openAdminPage(page, name) {
+  await page.getByRole('button', { name: 'Admin', exact: true }).click()
+  await page.getByRole('menuitem', { name, exact: true }).click()
+}
+
 export const css = (locator, property) =>
   locator.evaluate((element, name) => getComputedStyle(element)[name], property)

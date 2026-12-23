@@ -1,14 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { isAdmin, type PasswordResetCode, type User } from '../api/types'
 import { banUser, createPasswordResetCode, rememberUser } from '../api/users'
 import { Button, ErrorMessage, Sheet } from '../components/ui'
+import { DEFAULT_BRANDING } from '../theme/branding'
+import { GiveCoinsSheet } from './GiveCoinsSheet'
 
-/** One account, for the admin: a reset code for a forgotten password, and banning (DESIGN.md, Admin pages). */
+/** One account, for the admin: giving currency, a reset code for a forgotten password, and banning (DESIGN.md, Admin pages). */
 export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void }) {
   const [resetCode, setResetCode] = useState<PasswordResetCode | null>(null)
   const [confirmingBan, setConfirmingBan] = useState(false)
+  const [givingCoins, setGivingCoins] = useState(false)
+  const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -38,9 +43,18 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
     }
   }
 
+  if (givingCoins) return <GiveCoinsSheet user={user} onClose={onClose} />
+
+  // Not for someone with the meta-game off: they have no currency to add to.
+  const giveCoinsButton = user.metaGameOptIn && (
+    <Button variant="secondary" size="lg" disabled={busy} onClick={() => setGivingCoins(true)}>
+      Give {currencyName}
+    </Button>
+  )
+
   if (isAdmin(user)) {
     return (
-      <Sheet title={user.username} subtitle="Admin" onClose={onClose}>
+      <Sheet title={user.username} subtitle="Admin" onClose={onClose} footer={giveCoinsButton}>
         <p className="pb-4 text-[15px] text-fg-muted">
           An admin’s password can’t be changed here: it’s the one in the installation’s .env file. An admin
           can’t be banned either.
@@ -115,6 +129,7 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
           <Button size="lg" disabled={busy} onClick={() => void handleCreate()}>
             Create a reset code
           </Button>
+          {giveCoinsButton}
           <Button
             key="ask"
             variant="danger"

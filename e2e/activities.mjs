@@ -10,7 +10,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, outDir, openAdminPage, RUN } from './lib.mjs'
 
 const OUT = outDir('activities')
 const TIMEOUT = 10_000 // the board is polled every 2 s
@@ -55,7 +55,7 @@ try {
   if (running.ok()) await adminApi.post(`${BASE}/api/admin/sessions/end`)
 
   // 1. Adding, without an event: the admin prepares the arcade.
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Activities' }).click()
+  await openAdminPage(page, 'Activities')
   await page.getByRole('heading', { name: 'Activities', level: 1 }).waitFor()
   const list = page.getByRole('list', { name: 'Activities' })
   const row = (name) =>

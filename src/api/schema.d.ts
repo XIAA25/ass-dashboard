@@ -239,7 +239,7 @@ export interface paths {
         };
         /** One activity, on or off */
         get: operations["getActivity"];
-        /** Replace an activity's name, capacity, minimum cycle time and on/off flag */
+        /** Replace an activity's name, capacity, minimum cycle time, coins per cycle and on/off flag */
         put: operations["updateActivity"];
         post?: never;
         delete?: never;
@@ -398,6 +398,23 @@ export interface paths {
         put?: never;
         /** A one-time code for a player who forgot their password; replaces an earlier code. Not for admins: 409 */
         post: operations["createPasswordResetCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/users/{userId}/coins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a player some of the arcade's currency. Not while banned or with the meta-game off: 409. Can't be undone */
+        post: operations["giveCoins"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1192,6 +1209,12 @@ export interface components {
              * @example 1
              */
             maxCatchUpCycles: number;
+            /**
+             * Format: int32
+             * @description What a cycle pays on an activity without its own amount, 0-1000000
+             * @example 100
+             */
+            coinsPerCycle: number;
         };
         QueueSettingsDto: {
             /**
@@ -1218,6 +1241,12 @@ export interface components {
              * @example 1
              */
             maxCatchUpCycles?: number;
+            /**
+             * Format: int32
+             * @description What a cycle pays on an activity without its own amount
+             * @example 100
+             */
+            coinsPerCycle?: number;
         };
         UpdateDinnerSettingsRequestDto: {
             /**
@@ -1336,6 +1365,12 @@ export interface components {
              */
             minimumCycleSeconds: number;
             /**
+             * Format: int32
+             * @description What a counted cycle pays, 0-1000000; without it, the default
+             * @example 500
+             */
+            coinsPerCycle?: number;
+            /**
              * @description On: visible to players. Off: hidden
              * @example true
              */
@@ -1349,6 +1384,8 @@ export interface components {
             capacity?: number;
             /** Format: int32 */
             minimumCycleSeconds?: number;
+            /** Format: int32 */
+            coinsPerCycle?: number;
             enabled?: boolean;
         };
         AchievementLevelDto: {
@@ -1470,6 +1507,14 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
         };
+        GiveCoinsRequestDto: {
+            /**
+             * Format: int32
+             * @description In the arcade's currency, 1-1000000
+             * @example 500
+             */
+            amount: number;
+        };
         ArcadeSessionDto: {
             /** Format: int64 */
             id?: number;
@@ -1508,6 +1553,12 @@ export interface components {
              * @example 60
              */
             minimumCycleSeconds: number;
+            /**
+             * Format: int32
+             * @description What a counted cycle pays, 0-1000000; without it, the default
+             * @example 500
+             */
+            coinsPerCycle?: number;
         };
         ActivityQueueDto: {
             /** Format: int64 */
@@ -2418,6 +2469,30 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PasswordResetCodeDto"];
                 };
+            };
+        };
+    };
+    giveCoins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveCoinsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

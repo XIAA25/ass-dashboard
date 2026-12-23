@@ -9,7 +9,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, outDir, openAdminPage, RUN } from './lib.mjs'
 
 const OUT = outDir('ban')
 const TIMEOUT = 10_000 // the board is polled every 2 s
@@ -71,7 +71,7 @@ try {
   const sheet = page.getByRole('dialog', { name: ann.username })
 
   // 1. Banning.
-  await page.getByRole('link', { name: 'Players' }).click()
+  await openAdminPage(page, 'Players')
   await page.getByLabel('Find a player').fill(ann.username)
   await players.getByRole('button', { name: new RegExp(ann.username) }).click()
   await sheet.getByRole('button', { name: 'Ban this player' }).click()
@@ -125,7 +125,7 @@ try {
   await page.keyboard.press('Escape')
 
   // 4. An admin.
-  await page.getByRole('link', { name: 'Players' }).click()
+  await openAdminPage(page, 'Players')
   await page.getByLabel('Find a player').fill(admin.username)
   await players
     .getByRole('listitem')

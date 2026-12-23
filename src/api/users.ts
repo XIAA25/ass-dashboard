@@ -1,5 +1,5 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query'
-import { apiJson } from './client'
+import { apiJson, apiVoid } from './client'
 import type { PasswordResetCode, User } from './types'
 
 export const userKeys = {
@@ -29,6 +29,11 @@ export function rememberUser(queryClient: QueryClient, changed: User) {
   queryClient.setQueryData<User[]>(userKeys.all, (users) =>
     users?.map((user) => (user.id === changed.id ? changed : user)),
   )
+}
+
+/** Admin: adds to the player's currency at once; it can't be undone. */
+export function giveCoins(userId: number, amount: number): Promise<void> {
+  return apiVoid(`/admin/users/${userId}/coins`, { method: 'POST', json: { amount } })
 }
 
 /** Admin: a one-time code for someone who forgot their password. Replaces an earlier code. */

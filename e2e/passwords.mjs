@@ -7,7 +7,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, outDir, openAdminPage, RUN } from './lib.mjs'
 
 const OUT = outDir('passwords')
 const USERNAME = `p${RUN}`
@@ -82,7 +82,7 @@ try {
     'offered',
   )
   await adminPage.keyboard.press('Escape')
-  await adminPage.getByRole('link', { name: 'Players' }).click()
+  await openAdminPage(adminPage, 'Players')
   await adminPage.getByLabel('Find a player').fill(admin.username)
   await adminPage
     .getByRole('list', { name: 'Players' })

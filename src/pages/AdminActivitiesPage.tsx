@@ -2,9 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { activityKeys, updateActivity, useActivities } from '../api/activities'
 import { boardKeys, useBoard } from '../api/board'
+import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import type { Activity } from '../api/types'
 import { Banner, Button, Card, ErrorMessage, ListRow, Sheet, Spinner, Switch } from '../components/ui'
+import { DEFAULT_BRANDING } from '../theme/branding'
 import { ActivityFormSheet } from './ActivityFormSheet'
 
 /**
@@ -16,6 +18,7 @@ export function AdminActivitiesPage() {
   // The board says who is on each activity and whether the queues are paused (edits are then refused, Q-D10).
   const board = useBoard().data
   const queryClient = useQueryClient()
+  const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [confirmingOff, setConfirmingOff] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -88,7 +91,7 @@ export function AdminActivitiesPage() {
                 <ListRow
                   key={activity.id}
                   title={activity.name}
-                  detail={describe(activity)}
+                  detail={describe(activity, currencyName)}
                   muted={!activity.enabled}
                   disabled={paused}
                   onSelect={() => setEditing(activity.id)}
@@ -143,13 +146,18 @@ export function AdminActivitiesPage() {
   )
 }
 
-function describe({ capacity, minimumCycleSeconds, enabled }: Activity): string {
+function describe(
+  { capacity, minimumCycleSeconds, coinsPerCycle, enabled }: Activity,
+  currencyName: string,
+): string {
   const seats = capacity === 1 ? '1 seat' : `${capacity} seats`
   const cycle =
     minimumCycleSeconds === 0
       ? 'every play counts as a cycle'
       : `counts as a cycle after ${minimumCycleSeconds} s`
-  return `${enabled ? '' : 'Off · '}${seats} · ${cycle}`
+  // Only an amount of its own: the default would be the same on every line.
+  const reward = coinsPerCycle === null ? '' : ` · pays ${coinsPerCycle.toLocaleString()} ${currencyName}`
+  return `${enabled ? '' : 'Off · '}${seats} · ${cycle}${reward}`
 }
 
 /** What switching off does to the people on the activity now, for example "2 plays end and 1 player leaves...". */
