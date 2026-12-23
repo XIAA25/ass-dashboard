@@ -1146,6 +1146,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gacha/players/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The collection of a player; items the caller does not have are only counted */
+        get: operations["getCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Players by how many items they have, equal ones by who got there first */
+        get: operations["getItemLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gacha/items/{id}/image": {
         parameters: {
             query?: never;
@@ -1390,6 +1424,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/achievements/prestige-leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Players by prestiges, equal ones by who got there first. 409 without the meta-game */
+        get: operations["getPrestigeLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/achievements/players/{userId}": {
         parameters: {
             query?: never;
@@ -1414,8 +1465,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Players by permanent achievements, then prestiges. 409 without the meta-game */
-        get: operations["getLeaderboard"];
+        /** Players by permanent achievements, equal ones by who got there first. 409 without the meta-game */
+        get: operations["getAchievementLeaderboard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2159,6 +2210,18 @@ export interface components {
             session?: components["schemas"]["ArcadeSessionDto"];
             totals?: components["schemas"]["PlayerCycleTotalsDto"][];
         };
+        CollectionRarityDto: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+            color?: string;
+            /** @enum {string} */
+            effect?: "NONE" | "SHINE" | "GLOW" | "RAINBOW";
+            /** Format: int32 */
+            items?: number;
+            /** Format: int32 */
+            owned?: number;
+        };
         OwnedItemDto: {
             /** Format: int64 */
             id?: number;
@@ -2171,6 +2234,22 @@ export interface components {
             author?: string | null;
             /** Format: date-time */
             unlockedAt?: string;
+        };
+        PlayerCollectionDto: {
+            /** Format: int64 */
+            userId?: number;
+            username?: string;
+            rarities?: components["schemas"]["CollectionRarityDto"][];
+            items?: components["schemas"]["OwnedItemDto"][];
+        };
+        LeaderboardEntryDto: {
+            /** Format: int32 */
+            rank?: number;
+            /** Format: int64 */
+            userId?: number;
+            username?: string;
+            /** Format: int32 */
+            score?: number;
         };
         ItemNameCheckDto: {
             taken?: boolean;
@@ -2294,17 +2373,6 @@ export interface components {
             resetsAfterPrestige?: boolean;
             secret?: boolean;
             levels?: components["schemas"]["AchievementLevelProgressDto"][];
-        };
-        LeaderboardEntryDto: {
-            /** Format: int32 */
-            rank?: number;
-            /** Format: int64 */
-            userId?: number;
-            username?: string;
-            /** Format: int32 */
-            permanentAchievements?: number;
-            /** Format: int32 */
-            timesPrestiged?: number;
         };
     };
     responses: never;
@@ -4055,6 +4123,48 @@ export interface operations {
             };
         };
     };
+    getCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlayerCollectionDto"];
+                };
+            };
+        };
+    };
+    getItemLeaderboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeaderboardEntryDto"][];
+                };
+            };
+        };
+    };
     getItemImage: {
         parameters: {
             query?: never;
@@ -4347,6 +4457,26 @@ export interface operations {
             };
         };
     };
+    getPrestigeLeaderboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeaderboardEntryDto"][];
+                };
+            };
+        };
+    };
     getPlayer: {
         parameters: {
             query?: never;
@@ -4369,7 +4499,7 @@ export interface operations {
             };
         };
     };
-    getLeaderboard: {
+    getAchievementLeaderboard: {
         parameters: {
             query?: never;
             header?: never;

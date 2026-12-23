@@ -2,9 +2,9 @@
 //
 //   BASE_URL=http://localhost:8081 npm run e2e:leaderboard      (a test stack)
 //
-// Two players on the leaderboard, what one sees of the other, and a secret achievement: its name must not be anywhere in
-// what the server sends to a player who doesn't have it. It starts an event and ends it, so it refuses to run while one is
-// running (ALLOW_ENDING_SESSION=1 overrides on a test stack). It switches off what it made.
+// Two players on the leaderboards, what one sees of the other, and what the other must not know: the name of a secret
+// achievement or of an item they lack must not be anywhere in what the server sends. It starts an event and ends it, so it refuses to run while one is
+// running (ALLOW_ENDING_SESSION=1 overrides on a test stack). It switches off or deletes what it made.
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
@@ -18,9 +18,11 @@ const adminApi = adminContext.request
 const game = `l-game-${RUN}`
 const open = `Open ${RUN}`
 const hush = `Hush ${RUN}`
+const relic = `Relic ${RUN}`
 const veteran = { name: `v${RUN}` }
 const newcomer = { name: `n${RUN}` }
 let startedSession = false
+let rarity
 
 const stored = async (name) =>
   (await (await adminApi.get(`${BASE}/api/admin/achievements`)).json()).find((rule) => rule.name === name)
@@ -79,6 +81,19 @@ try {
     ],
   })
 
+  // An item of their own, from a creation the admin gives.
+  rarity = (await (await adminApi.get(`${BASE}/api/admin/gacha/rarities`)).json())[0]
+  await post(adminApi, `/admin/users/${veteran.id}/creations`, { rarityId: rarity.id, amount: 1 })
+  const created = await veteran.api.post(`${BASE}/api/gacha/items`, {
+    multipart: {
+      name: relic,
+      description: 'Found by one.',
+      rarityId: String(rarity.id),
+      image: { name: 'item.png', mimeType: 'image/png', buffer: await page.screenshot() },
+    },
+  })
+  if (!created.ok()) throw new Error(`creating the item: ${created.status()}`)
+
   // 1. A secret one, written in the form.
   await page.goto(`${BASE}/admin/achievements`)
   await page.getByRole('button', { name: 'Add an achievement' }).click()
@@ -127,7 +142,7 @@ try {
   const row = board.getByRole('listitem').filter({ hasText: veteran.name })
   check(
     'the leaderboard counts permanent achievements, the secret one included',
-    (await row.innerText()).includes('2 permanent · 0 prestiges'),
+    (await row.innerText()).includes('2 achievements'),
     await row.innerText(),
   )
   check(
@@ -159,7 +174,49 @@ try {
     sent,
   )
   await phone.screenshot({ path: join(OUT, 'phone-player-dark.png') })
+
+  // Their items.
+  await profile.getByRole('button', { name: 'Items' }).click()
+  const section = profile.getByRole('region', { name: rarity.name, exact: true })
+  await section.getByText('You don’t have it').waitFor()
+  const collection = await (await newcomer.api.get(`${BASE}/api/gacha/players/${veteran.id}`)).text()
+  check(
+    'an item they lack shows only its rarity, and the server sends nothing else',
+    !(await profile.innerText()).includes(relic) &&
+      !collection.includes(relic) &&
+      JSON.parse(collection).items.length === 0 &&
+      JSON.parse(collection).rarities[0].owned === 1,
+    collection,
+  )
+  await phone.screenshot({ path: join(OUT, 'phone-player-items-dark.png') })
   await phone.keyboard.press('Escape')
+  const boards = phone.getByRole('navigation', { name: 'Leaderboards' })
+  await boards.getByRole('link', { name: 'Prestiges' }).click()
+  await phone.waitForURL(/by=prestiges/)
+  // The one before can still be on screen for a moment, with the same line above it.
+  await boards.locator('[aria-current=page]', { hasText: 'Prestiges' }).waitFor()
+  await phone.getByText(/Nobody has prestiged yet|whoever got there first/).waitFor()
+  check(
+    'who never prestiged is not on the leaderboard for prestiges',
+    (await board.getByText(veteran.name).count()) === 0,
+  )
+  await boards.getByRole('link', { name: 'Items' }).click()
+  await phone.waitForURL(/by=items/)
+  await row.waitFor()
+  check(
+    'the leaderboard for items counts them',
+    (await row.innerText()).includes('1 item'),
+    await row.innerText(),
+  )
+  check('three leaderboards fit a phone', !(await scrollsSideways(phone)), 'scrolls sideways')
+  await phone.screenshot({ path: join(OUT, 'phone-leaderboard-items-dark.png') })
+  await row.getByRole('button').click()
+  await section.waitFor()
+  check('from there, a player opens on their items', true)
+  await phone.keyboard.press('Escape')
+  await phone.goto(`${BASE}/achievements`)
+  await tabs.getByRole('link', { name: 'Leaderboard' }).click()
+  await board.waitFor()
   await phone.goBack()
   await phone.getByRole('list', { name: 'Your achievements' }).waitFor()
   check('"back" returns to one\'s own achievements', !phone.url().includes('leaderboard'), phone.url())
@@ -190,6 +247,25 @@ try {
   const self = desktop.getByRole('dialog', { name: veteran.name })
   await self.getByText(hush).waitFor()
   await desktop.screenshot({ path: join(OUT, 'desktop-player-light.png') })
+  await self.getByRole('button', { name: 'Items' }).click()
+  await self.getByText(relic).waitFor()
+  // Past the colour transition of the buttons.
+  await desktop.waitForTimeout(300)
+  const colors = await self
+    .getByRole('group', { name: 'What to show' })
+    .getByRole('button')
+    .evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).backgroundColor))
+  check(
+    'the chosen one is marked',
+    colors[1] === 'rgb(255, 255, 255)' && colors[0] !== colors[1],
+    colors.join(),
+  )
+  check(
+    'who has an item sees it',
+    (await self.getByText('You don’t have').count()) === 0,
+    await self.innerText(),
+  )
+  await desktop.screenshot({ path: join(OUT, 'desktop-player-items-light.png') })
 
   // 4. Off the leaderboard.
   await veteran.api.put(`${BASE}/api/users/me/meta-game`, { data: { metaGameOptIn: false } })
@@ -210,6 +286,11 @@ try {
   }
 } finally {
   if (startedSession) await adminApi.post(`${BASE}/api/admin/sessions/end`)
+  if (rarity) {
+    const items = await (await adminApi.get(`${BASE}/api/admin/gacha/rarities/${rarity.id}/items`)).json()
+    const item = items.find(({ name }) => name === relic)
+    if (item) await adminApi.delete(`${BASE}/api/admin/gacha/items/${item.id}`)
+  }
   for (const name of [open, hush]) {
     const rule = await stored(name).catch(() => undefined)
     if (rule?.enabled) {

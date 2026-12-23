@@ -6,6 +6,7 @@ import type {
   Gift,
   ItemNameCheck,
   OwnedItem,
+  PlayerCollection,
   PlayerGacha,
   PullOutcome,
   Rarity,
@@ -20,6 +21,7 @@ export const gachaKeys = {
   mine: ['gacha', 'mine'] as const,
   myItems: ['gacha', 'my-items'] as const,
   settings: ['gacha', 'settings'] as const,
+  player: (userId: number) => ['gacha', 'player', userId] as const,
   unseenGifts: ['gacha', 'unseen-gifts'] as const,
   nameCheck: (name: string) => ['gacha', 'name-check', name] as const,
 }
@@ -39,6 +41,15 @@ export function useMyItems() {
   return useQuery<OwnedItem[]>({
     queryKey: gachaKeys.myItems,
     queryFn: () => apiJson<OwnedItem[]>('/gacha/items'),
+  })
+}
+
+/** The items of a player on the leaderboard, as the logged-in player may see them. */
+export function usePlayerCollection(userId: number) {
+  return useQuery<PlayerCollection>({
+    queryKey: gachaKeys.player(userId),
+    queryFn: () => apiJson<PlayerCollection>(`/gacha/players/${userId}`),
+    staleTime: 0,
   })
 }
 
