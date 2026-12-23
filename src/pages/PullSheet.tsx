@@ -134,11 +134,12 @@ function Result({
         {pull.item?.name ?? 'A creation'}
       </p>
       <p className="line-clamp-3 text-[13px] text-fg-muted">
-        {pull.kind === 'CREATION' && `You may add a new ${rarity.name} item to the gacha.`}
+        {pull.kind === 'CREATION' && `You may add a new ${rarity.name} item to the gacha, now or later.`}
         {pull.kind === 'NEW_ITEM' && pull.item?.description}
         {pull.kind === 'DUPLICATE' &&
           `You already have it: sold for ${pull.coins.toLocaleString()} ${currencyName}.`}
       </p>
+      {pull.item?.author && <p className="text-[13px] text-fg-subtle">Created by {pull.item.author}</p>}
       {pull.kind === 'NEW_ITEM' && <p className="text-[13px] font-semibold text-secondary-ink">New!</p>}
     </div>
   )

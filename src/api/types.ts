@@ -97,7 +97,14 @@ export type PlayerGacha = AllRequired<Omit<Schemas['PlayerGachaDto'], 'rarities'
   rarities: RarityProgress[]
 }
 
-export type PulledItem = AllRequired<Schemas['PulledItemDto']>
+/** `author`: who created it from a creation; null for one the admin added. */
+type WithAuthor<Item extends { author?: unknown }> = AllRequired<Omit<Item, 'author'>> & {
+  author: string | null
+}
+
+export type PulledItem = WithAuthor<Schemas['PulledItemDto']>
+
+export type ItemNameCheck = AllRequired<Schemas['ItemNameCheckDto']>
 
 /** What one pull gave. `item` is null for a creation; `coins` is what a duplicate was sold for, otherwise 0. */
 export type Pull = AllRequired<Omit<Schemas['PullDto'], 'item'>> & { item: PulledItem | null }
@@ -108,10 +115,10 @@ export interface PullOutcome {
 }
 
 /** An item in the player's own collection. */
-export type OwnedItem = AllRequired<Schemas['OwnedItemDto']>
+export type OwnedItem = WithAuthor<Schemas['OwnedItemDto']>
 
 /** An item as the admin manages it. */
-export type AdminItem = AllRequired<Schemas['AdminItemDto']>
+export type AdminItem = WithAuthor<Schemas['AdminItemDto']>
 
 export type AchievementLevel = AllRequired<Schemas['AchievementLevelDto']>
 

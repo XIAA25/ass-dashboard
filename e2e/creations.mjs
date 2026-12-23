@@ -1,0 +1,209 @@
+// End-to-end test of creating items from waiting creations, in a real browser against the running stack.
+//
+//   BASE_URL=http://localhost:8081 npm run e2e:creations
+//
+// The rarest rarity gets every pull while this runs, so a pull of it (empty at the start) is a creation; the rarities are
+// put back. Not for an installation in use: everybody's pulls would change meanwhile.
+
+import { chromium } from 'playwright'
+import { join } from 'node:path'
+import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+
+const OUT = outDir('creations')
+const browser = await chromium.launch()
+const admin = adminCredentials()
+const adminContext = await browser.newContext({ viewport: { width: 1024, height: 900 } })
+const api = adminContext.request
+const authorContext = await browser.newContext({
+  viewport: { width: 1024, height: 900 },
+  reducedMotion: 'reduce',
+})
+const finderContext = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  colorScheme: 'dark',
+  reducedMotion: 'reduce',
+})
+const author = `m${RUN}`
+const finder = `f${RUN}`
+const existing = `Existing ${RUN}`
+const mine = `Mine ${RUN}`
+
+async function ok(response) {
+  if (!response.ok()) throw new Error(`${response.url()}: ${response.status()} ${await response.text()}`)
+  return response
+}
+const rarities = async () => (await ok(await api.get(`${BASE}/api/admin/gacha/rarities`))).json()
+const saveRarities = (list) =>
+  api.put(`${BASE}/api/admin/gacha/rarities`, { data: { rarities: list } }).then(ok)
+const itemsOf = async (id) => (await ok(await api.get(`${BASE}/api/admin/gacha/rarities/${id}/items`))).json()
+async function register(context, username, coins) {
+  const { id } = await (
+    await ok(
+      await context.request.post(`${BASE}/api/authentication/register`, {
+        data: { username, password: 'player-password', metaGameOptIn: true },
+      }),
+    )
+  ).json()
+  await ok(await api.post(`${BASE}/api/admin/users/${id}/coins`, { data: { amount: coins } }))
+}
+let original
+let rarest
+
+try {
+  console.log(`Creations E2E run ${RUN} against ${BASE}`)
+  const adminPage = await adminContext.newPage()
+  await adminPage.setContent('<body style="margin:0;background:linear-gradient(135deg,crimson,gold)">')
+  const picture = await adminPage.screenshot({ clip: { x: 0, y: 0, width: 300, height: 200 } })
+  await logIn(adminPage, admin.username, admin.password)
+  original = await rarities()
+  rarest = original.at(-1)
+  if (rarest.items > 0) throw new Error(`${rarest.name} has items, so a pull of it is not always a creation`)
+  await ok(
+    await api.post(`${BASE}/api/admin/gacha/items`, {
+      multipart: {
+        name: existing,
+        description: 'Was here first.',
+        rarityId: String(original[0].id),
+        image: { name: 'item.png', mimeType: 'image/png', buffer: picture },
+      },
+    }),
+  )
+  await saveRarities(
+    original.map((rarity) => ({
+      ...rarity,
+      pullChance: rarity.id === rarest.id ? 10_000 : 0,
+      maxCreationChance: 0,
+    })),
+  )
+  await register(authorContext, author, 200)
+
+  // 1. Two creations wait.
+  const page = await authorContext.newPage()
+  await page.goto(`${BASE}/gacha`)
+  await page.getByLabel('Or a number of times').fill('2')
+  await page.getByRole('button', { name: /^Pull 2 for / }).click()
+  await page.getByRole('button', { name: 'Skip all' }).click()
+  await page.getByRole('button', { name: 'Done' }).click()
+  const create = page.getByRole('button', { name: `Create a new ${rarest.name} item` })
+  await create.click()
+  const form = page.getByRole('dialog', { name: 'Create an item' })
+
+  // 2. A name that exists is told while typing, without saying anything about that item.
+  await form.getByLabel('Name').fill(`  ${existing.toUpperCase()} `)
+  await form.getByText('An item with this name already exists.').waitFor()
+  await form.getByLabel('Description').fill('Made by a player.')
+  await form.locator('input[type=file]').setInputFiles({
+    name: 'mine.png',
+    mimeType: 'image/png',
+    buffer: picture,
+  })
+  await form.getByRole('img', { name: "The item's image" }).waitFor()
+  const add = form.getByRole('button', { name: 'Add it to the gacha' })
+  check(
+    'a name in use is told while typing, and cannot be saved',
+    (await add.isDisabled()) && !(await form.innerText()).includes(original[0].name),
+    await form.innerText(),
+  )
+
+  // 3. Closing keeps the creation.
+  await page.keyboard.press('Escape')
+  await form.waitFor({ state: 'hidden' })
+  const waiting = page.getByRole('list', { name: 'Waiting creations' })
+  check(
+    'closing the form keeps the creation',
+    /\n2\n/.test(await waiting.innerText()),
+    await waiting.innerText(),
+  )
+
+  // 4. Creating.
+  await create.click()
+  await form.getByLabel('Name').fill(mine)
+  await form.getByText('This name is free.').waitFor()
+  await form.getByLabel('Description').fill('Made by a player.')
+  check('an item needs an image', await add.isDisabled())
+  await form.locator('input[type=file]').setInputFiles({
+    name: 'mine.png',
+    mimeType: 'image/png',
+    buffer: picture,
+  })
+  await form.getByRole('img', { name: "The item's image" }).waitFor()
+  check(
+    'the preview shows the name and the rarity',
+    (await form.getByRole('region', { name: 'Preview' }).innerText()).includes(mine) &&
+      (await form.getByRole('region', { name: 'Preview' }).innerText()).includes(rarest.name),
+  )
+  await page.screenshot({ path: join(OUT, 'form-light.png') })
+  await add.click()
+  await page.getByText(`${mine} is in the gacha now, and in your items.`).waitFor()
+  check('creating uses one creation', /\n1\n/.test(await waiting.innerText()), await waiting.innerText())
+  await page.screenshot({ path: join(OUT, 'created-light.png') })
+
+  // 5. The author owns it.
+  await page.getByRole('link', { name: 'My items' }).click()
+  await page.getByRole('button', { name: mine }).click()
+  check(
+    'the author has it, with their name on it',
+    (await page.getByRole('dialog', { name: mine }).innerText()).includes(`Created by ${author}`),
+  )
+
+  // 6. Someone else pulls it. On a phone in the dark.
+  await register(finderContext, finder, 100)
+  const phone = await finderContext.newPage()
+  await phone.goto(`${BASE}/gacha`)
+  await phone.getByRole('button', { name: /^Pull once for / }).click()
+  const result = phone.getByRole('dialog', { name: 'Your pulls' })
+  await result.getByRole('status').waitFor()
+  check(
+    'another player finds it, and sees who made it',
+    (await result.innerText()).includes(mine) && (await result.innerText()).includes(`Created by ${author}`),
+    await result.innerText(),
+  )
+  await phone.screenshot({ path: join(OUT, 'phone-found-dark.png') })
+
+  // 7. The admin sees the author; an item the admin added has none.
+  await adminPage.goto(`${BASE}/admin/items/${rarest.id}`)
+  await adminPage.getByRole('button', { name: mine }).click()
+  const edit = adminPage.getByRole('dialog', { name: `Edit ${mine}` })
+  check('the admin sees who made it', (await edit.innerText()).includes(`Created by ${author}`))
+  await adminPage.goto(`${BASE}/admin/items/${original[0].id}`)
+  await adminPage.getByRole('button', { name: existing }).click()
+  check(
+    'an item the admin added has no author',
+    !(await adminPage.getByRole('dialog', { name: `Edit ${existing}` }).innerText()).includes('Created by'),
+  )
+
+  // 8. The form on a phone.
+  await ok(
+    await finderContext.request.post(`${BASE}/api/authentication/login`, {
+      data: { username: author, password: 'player-password' },
+    }),
+  )
+  await phone.goto(`${BASE}/gacha`)
+  await phone.getByRole('button', { name: `Create a new ${rarest.name} item` }).click()
+  await phone.getByRole('dialog', { name: 'Create an item' }).waitFor()
+  check(
+    'the form fits a phone',
+    await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  )
+  await phone.screenshot({ path: join(OUT, 'phone-form-dark.png') })
+} catch (error) {
+  check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))
+  let index = 0
+  for (const open of browser.contexts()) {
+    for (const page of open.pages()) {
+      await page.screenshot({ path: join(OUT, `failure-${++index}.png`), fullPage: true }).catch(() => {})
+    }
+  }
+} finally {
+  if (original) {
+    for (const id of [original[0].id, rarest.id]) {
+      for (const item of (await itemsOf(id)).filter(({ name }) => [existing, mine].includes(name))) {
+        await api.delete(`${BASE}/api/admin/gacha/items/${item.id}`)
+      }
+    }
+    await saveRarities(original)
+  }
+  await browser.close()
+}
+
+process.exit(finish('CREATIONS E2E', OUT))
