@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { nextLevel, sortAchievements, SORT_WORDS, type AchievementSort } from '../achievements/sorting'
-import { counted, progressSubject, progressWords } from '../achievements/words'
+import { counted, progressSubject, progressWords, unlockedWords } from '../achievements/words'
 import { useMyAchievements } from '../api/achievements'
 import { useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
@@ -151,7 +151,7 @@ function ProgressRow({ progress, currencyName }: { progress: AchievementProgress
       </div>
       <div className="flex items-baseline justify-between gap-3 text-[13px] text-fg-subtle">
         <span className="min-w-0">{progressSubject(progress)}</span>
-        <span className="shrink-0">{words ?? nothingNext(progress)}</span>
+        <span className="shrink-0">{next ? words : nothingNext(progress)}</span>
       </div>
       {next && words && (
         <ProgressBar
@@ -162,9 +162,7 @@ function ProgressRow({ progress, currencyName }: { progress: AchievementProgress
         />
       )}
       {unlocked.length > 0 && (
-        <p className="text-[13px] text-fg-muted">
-          Unlocked: {unlocked.map((level) => level.threshold.toLocaleString()).join(' / ')}
-        </p>
+        <p className="text-[13px] text-fg-muted">{unlockedWords(progress.statistic, unlocked)}</p>
       )}
     </li>
   )

@@ -3,6 +3,7 @@ import type {
   AchievementScope,
   AchievementStatistic,
   Activity,
+  LevelProgress,
   UnlockedAchievement,
 } from '../api/types'
 
@@ -10,7 +11,9 @@ export const STATISTIC_WORDS: Record<AchievementStatistic, string> = {
   CYCLES: 'Cycles',
   TOTAL_HOURS: 'Hours played',
   DIFFERENT_ACTIVITIES: 'Different activities played',
+  FIRST_DINNER_VOTER: 'First votes in dinner polls',
   TIMES_PRESTIGED: 'Times prestiged',
+  GIVEN_BY_ADMIN: 'Given by the admin',
 }
 
 /** Whether the admin says on which activities it counts. */
@@ -18,9 +21,14 @@ export function isScoped(statistic: AchievementStatistic): boolean {
   return statistic === 'CYCLES' || statistic === 'TOTAL_HOURS'
 }
 
+/** Whether the admin gives it to players by hand: it has one level, and no progress. */
+export function isGiven(statistic: AchievementStatistic): boolean {
+  return statistic === 'GIVEN_BY_ADMIN'
+}
+
 /** Whether it can start over after a prestige. */
 export function isResettable(statistic: AchievementStatistic): boolean {
-  return statistic !== 'TIMES_PRESTIGED'
+  return statistic !== 'TIMES_PRESTIGED' && !isGiven(statistic)
 }
 
 export const SCOPE_WORDS: Record<AchievementScope, string> = {
@@ -39,16 +47,18 @@ export function ruleSentence(
   }: Pick<AchievementRuleFields, 'statistic' | 'scope' | 'activityId' | 'levels'>,
   activities: Activity[],
 ): string {
+  if (isGiven(statistic)) return STATISTIC_WORDS[statistic]
   // While the activities load, or before one is chosen, the general words stand in for its name.
   const activity = activities.find((one) => one.id === activityId)?.name
   const where = scope === null ? '' : ` on ${activity ?? SCOPE_WORDS[scope]}`
   return `${STATISTIC_WORDS[statistic]}${where} reach ${levels.map((level) => level.threshold).join(' / ')}`
 }
 
-const UNIT_WORDS: Record<AchievementStatistic, string> = {
+const UNIT_WORDS: Record<Exclude<AchievementStatistic, 'GIVEN_BY_ADMIN'>, string> = {
   CYCLES: 'cycles',
   TOTAL_HOURS: 'hours',
   DIFFERENT_ACTIVITIES: 'activities',
+  FIRST_DINNER_VOTER: 'first votes',
   TIMES_PRESTIGED: 'prestiges',
 }
 
@@ -68,7 +78,17 @@ export function counted(count: number, one: string, many: string): string {
   return `${count.toLocaleString()} ${count === 1 ? one : many}`
 }
 
-/** "2 of 3 cycles" */
-export function progressWords(value: number, threshold: number, statistic: AchievementStatistic): string {
-  return `${value} of ${threshold} ${UNIT_WORDS[statistic]}`
+/** "2 of 3 cycles"; null for one the admin gives, which has no progress. */
+export function progressWords(
+  value: number,
+  threshold: number,
+  statistic: AchievementStatistic,
+): string | null {
+  return statistic === 'GIVEN_BY_ADMIN' ? null : `${value} of ${threshold} ${UNIT_WORDS[statistic]}`
+}
+
+/** "Unlocked: 1 / 3", or only "Unlocked" when there is no number to reach. */
+export function unlockedWords(statistic: AchievementStatistic, unlocked: LevelProgress[]): string {
+  if (isGiven(statistic)) return 'Unlocked'
+  return `Unlocked: ${unlocked.map((level) => level.threshold.toLocaleString()).join(' / ')}`
 }

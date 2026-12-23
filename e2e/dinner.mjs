@@ -3,9 +3,9 @@
 //   BASE_URL=http://localhost:8081 npm run e2e:dinner      (a test stack)
 //
 // The admin adds restaurants and runs a poll; two players on phones vote, change their mind, order; one arrives after
-// the vote; the orders by restaurant; hiding; the times in Settings. Starting a poll messages the players who are
+// the vote; the orders by restaurant; the achievement for voting first; hiding; the times in Settings. Starting a poll messages the players who are
 // around on Discord, so it refuses the default address, where an arcade in use would be, except in CI
-// (ALLOW_DINNER_POLL=1 overrides). It switches its restaurants off at the end.
+// (ALLOW_DINNER_POLL=1 overrides). It switches its restaurants and achievement off at the end.
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
@@ -16,6 +16,7 @@ const TIMEOUT = 12_000 // the dinner is polled every 5 s
 const PIZZA = `Pizza ${RUN}`
 const SUSHI = `Sushi ${RUN}`
 const THAI = `Thai ${RUN}`
+const HUNGRY = `Hungry ${RUN}`
 
 if (BASE === 'http://localhost' && !process.env.CI && process.env.ALLOW_DINNER_POLL !== '1') {
   console.error('This would message real players on Discord. Use a test stack, or set ALLOW_DINNER_POLL=1.')
@@ -27,11 +28,11 @@ const admin = adminCredentials()
 const adminContext = await browser.newContext({ viewport: { width: 1280, height: 900 } })
 const adminApi = adminContext.request
 
-async function player(suffix, options) {
+async function player(suffix, options, metaGameOptIn = false) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options })
   const username = `n${RUN}${suffix}`
   await context.request.post(`${BASE}/api/authentication/register`, {
-    data: { username, password: 'player-password', metaGameOptIn: false },
+    data: { username, password: 'player-password', metaGameOptIn },
   })
   return { username, page: await context.newPage() }
 }
@@ -81,8 +82,17 @@ try {
   check('the restaurants are listed', (await managed.getByText(RUN).count()) === 3, await managed.innerText())
 
   // 2. Starting asks first, then everyone sees it on the board.
-  const ann = await player('ann', { colorScheme: 'dark' })
-  const bob = await player('bob')
+  const ann = await player('ann', { colorScheme: 'dark' }, true)
+  const bob = await player('bob', {}, true)
+  await adminApi.post(`${BASE}/api/admin/achievements`, {
+    data: {
+      name: HUNGRY,
+      statistic: 'FIRST_DINNER_VOTER',
+      resetsAfterPrestige: false,
+      secret: false,
+      levels: [{ threshold: 1, reward: 100 }],
+    },
+  })
   await ann.page.goto(`${BASE}/`)
   await ann.page.getByRole('region', { name: 'Your status' }).waitFor()
   check(
@@ -132,6 +142,23 @@ try {
   await voteButton(bob.page, SUSHI).click()
   await bob.page.getByRole('button', { name: 'Send my vote' }).click()
   check('voting afterwards undoes it', await visible(bob.page.getByText(`You voted: ${SUSHI}.`)))
+
+  // The check runs in the background after the vote. By now Bob voted too, so his would show if it were wrong.
+  const firstVotes = async (who) =>
+    (await (await who.page.request.get(`${BASE}/api/achievements`)).json()).achievements.find(
+      (achievement) => achievement.name === HUNGRY,
+    )
+  let annsFirst = await firstVotes(ann)
+  for (let attempt = 0; attempt < 50 && !annsFirst.levels[0].unlockedAt; attempt++) {
+    await ann.page.waitForTimeout(100)
+    annsFirst = await firstVotes(ann)
+  }
+  const bobsFirst = await firstVotes(bob)
+  check(
+    'only the first voter unlocks the achievement for it',
+    annsFirst.levels[0].unlockedAt !== null && bobsFirst.levels[0].unlockedAt === null,
+    JSON.stringify([annsFirst, bobsFirst]),
+  )
 
   // 5. Who voted for what, by tapping (it used to need a mouse).
   const points = ann.page.getByRole('list', { name: 'Points' })
@@ -245,6 +272,10 @@ try {
     await adminApi.put(`${BASE}/api/admin/restaurants/${restaurant.id}`, {
       data: { ...restaurant, enabled: false },
     })
+  }
+  const rules = await (await adminApi.get(`${BASE}/api/admin/achievements`)).json().catch(() => [])
+  for (const rule of Array.isArray(rules) ? rules.filter(({ name }) => name === HUNGRY) : []) {
+    await adminApi.put(`${BASE}/api/admin/achievements/${rule.id}`, { data: { ...rule, enabled: false } })
   }
   await browser.close()
 }

@@ -132,7 +132,9 @@ Manage achievements is the same kind of list; the detail line is the achievement
 ("Cycles on any activity reach 1 / 3 / 10 · pays 100 / 200 / 500"). Its sheet asks for the parts of that sentence: what
 counts, where (one activity, any activity, all activities together, with a hint on what that means), and one row per
 level with what to reach, its reward and a button to remove it. "Resets after prestige" is a `Switch` beside its label and
-a hint; it isn't there for "Times prestiged", which never resets. In the list, the detail line ends with "resets after
+a hint; it isn't there for "Times prestiged" and "Given by the admin", which never reset. "Given by the admin" has only a
+reward instead of levels, and its row in the list has a "Give" button (outlined) before the `Switch` while it is on: a
+sheet to find a player, then one that asks "Give Champion to alice?" with what it pays, because it can't be undone. In the list, the detail line ends with "resets after
 prestige". Once complete, the sentence they make shows at the end
 on `secondary-soft`, and under it what saving unlocks and pays at once, asked from the server; the button waits for that
 answer. Once somebody has the achievement, a note says so, and what it counts and the levels they have are disabled. The
@@ -186,6 +188,8 @@ how often they did, the achievements of this run with a `ProgressBar` to the thr
 primary button, disabled until it is possible. It asks first, in a sheet that says what starts over and what stays: a
 prestige can't be undone. In Settings, its card says how many repeatable achievements a run offers, and warns
 (`warning-soft`) when that is below the threshold, because nobody can prestige then.
+
+One the admin gives shows no progress: only its reward, and "Unlocked" once the player has it.
 
 **Leaderboard**: one card with a row per player: rank, avatar, name, and "14 permanent · 2 prestiges". The player's own row
 says "(you)". Players with the same numbers share a rank. A row opens a sheet with what that player unlocked, one line per

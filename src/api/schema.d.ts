@@ -682,6 +682,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/achievements/{id}/give": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give this achievement to a player and pay them. Can't be undone; 409 if they have it already */
+        post: operations["giveAchievement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/achievements/preview": {
         parameters: {
             query?: never;
@@ -969,6 +986,23 @@ export interface paths {
         };
         /** Every user, banned ones too, sorted by username */
         get: operations["listUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/achievements/{id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who can still be given this achievement by hand, sorted by username */
+        get: operations["listCandidates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1301,9 +1335,9 @@ export interface components {
             /** @description 1-80 characters */
             name: string;
             /** @enum {string} */
-            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
+            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "FIRST_DINNER_VOTER" | "TIMES_PRESTIGED" | "GIVEN_BY_ADMIN";
             /**
-             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES and TIMES_PRESTIGED
+             * @description On which activities it counts; only for CYCLES and TOTAL_HOURS, else null
              * @enum {string}
              */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
@@ -1312,11 +1346,11 @@ export interface components {
              * @description Only for the scope ONE_ACTIVITY
              */
             activityId?: number;
-            /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED */
+            /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED and GIVEN_BY_ADMIN */
             resetsAfterPrestige: boolean;
             /** @description Only who has it sees what it is; never together with resetsAfterPrestige */
             secret: boolean;
-            /** @description 1-20 levels, each reaching a different number */
+            /** @description 1-20 levels, each reaching a different number; for GIVEN_BY_ADMIN one, reaching 1 */
             levels: components["schemas"]["AchievementLevelDto"][];
             enabled: boolean;
         };
@@ -1325,7 +1359,7 @@ export interface components {
             id?: number;
             name?: string;
             /** @enum {string} */
-            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "FIRST_DINNER_VOTER" | "TIMES_PRESTIGED" | "GIVEN_BY_ADMIN";
             /** @enum {string} */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
             /** Format: int64 */
@@ -1474,9 +1508,9 @@ export interface components {
             /** @description 1-80 characters */
             name: string;
             /** @enum {string} */
-            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
+            statistic: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "FIRST_DINNER_VOTER" | "TIMES_PRESTIGED" | "GIVEN_BY_ADMIN";
             /**
-             * @description On which activities it counts; null for DIFFERENT_ACTIVITIES and TIMES_PRESTIGED
+             * @description On which activities it counts; only for CYCLES and TOTAL_HOURS, else null
              * @enum {string}
              */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
@@ -1485,11 +1519,11 @@ export interface components {
              * @description Only for the scope ONE_ACTIVITY
              */
             activityId?: number;
-            /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED */
+            /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED and GIVEN_BY_ADMIN */
             resetsAfterPrestige: boolean;
             /** @description Only who has it sees what it is; never together with resetsAfterPrestige */
             secret: boolean;
-            /** @description 1-20 levels, each reaching a different number */
+            /** @description 1-20 levels, each reaching a different number; for GIVEN_BY_ADMIN one, reaching 1 */
             levels: components["schemas"]["AchievementLevelDto"][];
         };
         AchievementPreviewDto: {
@@ -1499,6 +1533,10 @@ export interface components {
             players?: number;
             /** Format: int64 */
             reward?: number;
+        };
+        GiveAchievementRequestDto: {
+            /** Format: int64 */
+            userId: number;
         };
         AchievementLevelProgressDto: {
             /** Format: int32 */
@@ -1513,7 +1551,7 @@ export interface components {
             ruleId?: number;
             name?: string;
             /** @enum {string} */
-            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "FIRST_DINNER_VOTER" | "TIMES_PRESTIGED" | "GIVEN_BY_ADMIN";
             /** @enum {string} */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
             /** Format: int64 */
@@ -1652,7 +1690,7 @@ export interface components {
             ruleId?: number;
             name?: string;
             /** @enum {string} */
-            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "FIRST_DINNER_VOTER" | "TIMES_PRESTIGED" | "GIVEN_BY_ADMIN";
             /** @enum {string} */
             scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
             /** Format: int64 */
@@ -2737,6 +2775,30 @@ export interface operations {
             };
         };
     };
+    giveAchievement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveAchievementRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     previewCreate: {
         parameters: {
             query?: never;
@@ -3080,6 +3142,28 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserDto"][];
+                };
+            };
+        };
+    };
+    listCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
             cookie?: never;
         };
         requestBody?: never;
