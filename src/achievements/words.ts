@@ -5,6 +5,7 @@ import type {
   Activity,
   LevelProgress,
   UnlockedAchievement,
+  UnseenUnlock,
 } from '../api/types'
 
 export const STATISTIC_WORDS: Record<AchievementStatistic, string> = {
@@ -54,12 +55,12 @@ export function ruleSentence(
   return `${STATISTIC_WORDS[statistic]}${where} reach ${levels.map((level) => level.threshold).join(' / ')}`
 }
 
-const UNIT_WORDS: Record<Exclude<AchievementStatistic, 'GIVEN_BY_ADMIN'>, string> = {
-  CYCLES: 'cycles',
-  TOTAL_HOURS: 'hours',
-  DIFFERENT_ACTIVITIES: 'activities',
-  FIRST_DINNER_VOTER: 'first votes',
-  TIMES_PRESTIGED: 'prestiges',
+const UNIT_WORDS: Record<Exclude<AchievementStatistic, 'GIVEN_BY_ADMIN'>, [one: string, many: string]> = {
+  CYCLES: ['cycle', 'cycles'],
+  TOTAL_HOURS: ['hour', 'hours'],
+  DIFFERENT_ACTIVITIES: ['activity', 'activities'],
+  FIRST_DINNER_VOTER: ['first vote', 'first votes'],
+  TIMES_PRESTIGED: ['prestige', 'prestiges'],
 }
 
 /** What a player's line counts: "Cycles on maimai", or "Cycles on maimai · this run" when it resets. */
@@ -84,11 +85,18 @@ export function progressWords(
   threshold: number,
   statistic: AchievementStatistic,
 ): string | null {
-  return statistic === 'GIVEN_BY_ADMIN' ? null : `${value} of ${threshold} ${UNIT_WORDS[statistic]}`
+  return statistic === 'GIVEN_BY_ADMIN' ? null : `${value} of ${threshold} ${UNIT_WORDS[statistic][1]}`
 }
 
 /** "Unlocked: 1 / 3", or only "Unlocked" when there is no number to reach. */
 export function unlockedWords(statistic: AchievementStatistic, unlocked: LevelProgress[]): string {
   if (isGiven(statistic)) return 'Unlocked'
   return `Unlocked: ${unlocked.map((level) => level.threshold.toLocaleString()).join(' / ')}`
+}
+
+/** What the player did for it: "3 cycles on maimai", or "Given by the admin". */
+export function reachedWords({ statistic, scope, activityName, threshold }: UnseenUnlock): string {
+  if (statistic === 'GIVEN_BY_ADMIN') return STATISTIC_WORDS[statistic]
+  const where = scope === null ? '' : ` on ${activityName ?? SCOPE_WORDS[scope]}`
+  return `${counted(threshold, ...UNIT_WORDS[statistic])}${where}`
 }

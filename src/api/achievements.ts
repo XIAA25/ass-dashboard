@@ -8,6 +8,7 @@ import type {
   LeaderboardEntry,
   PlayerAchievements,
   PlayerProfile,
+  UnseenUnlock,
   User,
 } from './types'
 
@@ -15,6 +16,7 @@ export const achievementKeys = {
   rules: ['achievements', 'rules'] as const,
   candidates: (ruleId: number) => ['achievements', 'candidates', ruleId] as const,
   mine: ['achievements', 'mine'] as const,
+  unseen: ['achievements', 'unseen'] as const,
   leaderboard: ['achievements', 'leaderboard'] as const,
   player: (userId: number) => ['achievements', 'player', userId] as const,
   settings: ['settings', 'achievements'] as const,
@@ -29,6 +31,22 @@ export function useMyAchievements(metaGameOptIn: boolean) {
     // Always fresh on opening the page: a cycle may just have ended.
     staleTime: 0,
   })
+}
+
+/** What the logged-in player unlocked and has not closed the notice of, newest first. */
+export function useUnseenUnlocks(metaGameOptIn: boolean) {
+  return useQuery<UnseenUnlock[]>({
+    queryKey: achievementKeys.unseen,
+    queryFn: () => apiJson<UnseenUnlock[]>('/achievements/unseen'),
+    enabled: metaGameOptIn,
+    refetchInterval: 5000,
+    staleTime: 0,
+  })
+}
+
+/** Closes the notice on all the player's devices. One unlocked after `lastUnlockId` is still announced. */
+export function markUnlocksSeen(lastUnlockId: number): Promise<void> {
+  return apiVoid('/achievements/seen', { method: 'POST', json: { lastUnlockId } })
 }
 
 export function useLeaderboard() {

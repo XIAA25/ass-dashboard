@@ -178,3 +178,11 @@ export type DinnerPoll = AllRequired<Omit<Schemas['DinnerPollDto'], 'options' | 
 
 /** `poll` is null when there is none, or when the admin hid it from players. */
 export type Dinner = { now: string; poll: DinnerPoll | null }
+
+/** An achievement the player got and has not closed the notice of. */
+export type UnseenUnlock = AllRequired<Omit<Schemas['UnseenUnlockDto'], 'scope' | 'activityName'>> & {
+  /** Null for a statistic that is not about activities. */
+  scope: AchievementScope | null
+  /** Null when it is not about one activity. */
+  activityName: string | null
+}

@@ -801,6 +801,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/achievements/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one's own unlocks as seen, up to and including this one. 409 without the meta-game */
+        post: operations["markUnlocksSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/achievements/prestige": {
         parameters: {
             query?: never;
@@ -1054,6 +1071,23 @@ export interface paths {
         };
         /** One's own balance, and every achievement with one's progress. 409 without the meta-game */
         get: operations["getAchievements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/achievements/unseen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What one unlocked and did not mark as seen yet, newest first. 409 without the meta-game */
+        get: operations["listUnseenUnlocks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1538,6 +1572,10 @@ export interface components {
             /** Format: int64 */
             userId: number;
         };
+        MarkUnlocksSeenRequestDto: {
+            /** Format: int64 */
+            lastUnlockId: number;
+        };
         AchievementLevelProgressDto: {
             /** Format: int32 */
             threshold?: number;
@@ -1672,6 +1710,20 @@ export interface components {
             playing?: number;
             /** Format: int32 */
             capacity?: number;
+        };
+        UnseenUnlockDto: {
+            /** Format: int64 */
+            unlockId?: number;
+            name?: string;
+            /** @enum {string} */
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "FIRST_DINNER_VOTER" | "TIMES_PRESTIGED" | "GIVEN_BY_ADMIN";
+            /** @enum {string} */
+            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
+            activityName?: string;
+            /** Format: int32 */
+            threshold?: number;
+            /** Format: int32 */
+            reward?: number;
         };
         PlayerProfileDto: {
             /** Format: int64 */
@@ -2933,6 +2985,28 @@ export interface operations {
             };
         };
     };
+    markUnlocksSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkUnlocksSeenRequestDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     prestige: {
         parameters: {
             query?: never;
@@ -3237,6 +3311,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlayerAchievementsDto"];
+                };
+            };
+        };
+    };
+    listUnseenUnlocks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UnseenUnlockDto"][];
                 };
             };
         };
