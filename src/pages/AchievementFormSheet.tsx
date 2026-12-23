@@ -82,6 +82,7 @@ export function AchievementFormSheet({
   const [activityId, setActivityId] = useState<number | null>(rule?.activityId ?? null)
   // Kept too while a statistic that never resets is chosen.
   const [resets, setResets] = useState(rule?.resetsAfterPrestige ?? false)
+  const [secret, setSecret] = useState(rule?.secret ?? false)
   const [levels, setLevels] = useState<LevelFields[]>(
     rule?.levels.map((level) => ({
       threshold: String(level.threshold),
@@ -94,6 +95,7 @@ export function AchievementFormSheet({
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
 
   const scoped = isScoped(statistic)
+  const repeatable = isResettable(statistic) && resets
   const oneActivity = scoped && scope === 'ONE_ACTIVITY'
   const levelsComplete = levels.every(
     (level) => POSITIVE_NUMBER.test(level.threshold) && POSITIVE_NUMBER.test(level.reward),
@@ -104,7 +106,8 @@ export function AchievementFormSheet({
     statistic,
     scope: scoped ? scope : null,
     activityId: oneActivity ? activityId : null,
-    resetsAfterPrestige: isResettable(statistic) && resets,
+    resetsAfterPrestige: repeatable,
+    secret: !repeatable && secret,
     levels: levels.map((level) => ({ threshold: Number(level.threshold), reward: Number(level.reward) })),
   }
 
@@ -215,6 +218,19 @@ export function AchievementFormSheet({
               disabled={somebodyHasIt}
               onChange={setResets}
             />
+          </div>
+        )}
+        {!repeatable && (
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-[13px] font-semibold text-fg-muted">Secret</h3>
+              <p className="text-[13px] text-fg-subtle">
+                {secret
+                  ? 'Players see that there is one, but only who unlocks it sees what it is.'
+                  : 'Everyone sees what it is and how far they are.'}
+              </p>
+            </div>
+            <Switch label="Secret" checked={secret} onChange={setSecret} />
           </div>
         )}
         <div className="flex flex-col gap-3">

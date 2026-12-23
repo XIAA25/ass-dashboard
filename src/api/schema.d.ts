@@ -1028,6 +1028,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/achievements/players/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a player on the leaderboard has; secret ones the caller does not have are only counted */
+        get: operations["getPlayer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/achievements/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Players by permanent achievements, then prestiges. 409 without the meta-game */
+        get: operations["getLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1280,6 +1314,8 @@ export interface components {
             activityId?: number;
             /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED */
             resetsAfterPrestige: boolean;
+            /** @description Only who has it sees what it is; never together with resetsAfterPrestige */
+            secret: boolean;
             /** @description 1-20 levels, each reaching a different number */
             levels: components["schemas"]["AchievementLevelDto"][];
             enabled: boolean;
@@ -1295,6 +1331,7 @@ export interface components {
             /** Format: int64 */
             activityId?: number;
             resetsAfterPrestige?: boolean;
+            secret?: boolean;
             levels?: components["schemas"]["AchievementLevelDto"][];
             enabled?: boolean;
             unlockedThresholds?: number[];
@@ -1450,6 +1487,8 @@ export interface components {
             activityId?: number;
             /** @description Counts since the last prestige, unlockable once per run; never for TIMES_PRESTIGED */
             resetsAfterPrestige: boolean;
+            /** @description Only who has it sees what it is; never together with resetsAfterPrestige */
+            secret: boolean;
             /** @description 1-20 levels, each reaching a different number */
             levels: components["schemas"]["AchievementLevelDto"][];
         };
@@ -1481,6 +1520,7 @@ export interface components {
             activityId?: number;
             activityName?: string;
             resetsAfterPrestige?: boolean;
+            secret?: boolean;
             /** Format: int64 */
             value?: number;
             levels?: components["schemas"]["AchievementLevelProgressDto"][];
@@ -1490,6 +1530,8 @@ export interface components {
             balance?: number;
             prestige?: components["schemas"]["PrestigeProgressDto"];
             achievements?: components["schemas"]["AchievementProgressDto"][];
+            /** Format: int32 */
+            secretsLeft?: number;
         };
         PrestigeProgressDto: {
             /** Format: int32 */
@@ -1592,6 +1634,44 @@ export interface components {
             playing?: number;
             /** Format: int32 */
             capacity?: number;
+        };
+        PlayerProfileDto: {
+            /** Format: int64 */
+            userId?: number;
+            username?: string;
+            /** Format: int32 */
+            permanentAchievements?: number;
+            /** Format: int32 */
+            timesPrestiged?: number;
+            achievements?: components["schemas"]["UnlockedAchievementDto"][];
+            /** Format: int32 */
+            hiddenSecrets?: number;
+        };
+        UnlockedAchievementDto: {
+            /** Format: int64 */
+            ruleId?: number;
+            name?: string;
+            /** @enum {string} */
+            statistic?: "CYCLES" | "TOTAL_HOURS" | "DIFFERENT_ACTIVITIES" | "TIMES_PRESTIGED";
+            /** @enum {string} */
+            scope?: "ONE_ACTIVITY" | "ANY_ACTIVITY" | "ALL_ACTIVITIES";
+            /** Format: int64 */
+            activityId?: number;
+            activityName?: string;
+            resetsAfterPrestige?: boolean;
+            secret?: boolean;
+            levels?: components["schemas"]["AchievementLevelProgressDto"][];
+        };
+        LeaderboardEntryDto: {
+            /** Format: int32 */
+            rank?: number;
+            /** Format: int64 */
+            userId?: number;
+            username?: string;
+            /** Format: int32 */
+            permanentAchievements?: number;
+            /** Format: int32 */
+            timesPrestiged?: number;
         };
     };
     responses: never;
@@ -3073,6 +3153,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlayerAchievementsDto"];
+                };
+            };
+        };
+    };
+    getPlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlayerProfileDto"];
+                };
+            };
+        };
+    };
+    getLeaderboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeaderboardEntryDto"][];
                 };
             };
         };

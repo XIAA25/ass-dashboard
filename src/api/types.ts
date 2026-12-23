@@ -127,7 +127,27 @@ export type PrestigeProgress = AllRequired<Schemas['PrestigeProgressDto']>
 export interface PlayerAchievements {
   balance: number
   prestige: PrestigeProgress
+  /** How many secret achievements the player can still unlock. */
+  secretsLeft: number
   achievements: AchievementProgress[]
+}
+
+/** Players with the same numbers share a rank. */
+export type LeaderboardEntry = AllRequired<Schemas['LeaderboardEntryDto']>
+
+/** What another player has of an achievement: only the levels they unlocked, without their totals. */
+export type UnlockedAchievement = AllRequired<
+  Omit<Schemas['UnlockedAchievementDto'], 'scope' | 'activityId' | 'activityName' | 'levels'>
+> & {
+  scope: AchievementScope | null
+  activityId: number | null
+  activityName: string | null
+  levels: LevelProgress[]
+}
+
+/** `hiddenSecrets`: how many secret achievements they have that the viewer doesn't. Nothing else is known of those. */
+export type PlayerProfile = AllRequired<Omit<Schemas['PlayerProfileDto'], 'achievements'>> & {
+  achievements: UnlockedAchievement[]
 }
 
 /** `offeredPerRun`: how many repeatable achievements a run has now. Below the threshold, nobody can prestige. */
