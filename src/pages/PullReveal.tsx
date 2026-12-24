@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { counted } from '../achievements/words'
 import type { Pull, PullOutcome, RarityProgress } from '../api/types'
-import { Button, FullScreen, ItemImage, Popup, PullBuildUp, RarityLabel } from '../components/ui'
+import { Button, FullScreen, ItemImage, Popup, PullCapsule, RarityLabel } from '../components/ui'
 import { recapOf, STAGE_MS, stagesOf, type RarityRecap } from '../gacha/pulls'
 import { formatCoins } from '../lib/coins'
 
 /** How long a result stays before the next pull starts by itself. A duplicate is less interesting. */
-const RESULT_MS = { NEW_ITEM: 2500, CREATION: 2500, DUPLICATE: 1300 }
+const RESULT_MS = { NEW_ITEM: 2900, CREATION: 2900, DUPLICATE: 1700 }
 
 const RECAP_IMAGES = 20
 
@@ -111,16 +111,31 @@ function OneByOne({
         </Button>
       }
     >
-      {shown ? (
-        rarity && <Result key={index} pull={current} rarity={rarity} currencyName={currencyName} />
-      ) : (
-        <PullBuildUp key={index} stage={stage + 1} />
+      {rarity && (
+        <div
+          key={index}
+          role={shown ? 'status' : undefined}
+          className="flex w-full flex-col items-center text-center"
+        >
+          <div className="aspect-square w-[min(260px,45dvh)]">
+            {!still && <PullCapsule stage={stage + 1} stages={stages} open={shown} rarity={rarity} />}
+            {shown && (
+              <div className="pull-image">
+                <ItemImage rarity={rarity} src={current.item?.imageUrl ?? null} placeholder="?" />
+              </div>
+            )}
+          </div>
+          {/* As high as its words with a short name, so the capsule already is where the image will be. */}
+          <div className="min-h-[122px] w-full">
+            {shown && <ResultWords pull={current} rarity={rarity} currencyName={currencyName} />}
+          </div>
+        </div>
       )}
     </FullScreen>
   )
 }
 
-function Result({
+function ResultWords({
   pull,
   rarity,
   currencyName,
@@ -130,10 +145,7 @@ function Result({
   currencyName: string
 }) {
   return (
-    <div role="status" className="pull-result flex w-full flex-col items-center text-center">
-      <div className="w-[min(260px,45dvh)]">
-        <ItemImage rarity={rarity} src={pull.item?.imageUrl ?? null} placeholder="?" />
-      </div>
+    <div className="pull-words flex flex-col items-center">
       <div className="mt-[30px] flex max-w-full items-center gap-2 text-sm text-fg-muted">
         <RarityLabel rarity={rarity} />
         {pull.kind === 'NEW_ITEM' && 'New!'}

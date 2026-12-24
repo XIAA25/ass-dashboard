@@ -109,7 +109,7 @@ try {
     (await reveal.innerText()).includes(alpha) && (await reveal.innerText()).includes('New!'),
     await reveal.innerText(),
   )
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(1000)
   await page.screenshot({ path: join(OUT, 'result-light.png') })
   await reveal.getByRole('button', { name: 'Done' }).click()
   await page.getByText(/^900 /).waitFor()
@@ -167,17 +167,28 @@ try {
   const started = Date.now()
   await once.click()
   for (const stage of [1, 2, 3, 4, 5]) {
-    await page.locator(`.build-up[data-stage="${stage}"]`).waitFor()
+    await page.locator(`.pull-capsule[data-stage="${stage}"]`).waitFor()
     await page.waitForTimeout(450)
     await page.screenshot({ path: join(OUT, `stage-${stage}.png`) })
   }
+  /** Where the image is, or will be: the square the capsule falls into. */
+  const square = () =>
+    page.locator('.pull-capsule').evaluate((canvas) => canvas.parentElement.getBoundingClientRect().toJSON())
+  const closed = await square()
   await reveal.getByRole('status').waitFor()
   check(
     'the rarest plays all five stages',
     Date.now() - started > 5000 && (await reveal.innerText()).includes(rarest.name),
     `${Date.now() - started} ms`,
   )
-  await page.waitForTimeout(400)
+  await page.screenshot({ path: join(OUT, 'opening.png') })
+  const opened = await square()
+  check(
+    'the capsule opens where the image appears',
+    Math.abs(closed.y - opened.y) < 1 && Math.abs(closed.width - opened.width) < 1,
+    `${closed.y} then ${opened.y}`,
+  )
+  await page.waitForTimeout(1000)
   await page.screenshot({ path: join(OUT, 'result-rarest.png') })
   await reveal.getByRole('button', { name: 'Done' }).click()
   await page.unroute('**/api/gacha/pulls')
@@ -241,7 +252,7 @@ try {
   await phoneReveal.getByRole('status').waitFor()
   check(
     'without motion the result is there at once',
-    (await phone.locator('.build-up').count()) === 0 &&
+    (await phone.locator('.pull-capsule').count()) === 0 &&
       (await phoneReveal.innerText()).includes('A creation'),
   )
   await phone.screenshot({ path: join(OUT, 'phone-result-dark.png') })
