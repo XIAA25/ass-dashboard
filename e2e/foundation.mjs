@@ -324,10 +324,18 @@ try {
   await adminPage.getByText('Saved for everyone.').waitFor()
   await adminPage.waitForFunction(() => !document.querySelector('header img'))
   check(
-    'removing the logo leaves only the name in the sidebar',
-    (await adminPage.locator('header img').count()) === 0 &&
+    'removing the logo brings the default one back, next to the name',
+    (await adminPage.locator('header [data-default-logo]').isVisible()) &&
       (await adminPage.locator('header').innerText()).includes(name),
-    'logo shown',
+    await adminPage.locator('header').innerHTML(),
+  )
+  const icon = decodeURIComponent(await adminPage.locator('link[rel="icon"]').getAttribute('href'))
+  const drawing = icon.match(/ d="([^"]+)"/)?.[1]
+  check('the default logo is the tab icon, in the main colour', icon.includes('fill="#f97316"'), icon)
+  check(
+    'the icon from before the app starts is the same drawing',
+    drawing !== undefined && (await (await adminApi.get(`${BASE}/favicon.svg`)).text()).includes(drawing),
+    drawing,
   )
   check(
     'the old logo URL is gone',
