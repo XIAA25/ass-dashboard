@@ -38,8 +38,12 @@ export function RestaurantPopup({
   }
 
   return (
-    <Popup title={restaurant ? `Edit ${restaurant.name}` : 'Add a restaurant'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+    <Popup
+      title={restaurant ? restaurant.name : 'Add a restaurant'}
+      detail={restaurant && 'Edit this restaurant'}
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-[22px]">
         <TextField
           id="restaurant-name"
           label="Name"
@@ -62,7 +66,7 @@ export function RestaurantPopup({
         />
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
         <Button type="submit" disabled={busy || name.trim() === ''}>
-          {restaurant ? 'Save changes' : 'Add the restaurant'}
+          {restaurant ? 'Save' : 'Add the restaurant'}
         </Button>
       </form>
     </Popup>

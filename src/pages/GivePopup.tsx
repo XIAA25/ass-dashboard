@@ -4,25 +4,20 @@ import { toUserMessage } from '../api/errors'
 import { useRarities } from '../api/gacha'
 import type { Gift, User } from '../api/types'
 import { giveCoins, giveCreations, giveFreePulls } from '../api/users'
-import { Button, ErrorMessage, NumberField, SelectField, Sheet } from '../components/ui'
+import { BigNumber, Button, ErrorMessage, Popup, SelectField } from '../components/ui'
 import { giftWords } from '../gacha/gifts'
 import { DEFAULT_BRANDING } from '../theme/branding'
 
-const FORM_ID = 'give-form'
-
 const MAX: Record<Gift['kind'], number> = { COINS: 1_000_000, FREE_PULLS: 1000, CREATIONS: 100 }
 
-const HINT: Record<Gift['kind'], string> = {
-  COINS: 'They get it at once.',
-  FREE_PULLS: 'They are used before their own money.',
-  CREATIONS: 'Each one lets them add an item. Too many waiting, and they can’t pull until they use some.',
-}
+/** What the field starts with: a modest gift, that is right more often than an empty field. */
+const FIRST: Record<Gift['kind'], string> = { COINS: '100', FREE_PULLS: '1', CREATIONS: '1' }
 
 /** The admin gives a player something for the gacha (DESIGN.md, Admin pages). The button says exactly what. */
-export function GiveSheet({ user, kind, onClose }: { user: User; kind: Gift['kind']; onClose: () => void }) {
+export function GivePopup({ user, kind, onClose }: { user: User; kind: Gift['kind']; onClose: () => void }) {
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const rarities = useRarities()
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(FIRST[kind])
   const [chosenRarityId, setChosenRarityId] = useState<number | null>(null)
   const [given, setGiven] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -56,32 +51,15 @@ export function GiveSheet({ user, kind, onClose }: { user: User; kind: Gift['kin
 
   if (given) {
     return (
-      <Sheet
-        title={`Give ${what} to ${user.username}`}
-        onClose={onClose}
-        footer={<Button onClick={onClose}>Done</Button>}
-      >
-        <p role="status" className="pb-2 text-[15px]">
-          {user.username} got {gift}. They see a notice about it.
-        </p>
-      </Sheet>
+      <Popup title={`${user.username} got ${gift}`} onClose={onClose}>
+        <p className="mt-2.5 text-[15px] text-fg-muted">They see a notice about it.</p>
+      </Popup>
     )
   }
 
   return (
-    <Sheet
-      title={`Give ${what} to ${user.username}`}
-      onClose={onClose}
-      footer={
-        <>
-          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} disabled={busy || !valid}>
-            {valid ? `Give ${gift}` : 'Give'}
-          </Button>
-        </>
-      }
-    >
-      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-5 pb-2">
+    <Popup title={`Give ${what} to ${user.username}`} onClose={onClose}>
+      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-6">
         {kind === 'CREATIONS' &&
           (rarities.isError ? (
             <ErrorMessage>{toUserMessage(rarities.error)}</ErrorMessage>
@@ -94,19 +72,25 @@ export function GiveSheet({ user, kind, onClose }: { user: User; kind: Gift['kin
               onChange={(event) => setChosenRarityId(Number(event.target.value))}
             />
           ))}
-        <NumberField
-          id="give-amount"
-          label="Amount"
-          unit={what}
-          hint={`1 to ${MAX[kind].toLocaleString()}. ${HINT[kind]} This can’t be undone.`}
-          value={amount}
-          min={1}
-          max={MAX[kind]}
-          required
-          autoFocus
-          onChange={(event) => setAmount(event.target.value)}
-        />
+        <div className="text-center">
+          <BigNumber small label="Amount" value={amount} max={MAX[kind]} onChange={setAmount} />
+          <p className="mt-2 text-[13px] text-fg-subtle">
+            {what}, up to {MAX[kind].toLocaleString()}
+          </p>
+        </div>
+        {kind === 'CREATIONS' && (
+          <p className="text-[13px] leading-normal text-fg-subtle">
+            Each one lets them add an item. With too many waiting, they can’t pull until they use some.
+          </p>
+        )}
+        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+        <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2">
+          <Button type="submit" disabled={busy || !valid}>
+            {valid ? `Give ${gift}` : 'Give'}
+          </Button>
+          <span className="text-[13px] text-fg-subtle">This can’t be undone.</span>
+        </div>
       </form>
-    </Sheet>
+    </Popup>
   )
 }

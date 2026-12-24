@@ -31,12 +31,11 @@ import {
   ErrorMessage,
   IconButton,
   SelectField,
-  Sheet,
-  Switch,
+  Popup,
+  SwitchField,
   TextField,
 } from '../components/ui'
 
-const FORM_ID = 'achievement-form'
 const POSITIVE_NUMBER = /^[1-9]\d*$/
 const MAX_LEVELS = 20
 
@@ -71,7 +70,7 @@ const EMPTY_LEVEL: LevelFields = { threshold: '', reward: '', fixed: false }
  * On/off is the switch in the list. Before saving, the backend says what it unlocks and pays: that can't be undone. It
  * also checks everything again and words any refusal.
  */
-export function AchievementFormSheet({
+export function AchievementPopup({
   rule,
   activities,
   onClose,
@@ -142,7 +141,7 @@ export function AchievementFormSheet({
     try {
       if (rule) await updateAchievementRule(rule.id, { ...fields, enabled: rule.enabled })
       else await createAchievementRule(fields)
-      // Awaited, so the list already shows the change when the sheet closes.
+      // Awaited, so the list already shows the change when the popup closes.
       await queryClient.invalidateQueries({ queryKey: achievementKeys.rules })
       onClose()
     } catch (failure) {
@@ -152,19 +151,12 @@ export function AchievementFormSheet({
   }
 
   return (
-    <Sheet
-      title={rule ? `Edit ${rule.name}` : 'Add an achievement'}
+    <Popup
+      title={rule ? rule.name : 'Add an achievement'}
+      detail={rule && 'Edit this achievement'}
       onClose={onClose}
-      footer={
-        <>
-          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} disabled={busy || !complete || previewing}>
-            {rule ? 'Save changes' : 'Add the achievement'}
-          </Button>
-        </>
-      }
     >
-      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-5 pb-2">
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-[22px]">
         <TextField
           id="achievement-name"
           label="Name"
@@ -175,7 +167,7 @@ export function AchievementFormSheet({
           onChange={(event) => setName(event.target.value)}
         />
         {somebodyHasIt && (
-          <p className="rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
+          <p className="text-[13px] text-fg-subtle">
             Players already have this achievement, so what it counts and the levels they unlocked are fixed. A
             new reward only counts for later unlocks.
           </p>
@@ -216,35 +208,29 @@ export function AchievementFormSheet({
           />
         )}
         {isResettable(statistic) && (
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-medium text-fg-muted">Resets after prestige</h3>
-              <p className="text-[13px] text-fg-subtle">
-                {resets
-                  ? 'Counts since the player’s last prestige, can be unlocked again after each one, and counts towards the next.'
-                  : 'Permanent: counts everything a player ever did, and is unlocked once.'}
-              </p>
-            </div>
-            <Switch
-              label="Resets after prestige"
-              checked={resets}
-              disabled={somebodyHasIt}
-              onChange={setResets}
-            />
-          </div>
+          <SwitchField
+            label="Resets after prestige"
+            hint={
+              resets
+                ? 'Counts since the player’s last prestige, can be unlocked again after each one, and counts towards the next.'
+                : 'Permanent: counts everything a player ever did, and is unlocked once.'
+            }
+            checked={resets}
+            disabled={somebodyHasIt}
+            onChange={setResets}
+          />
         )}
         {!repeatable && (
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-medium text-fg-muted">Secret</h3>
-              <p className="text-[13px] text-fg-subtle">
-                {secret
-                  ? 'Players see that there is one, but only who unlocks it sees what it is.'
-                  : 'Everyone sees what it is.'}
-              </p>
-            </div>
-            <Switch label="Secret" checked={secret} onChange={setSecret} />
-          </div>
+          <SwitchField
+            label="Secret"
+            hint={
+              secret
+                ? 'Players see that there is one, but only who unlocks it sees what it is.'
+                : 'Everyone sees what it is.'
+            }
+            checked={secret}
+            onChange={setSecret}
+          />
         )}
         {given && (
           <TextField
@@ -260,20 +246,14 @@ export function AchievementFormSheet({
         )}
         {!given && (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-medium text-fg-muted">Levels</h3>
-              <p className="text-[13px] text-fg-subtle">
-                Each level is unlocked on its own and pays its reward. Rewards in the hundreds work best:
-                later bonuses of 1% then make a difference.
-              </p>
-            </div>
+            <h3 className="text-[15px] font-normal tracking-normal">Levels</h3>
             {levels.map((level, index) => (
               // Levels have no id of their own, and every field is controlled: the position is enough.
               <div
                 key={index}
                 role="group"
                 aria-label={`Level ${index + 1}`}
-                className="flex items-end gap-2"
+                className="flex items-end gap-4"
               >
                 <div className="min-w-0 flex-1">
                   <TextField
@@ -318,24 +298,30 @@ export function AchievementFormSheet({
           </div>
         )}
         {complete && (
-          <div role="status" className="flex flex-col gap-1 rounded-lg bg-secondary-soft px-3 py-2.5 text-fg">
+          <div role="status" className="flex flex-col gap-1">
             <p className="text-[15px]">{ruleSentence(fields, activities)}.</p>
             {given ? (
-              <p className="text-[13px]">Nobody unlocks this by themselves: choose “Give” in the list.</p>
+              <p className="text-[13px] text-fg-subtle">
+                Nobody unlocks this by themselves: choose “Give” in the list.
+              </p>
             ) : previewing ? (
-              <p className="text-[13px]">Checking who already reached it…</p>
+              <p className="text-[13px] text-fg-subtle">Checking who already reached it…</p>
             ) : (
               // Refused, for example two equal levels: saving shows the reason.
               preview.data && (
-                <p className="text-[13px]">
+                <p className="text-[13px] text-fg-subtle">
                   {previewSentence(preview.data, rule === null || rule.enabled, currencyName)}
                 </p>
               )
             )}
           </div>
         )}
+        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+        <Button type="submit" disabled={busy || !complete || previewing}>
+          {rule ? 'Save' : 'Add the achievement'}
+        </Button>
       </form>
-    </Sheet>
+    </Popup>
   )
 }
 
@@ -349,6 +335,6 @@ function previewSentence(
   return (
     `${when} unlocks ${achievements.toLocaleString()} ${achievements === 1 ? 'achievement' : 'achievements'} at once ` +
     `for ${players.toLocaleString()} ${players === 1 ? 'player' : 'players'}, and pays ` +
-    `${reward.toLocaleString()} ${currencyName} in total. This can't be undone.`
+    `${reward.toLocaleString()} ${currencyName} in total. This can’t be undone.`
   )
 }

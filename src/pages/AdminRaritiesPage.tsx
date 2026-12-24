@@ -3,37 +3,26 @@ import { useState } from 'react'
 import { toUserMessage } from '../api/errors'
 import { gachaKeys, updateRarities, useRarities } from '../api/gacha'
 import type { Rarity } from '../api/types'
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  Button,
-  ErrorMessage,
-  IconButton,
-  ListRow,
-  Page,
-  RarityLabel,
-  Section,
-  Spinner,
-  TextField,
-} from '../components/ui'
+import { Button, ErrorMessage, Page, PercentField, RarityLabel, ReorderList, Spinner } from '../components/ui'
 import { ALWAYS, parsePercent, percentText } from '../gacha/chances'
-import { RaritySheet, type RarityDraft } from './RaritySheet'
+import { RarityPopup, type RarityDraft } from './RarityPopup'
 
 const MAX_RARITIES = 20
 const WHOLE_NUMBER = /^\d+$/
 
-/** All rarities in one form (DESIGN.md, Manage items): saved together, because their pull chances add up to 100%. */
+const BACK = { to: '/admin/items', label: 'Items' }
+
+/** All rarities in one form (DESIGN.md, Lists to manage): saved together, as their pull chances add up to 100%. */
 export function AdminRaritiesPage() {
   const rarities = useRarities()
+  if (rarities.data) return <RaritiesForm saved={rarities.data} />
   return (
-    <Page
-      title="Change the rarities"
-      detail="From the most common to the rarest. Nothing changes until you save."
-      back={{ to: '/admin/items', label: 'All rarities' }}
-    >
-      {rarities.isPending && <Spinner label="Loading the rarities…" />}
-      {rarities.error && <ErrorMessage>{toUserMessage(rarities.error)}</ErrorMessage>}
-      {rarities.data && <RaritiesForm saved={rarities.data} />}
+    <Page title="Rarities" back={BACK}>
+      {rarities.error ? (
+        <ErrorMessage>{toUserMessage(rarities.error)}</ErrorMessage>
+      ) : (
+        <Spinner label="Loading the rarities…" />
+      )}
     </Page>
   )
 }
@@ -112,81 +101,69 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
   }
 
   return (
-    <>
-      <Section className="flex flex-col gap-4">
-        <ol aria-label="Rarities" className="flex flex-col divide-y divide-border">
-          {drafts.map((draft, index) => {
-            const name = draft.name.trim() || 'New rarity'
-            return (
-              <ListRow
-                key={draft.key}
-                title={<RarityLabel rarity={{ ...draft, name }} />}
-                detail={`Creation up to ${draft.maxCreationChance || '?'}% · duplicate pays ${draft.duplicateCoins || '?'}`}
-                onSelect={() => setEditingKey(draft.key)}
-                trailing={
-                  <div className="flex shrink-0 items-end">
-                    <div className="w-20">
-                      <TextField
-                        id={`rarity-pull-${draft.key}`}
-                        label="Pull %"
-                        aria-label={`Pull chance of ${name}`}
-                        inputMode="decimal"
-                        autoComplete="off"
-                        size={1}
-                        aria-invalid={chances[index] === null}
-                        value={draft.pullChance}
-                        onChange={(event) => change(draft.key, { pullChance: event.target.value })}
-                      />
-                    </div>
-                    <div className="flex flex-col sm:flex-row">
-                      <IconButton
-                        label={`Move ${name} up`}
-                        disabled={index === 0}
-                        onClick={() => move(index, index - 1)}
-                      >
-                        <ArrowUpIcon />
-                      </IconButton>
-                      <IconButton
-                        label={`Move ${name} down`}
-                        disabled={index === drafts.length - 1}
-                        onClick={() => move(index, index + 1)}
-                      >
-                        <ArrowDownIcon />
-                      </IconButton>
-                    </div>
-                  </div>
-                }
-              />
-            )
-          })}
-        </ol>
-        {drafts.length < MAX_RARITIES && (
-          <Button variant="text" onClick={add}>
+    <Page
+      title="Rarities"
+      back={BACK}
+      action={
+        drafts.length < MAX_RARITIES && (
+          <Button variant="add" onClick={add}>
             Add a rarity
           </Button>
-        )}
-        <p
-          role="status"
-          className={`text-[15px] font-medium ${total === ALWAYS ? 'text-fg' : 'text-danger-ink'}`}
+        )
+      }
+    >
+      <div>
+        <ReorderList
+          label="Rarities"
+          lines
+          items={drafts.map((draft) => ({ id: draft.key, name: nameOf(draft), draft }))}
+          onMove={move}
         >
-          The pull chances add up to {percentText(total)}%
-          {total !== ALWAYS && `. ${difference(total)} to reach 100%.`}
-        </p>
-        {incomplete && (
-          <p className="text-[13px] text-danger-ink">
-            {incomplete.name.trim() || 'The new rarity'} has a field that is empty or not right.
-          </p>
-        )}
-        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button disabled={busy || total !== ALWAYS || incomplete !== undefined} onClick={() => void save()}>
-          Save the rarities
-        </Button>
-        {savedMessage && (
-          <p className="text-[13px] font-medium text-fg-muted">Saved. It counts from now on.</p>
-        )}
-      </Section>
+          {({ draft, name }, index) => (
+            <>
+              <button
+                type="button"
+                onClick={() => setEditingKey(draft.key)}
+                className="-mx-2 flex min-h-11 min-w-0 flex-1 items-center rounded-lg px-2 text-left hover:bg-surface-2"
+              >
+                <RarityLabel rarity={{ ...draft, name }} />
+              </button>
+              <PercentField
+                label={`Pull chance of ${name}`}
+                aria-invalid={chances[index] === null}
+                value={draft.pullChance}
+                onChange={(event) => change(draft.key, { pullChance: event.target.value })}
+              />
+            </>
+          )}
+        </ReorderList>
+        <div className="mt-6 flex flex-col gap-4">
+          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+          <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2">
+            <Button
+              disabled={busy || total !== ALWAYS || incomplete !== undefined}
+              onClick={() => void save()}
+            >
+              Save
+            </Button>
+            <p
+              role="status"
+              className={`text-sm ${total === ALWAYS && !incomplete ? 'text-fg-subtle' : 'text-danger-ink'}`}
+            >
+              {total !== ALWAYS
+                ? `Adds up to ${percentText(total)}%. ${difference(total)} to reach 100%.`
+                : incomplete
+                  ? `${nameOf(incomplete)} has a field that is empty or not right.`
+                  : savedMessage
+                    ? 'Saved. It counts from now on.'
+                    : 'Adds up to 100%'}
+            </p>
+          </div>
+          <p className="text-[13px] text-fg-subtle">From the most common to the rarest.</p>
+        </div>
+      </div>
       {edited && (
-        <RaritySheet
+        <RarityPopup
           rarity={edited}
           last={drafts.length === 1}
           onChange={(changes) => change(edited.key, changes)}
@@ -197,8 +174,12 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
           onClose={() => setEditingKey(null)}
         />
       )}
-    </>
+    </Page>
   )
+}
+
+function nameOf(draft: RarityDraft): string {
+  return draft.name.trim() || 'New rarity'
 }
 
 function toDraft(rarity: Rarity): RarityDraft {

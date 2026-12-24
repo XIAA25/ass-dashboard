@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
+import { counted } from '../achievements/words'
 import { toUserMessage } from '../api/errors'
 import { useAdminItems, useRarities } from '../api/gacha'
-import { Button, ErrorMessage, Page, RarityFrame, RarityLabel, Section, Spinner } from '../components/ui'
-import { ItemFormSheet } from './ItemFormSheet'
+import { Button, ErrorMessage, Page, RarityLabel, Spinner } from '../components/ui'
+import { EditItemPopup } from './EditItemPopup'
+import { ItemGrid } from './ItemGrid'
 
-/** Every item of one rarity (DESIGN.md, Manage items): add, edit, delete. */
+/** Every item of one rarity (DESIGN.md, Lists to manage): add, edit, delete. */
 export function AdminRarityItemsPage() {
   const rarityId = Number(useParams().rarityId)
   const rarities = useRarities()
@@ -19,12 +21,16 @@ export function AdminRarityItemsPage() {
 
   return (
     <Page
-      title={rarity ? `${rarity.name} items` : 'Items'}
-      detail={rarity && <RarityLabel rarity={rarity} />}
-      back={{ to: '/admin/items', label: 'All rarities' }}
+      title={
+        <h1 className="flex items-center gap-3 text-sm font-normal tracking-normal text-fg-subtle">
+          {rarity ? <RarityLabel rarity={rarity} /> : 'Items'}
+          {rarity && items.isSuccess && counted(list.length, 'item', 'items')}
+        </h1>
+      }
+      back={{ to: '/admin/items', label: 'Items' }}
       action={
         rarity && (
-          <Button variant="text" onClick={() => setEditing('new')}>
+          <Button variant="add" onClick={() => setEditing('new')}>
             Add an item
           </Button>
         )
@@ -34,32 +40,22 @@ export function AdminRarityItemsPage() {
       {failure && <ErrorMessage>{toUserMessage(failure)}</ErrorMessage>}
       {(rarities.isPending || items.isPending) && <Spinner label="Loading the items…" />}
       {rarity && items.isSuccess && list.length === 0 && (
-        <Section>
-          <p className="text-[15px] text-fg-muted">
-            No items yet. Until there is one, every pull of it is a creation.
-          </p>
-        </Section>
+        <p className="text-[15px] text-fg-muted">
+          No items yet. Until there is one, every pull of it is a creation.
+        </p>
       )}
       {rarity && list.length > 0 && (
-        <ul aria-label="Items" className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-          {list.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => setEditing(item.id)}
-                className="flex w-full flex-col gap-2 rounded-lg text-left hover:text-secondary-ink"
-              >
-                <RarityFrame rarity={rarity}>
-                  <img src={item.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
-                </RarityFrame>
-                <span className="line-clamp-2 px-1 text-[15px] font-medium break-words">{item.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="@container">
+          <ItemGrid
+            items={list}
+            size="medium"
+            rarityOf={() => rarity}
+            onOpen={(item) => setEditing(item.id)}
+          />
+        </div>
       )}
       {rarity && rarities.data && (editing === 'new' || edited) && (
-        <ItemFormSheet
+        <EditItemPopup
           item={edited}
           rarities={rarities.data}
           rarityId={rarityId}

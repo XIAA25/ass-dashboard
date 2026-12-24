@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { authKeys, login, useMe } from '../api/auth'
 import { toUserMessage } from '../api/errors'
-import { Button, ErrorMessage, TextField } from '../components/ui'
+import { Button, ErrorMessage, QuietLink, TextField } from '../components/ui'
 import { AuthLayout } from './AuthLayout'
 
 export function LoginPage() {
@@ -33,8 +33,15 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Log in">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <AuthLayout
+      links={
+        <>
+          <QuietLink to="/register">Create an account</QuietLink>
+          <QuietLink to="/forgot-password">Forgot your password?</QuietLink>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
         <TextField
           id="username"
           label="Username"
@@ -56,17 +63,6 @@ export function LoginPage() {
         <Button type="submit" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </Button>
-        <p className="text-center text-[13px]">
-          <Link to="/forgot-password" className="font-medium text-secondary-ink hover:underline">
-            Forgot your password?
-          </Link>
-        </p>
-        <p className="text-center text-[13px] text-fg-subtle">
-          New here?{' '}
-          <Link to="/register" className="font-medium text-secondary-ink hover:underline">
-            Create an account
-          </Link>
-        </p>
       </form>
     </AuthLayout>
   )

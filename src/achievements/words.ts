@@ -39,7 +39,7 @@ export const SCOPE_WORDS: Record<AchievementScope, string> = {
   ALL_ACTIVITIES: 'all activities together',
 }
 
-/** The achievement as the admin reads it: "Cycles on any activity reach 1 / 3 / 10". */
+/** The achievement as the admin reads it: "1, 3, 10 cycles on any activity". */
 export function ruleSentence(
   {
     statistic,
@@ -49,11 +49,14 @@ export function ruleSentence(
   }: Pick<AchievementRuleFields, 'statistic' | 'scope' | 'activityId' | 'levels'>,
   activities: Activity[],
 ): string {
-  if (isGiven(statistic)) return STATISTIC_WORDS[statistic]
+  if (statistic === 'GIVEN_BY_ADMIN') return STATISTIC_WORDS[statistic]
   // While the activities load, or before one is chosen, the general words stand in for its name.
   const activity = activities.find((one) => one.id === activityId)?.name
-  const where = scope === null ? '' : ` on ${activity ?? SCOPE_WORDS[scope]}`
-  return `${STATISTIC_WORDS[statistic]}${where} reach ${levels.map((level) => level.threshold).join(' / ')}`
+  const where = scope === null || scope === 'ALL_ACTIVITIES' ? '' : ` on ${activity ?? SCOPE_WORDS[scope]}`
+  const [only] = levels
+  if (levels.length === 1 && only.threshold === 1) return `${levelWords(statistic, 1)}${where}`
+  const thresholds = levels.map((level) => level.threshold.toLocaleString()).join(', ')
+  return `${thresholds} ${PROGRESS_WORDS[statistic]}${where}`
 }
 
 const UNIT_WORDS: Record<Exclude<AchievementStatistic, 'GIVEN_BY_ADMIN'>, [one: string, many: string]> = {

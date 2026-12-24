@@ -2,16 +2,7 @@ import type { CSSProperties } from 'react'
 import { counted } from '../achievements/words'
 import { useBranding } from '../api/branding'
 import type { Rarity, RarityEffect } from '../api/types'
-import {
-  Button,
-  ColorField,
-  NumberField,
-  RarityFrame,
-  RarityLabel,
-  SelectField,
-  Sheet,
-  TextField,
-} from '../components/ui'
+import { Button, ColorField, ItemImage, Popup, RarityLabel, SelectField, TextField } from '../components/ui'
 import { brandVariables, DEFAULT_BRANDING } from '../theme/branding'
 
 /** A rarity while it is edited: the numbers as typed, so a field can be emptied. */
@@ -43,7 +34,7 @@ const EFFECT_HINTS: Record<RarityEffect, string> = {
 }
 
 /** One rarity of the form behind it: every change goes there at once, and is stored when that form is saved. */
-export function RaritySheet({
+export function RarityPopup({
   rarity,
   last,
   onChange,
@@ -61,49 +52,14 @@ export function RaritySheet({
   const name = rarity.name.trim() || 'New rarity'
 
   return (
-    <Sheet
-      title={rarity.id === null ? 'Add a rarity' : `Edit ${name}`}
+    <Popup
+      title={rarity.id === null ? 'Add a rarity' : name}
+      detail="Nothing changes until you save the rarities."
       label={rarity.id === null ? 'Add a rarity' : 'Edit the rarity'}
       onClose={onClose}
-      footer={
-        <>
-          <Button onClick={onClose}>Done</Button>
-          <Button variant="danger" disabled={last || rarity.items > 0} onClick={onRemove}>
-            Remove this rarity
-          </Button>
-          {rarity.items > 0 && (
-            <p className="text-center sm:text-left text-[13px] text-fg-subtle">
-              It still has {rarity.items}{' '}
-              {rarity.items === 1 ? 'item. Move or delete it' : 'items. Move or delete them'} first.
-            </p>
-          )}
-          {!last && rarity.items === 0 && rarity.waitingCreations > 0 && (
-            <p className="text-center text-[13px] text-danger-ink">
-              Players have {counted(rarity.waitingCreations, 'creation', 'creations')} of it waiting. Removing
-              it loses {rarity.waitingCreations === 1 ? 'it' : 'them'}, without compensation.
-            </p>
-          )}
-        </>
-      }
+      cross={false}
     >
-      <div className="flex flex-col gap-5 pb-2">
-        <section aria-label="Preview" className="grid grid-cols-2 gap-3">
-          {(['light', 'dark'] as const).map((theme) => (
-            <div
-              key={theme}
-              data-theme={theme}
-              style={brandVariables(branding.primaryColor, branding.secondaryColor) as CSSProperties}
-              className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface p-3 text-fg"
-            >
-              <div className="w-16">
-                <RarityFrame rarity={{ ...rarity, name }}>
-                  <span className="text-[13px] text-fg-subtle">Item</span>
-                </RarityFrame>
-              </div>
-              <RarityLabel rarity={{ ...rarity, name }} />
-            </div>
-          ))}
-        </section>
+      <div className="mt-6 flex flex-col gap-[22px]">
         <TextField
           id="rarity-name"
           label="Name"
@@ -128,24 +84,58 @@ export function RaritySheet({
         />
         <TextField
           id="rarity-creation"
-          label="Maximum creation chance (%)"
-          hint="0 to 100. The chance that a pull of this rarity is a creation once players have found all its items. It is lower while some are still unfound. With no items, every pull is one."
+          label="Maximum creation chance, in %"
+          hint="Once players have found all its items; lower while some are unfound. With no items, every pull is a creation."
           inputMode="decimal"
           autoComplete="off"
           value={rarity.maxCreationChance}
           onChange={(event) => onChange({ maxCreationChance: event.target.value })}
         />
-        <NumberField
+        <TextField
           id="rarity-duplicate"
-          label="A duplicate pays"
-          unit={branding.currencyName}
-          hint="0 to 1,000,000."
+          label={`A duplicate pays, in ${branding.currencyName}`}
+          type="number"
+          inputMode="numeric"
           min={0}
           max={1000000}
           value={rarity.duplicateCoins}
           onChange={(event) => onChange({ duplicateCoins: event.target.value })}
         />
+        <section aria-label="Preview" className="grid grid-cols-2 gap-3">
+          {(['light', 'dark'] as const).map((theme) => (
+            <div
+              key={theme}
+              data-theme={theme}
+              style={brandVariables(branding.primaryColor, branding.secondaryColor) as CSSProperties}
+              className="flex flex-col items-center gap-4 rounded-lg bg-surface p-4 text-fg"
+            >
+              <div className="w-16">
+                <ItemImage rarity={{ ...rarity, name }} src={null} />
+              </div>
+              <RarityLabel rarity={{ ...rarity, name }} />
+            </div>
+          ))}
+        </section>
+        {rarity.items > 0 && (
+          <p className="text-[13px] text-fg-subtle">
+            It still has {rarity.items}{' '}
+            {rarity.items === 1 ? 'item. Move or delete it' : 'items. Move or delete them'} before removing
+            it.
+          </p>
+        )}
+        {!last && rarity.items === 0 && rarity.waitingCreations > 0 && (
+          <p className="text-[13px] text-danger-ink">
+            Players have {counted(rarity.waitingCreations, 'creation', 'creations')} of it waiting. Removing
+            it loses {rarity.waitingCreations === 1 ? 'it' : 'them'}, without compensation.
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2">
+          <Button onClick={onClose}>Done</Button>
+          <Button variant="danger" disabled={last || rarity.items > 0} onClick={onRemove}>
+            Remove this rarity
+          </Button>
+        </div>
       </div>
-    </Sheet>
+    </Popup>
   )
 }

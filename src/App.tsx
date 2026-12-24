@@ -88,7 +88,7 @@ export function App() {
             }
           />
           <Route
-            path="/admin/settings"
+            path="/admin/settings/:tab?"
             element={
               <AdminRoute>
                 <AdminSettingsPage />

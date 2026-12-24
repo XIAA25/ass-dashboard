@@ -29,7 +29,7 @@ export function ListRow({
   title: ReactNode
   detail?: string
   /** What it is set to now, at the right. */
-  value?: string
+  value?: ReactNode
   /** For an item that is off: it stays in place, quieter. */
   muted?: boolean
   disabled?: boolean

@@ -6,17 +6,16 @@ import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { useQueueSettings } from '../api/settings'
 import type { Activity } from '../api/types'
-import { Button, ErrorMessage, NumberField, Sheet, TextField } from '../components/ui'
+import { Button, ErrorMessage, Popup, TextField } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
 
-const FORM_ID = 'activity-form'
 const WHOLE_NUMBER = /^\d+$/
 
 /**
  * Adds an activity, or edits one (DESIGN.md, Admin pages). On/off is not here: it is the switch in the list, and
  * saving keeps it as it is. The backend checks the name and the ranges again and words any refusal.
  */
-export function ActivityFormSheet({
+export function ActivityPopup({
   activity,
   takenSeats,
   onClose,
@@ -60,7 +59,7 @@ export function ActivityFormSheet({
       if (activity) await updateActivity({ ...activity, ...fields })
       else await createActivity(fields)
       void queryClient.invalidateQueries({ queryKey: boardKeys.board })
-      // Awaited, so the list already shows the change when the sheet closes.
+      // Awaited, so the list already shows the change when the popup closes.
       await queryClient.invalidateQueries({ queryKey: activityKeys.all })
       onClose()
     } catch (failure) {
@@ -70,20 +69,12 @@ export function ActivityFormSheet({
   }
 
   return (
-    <Sheet
-      title={activity ? `Edit ${activity.name}` : 'Add an activity'}
+    <Popup
+      title={activity ? activity.name : 'Add an activity'}
+      detail={activity && 'Edit this activity'}
       onClose={onClose}
-      footer={
-        <>
-          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          {/* Outside the form element (the footer stays visible while the fields scroll), so linked by id. */}
-          <Button type="submit" form={FORM_ID} disabled={busy || !complete}>
-            {activity ? 'Save changes' : 'Add the activity'}
-          </Button>
-        </>
-      }
     >
-      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-5 pb-2">
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-[22px]">
         <TextField
           id="activity-name"
           label="Name"
@@ -93,14 +84,15 @@ export function ActivityFormSheet({
           autoComplete="off"
           onChange={(event) => setName(event.target.value)}
         />
-        <NumberField
+        <TextField
           id="activity-capacity"
           label="Seats"
-          unit={capacity === '1' ? 'player at the same time' : 'players at the same time'}
+          type="number"
+          inputMode="numeric"
           hint={
             belowTakenSeats
               ? `${takenSeats} seats are taken now. Nobody is removed: new turns wait until enough seats are free.`
-              : '1 to 100.'
+              : undefined
           }
           value={capacity}
           min={1}
@@ -108,31 +100,35 @@ export function ActivityFormSheet({
           required
           onChange={(event) => setCapacity(event.target.value)}
         />
-        <NumberField
+        <TextField
           id="activity-minimum-cycle"
-          label="Minimum cycle time"
-          unit="seconds"
-          hint="0 to 3600. A shorter play doesn't count as a cycle, so a turn accepted by mistake costs nothing. Also applies to plays going on now."
+          label="Shortest play that counts, in seconds"
+          type="number"
+          inputMode="numeric"
           value={minimumCycleSeconds}
           min={0}
           max={3600}
           required
           onChange={(event) => setMinimumCycleSeconds(event.target.value)}
         />
-        <NumberField
+        <TextField
           id="activity-coins"
-          label="Reward per cycle"
-          unit={currencyName}
-          hint={`0 to 1,000,000. Leave it empty for the default from Settings${
-            defaultCoins === undefined ? '' : `, now ${defaultCoins.toLocaleString()}`
-          }. Only players with the meta-game on earn it.`}
+          label={`${currencyName.charAt(0).toUpperCase()}${currencyName.slice(1)} per cycle`}
+          type="number"
+          inputMode="numeric"
+          hint={
+            defaultCoins === undefined ? undefined : `Empty: ${defaultCoins.toLocaleString()}, from Settings.`
+          }
           value={coinsPerCycle}
-          placeholder={defaultCoins === undefined ? undefined : String(defaultCoins)}
           min={0}
           max={1000000}
           onChange={(event) => setCoinsPerCycle(event.target.value)}
         />
+        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+        <Button type="submit" disabled={busy || !complete}>
+          {activity ? 'Save' : 'Add the activity'}
+        </Button>
       </form>
-    </Sheet>
+    </Popup>
   )
 }

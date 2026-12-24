@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { ChevronDownIcon } from './icons'
 
 /** A line under the value, no box: 16 px text, or iPhones zoom in on it. */
 const CONTROL =
@@ -57,13 +58,20 @@ export function SelectField({
       <label htmlFor={id} className="text-[13px] text-fg-subtle">
         {label}
       </label>
-      <select id={id} className={CONTROL} {...props}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select id={id} className={`${CONTROL} appearance-none pr-6`} {...props}>
+          {options.map((option) => (
+            // The list itself is the browser's: it needs colours that fit the theme.
+            <option key={option.value} value={option.value} className="bg-surface text-fg">
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDownIcon
+          size={13}
+          className="pointer-events-none absolute top-1/2 right-0.5 -translate-y-1/2 text-fg-subtle"
+        />
+      </div>
       {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
     </div>
   )
@@ -75,12 +83,16 @@ export function NumberField({
   id,
   unit,
   hint,
+  explanation,
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   label: string
   id: string
   unit: string
-  hint?: string
+  /** The range, in as few words as possible. */
+  hint: string
+  /** Opens on demand: tapping the hint. */
+  explanation?: string
 }) {
   return (
     <div className="flex items-start justify-between gap-6">
@@ -88,7 +100,18 @@ export function NumberField({
         <label htmlFor={id} className="text-[15px]">
           {label}
         </label>
-        {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
+        {explanation ? (
+          <details className="group text-[13px] text-fg-subtle">
+            {/* As high as a thumb needs, without making the row higher. */}
+            <summary className="relative inline-flex cursor-pointer items-center gap-1 rounded-sm after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-fg">
+              {hint}
+              <ChevronDownIcon size={11} className="group-open:rotate-180" />
+            </summary>
+            <p className="mt-1.5 leading-normal">{explanation}</p>
+          </details>
+        ) : (
+          <p className="text-[13px] text-fg-subtle">{hint}</p>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <div className="w-20">
@@ -97,12 +120,31 @@ export function NumberField({
             type="number"
             inputMode="numeric"
             step={1}
-            className={`${CONTROL} text-right tabular-nums`}
+            className={`${CONTROL} bare-number text-right tabular-nums`}
             {...props}
           />
         </div>
         <span className="min-w-14 text-sm text-fg-subtle sm:min-w-22">{unit}</span>
       </div>
+    </div>
+  )
+}
+
+/** A percentage in a row that already says of what: only the number, so it needs a `label` for screen readers. */
+export function PercentField({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  return (
+    <div className="flex shrink-0 items-center gap-3">
+      <div className="w-15">
+        <input
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          aria-label={label}
+          className={`${CONTROL} text-right tabular-nums aria-invalid:border-danger-ink`}
+          {...props}
+        />
+      </div>
+      <span className="text-sm text-fg-subtle">%</span>
     </div>
   )
 }
@@ -127,13 +169,13 @@ export function ColorField({
       <label htmlFor={id} className="text-[13px] text-fg-subtle">
         {label}
       </label>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <input
           id={id}
           type="color"
           value={valid ? value : '#000000'}
           onChange={(event) => onChange(event.target.value)}
-          className="size-11 shrink-0 border-0 bg-transparent p-1.5"
+          className="-ml-2 size-11 shrink-0 border-0 bg-transparent p-2"
         />
         <div className="w-28">
           <input

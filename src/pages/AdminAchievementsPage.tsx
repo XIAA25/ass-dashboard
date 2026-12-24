@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { achievementKeys, updateAchievementRule, useAchievementRules } from '../api/achievements'
 import { useActivities } from '../api/activities'
 import { toUserMessage } from '../api/errors'
-import type { AchievementRule } from '../api/types'
+import type { AchievementRule, Activity } from '../api/types'
 import { isGiven, ruleSentence } from '../achievements/words'
-import { Button, ErrorMessage, ListRow, Page, Section, Spinner, Switch } from '../components/ui'
-import { AchievementFormSheet } from './AchievementFormSheet'
-import { GiveAchievementSheet } from './GiveAchievementSheet'
+import { Button, ErrorMessage, List, ListRow, Page, Spinner, Switch } from '../components/ui'
+import { AchievementPopup } from './AchievementPopup'
+import { GiveAchievementPopup } from './GiveAchievementPopup'
 
 /** The admin's list of achievements (DESIGN.md, Admin pages): add, edit, switch on and off. Never deleted. */
 export function AdminAchievementsPage() {
@@ -39,56 +39,49 @@ export function AdminAchievementsPage() {
 
   return (
     <Page
-      title="Manage achievements"
-      detail="What players can unlock, and what it pays."
+      title="Achievements"
       action={
-        <Button variant="text" disabled={!activities.data} onClick={() => setEditing('new')}>
+        <Button variant="add" disabled={!activities.data} onClick={() => setEditing('new')}>
           Add an achievement
         </Button>
       }
     >
       {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
       {rules.data && activities.data ? (
-        <Section>
-          {list.length === 0 ? (
-            <p className="text-[15px] text-fg-subtle">No achievements yet. Add the first one.</p>
-          ) : (
-            <ul aria-label="Achievements" className="-my-2 flex flex-col divide-y divide-border">
-              {list.map((rule) => (
-                <ListRow
-                  key={rule.id}
-                  title={rule.name}
-                  detail={`${rule.enabled ? '' : 'Off · '}${ruleSentence(rule, activities.data)} · pays ${rule.levels
-                    .map((level) => level.reward)
-                    .join(
-                      ' / ',
-                    )}${rule.resetsAfterPrestige ? ' · resets after prestige' : ''}${rule.secret ? ' · secret' : ''}`}
-                  muted={!rule.enabled}
-                  onSelect={() => setEditing(rule.id)}
-                  trailing={
-                    <>
-                      {isGiven(rule.statistic) && rule.enabled && (
-                        <Button
-                          variant="text"
-                          aria-label={`Give ${rule.name}`}
-                          onClick={() => setGivingId(rule.id)}
-                        >
-                          Give
-                        </Button>
-                      )}
-                      <Switch
-                        label={rule.name}
-                        checked={rule.enabled}
-                        disabled={busy}
-                        onChange={(enabled) => void setEnabled(rule, enabled)}
-                      />
-                    </>
-                  }
-                />
-              ))}
-            </ul>
-          )}
-        </Section>
+        list.length === 0 ? (
+          <p className="text-[15px] text-fg-subtle">No achievements yet. Add the first one.</p>
+        ) : (
+          <List label="Achievements">
+            {list.map((rule) => (
+              <ListRow
+                key={rule.id}
+                title={rule.name}
+                detail={describe(rule, activities.data)}
+                muted={!rule.enabled}
+                onSelect={() => setEditing(rule.id)}
+                trailing={
+                  <>
+                    {isGiven(rule.statistic) && rule.enabled && (
+                      <Button
+                        variant="text"
+                        aria-label={`Give ${rule.name}`}
+                        onClick={() => setGivingId(rule.id)}
+                      >
+                        Give
+                      </Button>
+                    )}
+                    <Switch
+                      label={rule.name}
+                      checked={rule.enabled}
+                      disabled={busy}
+                      onChange={(enabled) => void setEnabled(rule, enabled)}
+                    />
+                  </>
+                }
+              />
+            ))}
+          </List>
+        )
       ) : failure ? (
         <ErrorMessage>{toUserMessage(failure)}</ErrorMessage>
       ) : (
@@ -96,9 +89,21 @@ export function AdminAchievementsPage() {
       )}
 
       {(editing === 'new' || edited) && activities.data && (
-        <AchievementFormSheet rule={edited} activities={activities.data} onClose={() => setEditing(null)} />
+        <AchievementPopup rule={edited} activities={activities.data} onClose={() => setEditing(null)} />
       )}
-      {giving && <GiveAchievementSheet rule={giving} onClose={() => setGivingId(null)} />}
+      {giving && <GiveAchievementPopup rule={giving} onClose={() => setGivingId(null)} />}
     </Page>
   )
+}
+
+/** The rule in words: "3 cycles on maimai, resets after prestige". */
+function describe(rule: AchievementRule, activities: Activity[]): string {
+  return [
+    ruleSentence(rule, activities),
+    rule.resetsAfterPrestige && 'resets after prestige',
+    rule.secret && 'secret',
+    !rule.enabled && 'off',
+  ]
+    .filter(Boolean)
+    .join(', ')
 }

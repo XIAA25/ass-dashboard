@@ -4,15 +4,12 @@ import { brandingKeys, removeLogo, updateBranding, uploadLogo, useBranding } fro
 import { toUserMessage } from '../api/errors'
 import type { Branding } from '../api/types'
 import {
-  BrandMark,
   Button,
   CaughtUpChip,
   ColorField,
   ErrorMessage,
   Page,
   PriorityChip,
-  SeatDots,
-  Section,
   Spinner,
   TextField,
 } from '../components/ui'
@@ -52,10 +49,8 @@ function BrandingForm({ saved }: { saved: Branding }) {
 
   const valid = HEX_COLOR.test(primary) && HEX_COLOR.test(secondary)
   const preview = {
-    name: name.trim() || saved.name,
     primary: HEX_COLOR.test(primary) ? primary : saved.primaryColor,
     secondary: HEX_COLOR.test(secondary) ? secondary : saved.secondaryColor,
-    logoUrl: saved.logoUrl,
   }
 
   async function run(action: () => Promise<Branding>) {
@@ -84,151 +79,144 @@ function BrandingForm({ saved }: { saved: Branding }) {
   }
 
   return (
-    <Page
-      title="Branding"
-      detail="How the arcade looks for everyone. Each player picks light or dark for themselves."
-      width="wide"
-    >
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <Section className="flex flex-col gap-6">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <TextField
-              id="branding-name"
-              label="Arcade name"
-              hint="1 to 40 characters. Shown in the header and the browser tab."
-              value={name}
-              maxLength={40}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
-            <ColorField
-              id="branding-primary"
-              label="Primary colour"
-              hint="Buttons, your turn, the player's status."
-              value={primary}
-              onChange={setPrimary}
-            />
-            <ColorField
-              id="branding-secondary"
-              label="Secondary colour"
-              hint="Catch-ups, the player's own row, links."
-              value={secondary}
-              onChange={setSecondary}
-            />
-            <TextField
-              id="branding-currency"
-              label="Currency name"
-              hint="1 to 30 characters. What achievements pay, shown after the amount: 300 coins."
-              value={currencyName}
-              maxLength={30}
-              onChange={(event) => setCurrencyName(event.target.value)}
-              required
-            />
+    <Page title="Branding" width="wide">
+      <div className="grid items-start gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-[72px]">
+        <form onSubmit={handleSubmit} className="flex max-w-[420px] flex-col gap-[22px]">
+          <TextField
+            id="branding-name"
+            label="Arcade name"
+            value={name}
+            maxLength={40}
+            onChange={(event) => setName(event.target.value)}
+            required
+          />
+          <TextField
+            id="branding-currency"
+            label="Currency name"
+            value={currencyName}
+            maxLength={30}
+            onChange={(event) => setCurrencyName(event.target.value)}
+            required
+          />
+          <ColorField id="branding-primary" label="Main colour" value={primary} onChange={setPrimary} />
+          <ColorField
+            id="branding-secondary"
+            label="Second colour"
+            value={secondary}
+            onChange={setSecondary}
+          />
+          <Logo
+            url={saved.logoUrl}
+            busy={busy}
+            onChoose={handleLogoChosen}
+            onRemove={() => void run(removeLogo)}
+          />
+          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+          <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2">
             <Button type="submit" disabled={busy || !valid}>
               Save
             </Button>
-          </form>
-
-          <div className="flex flex-col gap-3 border-t border-border pt-5">
-            <span className="text-[13px] font-medium text-fg-muted">Logo</span>
-            <div className="flex items-center gap-4">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2">
-                {saved.logoUrl ? (
-                  <img src={saved.logoUrl} alt="Current logo" className="max-h-12 max-w-12 object-contain" />
-                ) : (
-                  <span className="text-[11px] text-fg-subtle">None</span>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-x-6">
-                <label
-                  htmlFor="branding-logo"
-                  className="inline-flex h-11 items-center rounded-md text-sm font-medium text-primary-ink hover:text-fg"
-                >
-                  {saved.logoUrl ? 'Replace logo' : 'Upload logo'}
-                </label>
-                <input
-                  id="branding-logo"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleLogoChosen}
-                  disabled={busy}
-                  className="sr-only"
-                />
-                {saved.logoUrl && (
-                  <Button variant="danger" disabled={busy} onClick={() => void run(removeLogo)}>
-                    Remove
-                  </Button>
-                )}
-              </div>
-            </div>
-            <p className="text-[13px] text-fg-subtle">PNG, JPEG or WebP, up to 5 MB.</p>
-          </div>
-
-          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          {savedMessage && (
-            <p role="status" className="text-[13px] font-medium text-fg-muted">
-              Saved. Everyone sees it on their next refresh.
+            <p role="status" className="text-sm text-fg-subtle">
+              {savedMessage && 'Saved for everyone.'}
             </p>
-          )}
-        </Section>
-
-        <section aria-label="Preview" className="flex flex-col gap-3">
-          <span className="label">Preview</span>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Preview theme="light" {...preview} />
-            <Preview theme="dark" {...preview} />
           </div>
+        </form>
+        <section aria-label="Preview" className="grid gap-4 sm:grid-cols-2">
+          <Preview theme="light" {...preview} />
+          <Preview theme="dark" {...preview} />
         </section>
       </div>
     </Page>
   )
 }
 
-/** A miniature board in one theme, with the given brand: its own variables, so only this box changes. */
+/** The logo is stored as soon as it is chosen: it doesn't wait for "Save". */
+function Logo({
+  url,
+  busy,
+  onChoose,
+  onRemove,
+}: {
+  url: string | null
+  busy: boolean
+  onChoose: (event: ChangeEvent<HTMLInputElement>) => void
+  onRemove: () => void
+}) {
+  return (
+    <div>
+      <div className="flex min-h-11 items-center gap-5">
+        <span className="flex flex-1 items-center gap-3 text-[15px]">
+          Logo
+          {url && <img src={url} alt="Current logo" className="max-h-8 max-w-16 object-contain" />}
+        </span>
+        <label
+          htmlFor="branding-logo"
+          className="inline-flex h-11 cursor-pointer items-center rounded-md text-sm text-fg-subtle outline-offset-2 hover:text-fg has-focus-visible:outline-2 has-focus-visible:outline-secondary"
+        >
+          {url ? 'Replace' : 'Upload'}
+          <input
+            id="branding-logo"
+            type="file"
+            aria-label={url ? 'Replace the logo' : 'Upload a logo'}
+            accept="image/png,image/jpeg,image/webp"
+            onChange={onChoose}
+            disabled={busy}
+            className="sr-only"
+          />
+        </label>
+        {url && (
+          <Button
+            type="button"
+            variant="danger"
+            aria-label="Remove the logo"
+            disabled={busy}
+            onClick={onRemove}
+          >
+            Remove
+          </Button>
+        )}
+      </div>
+      <p className="text-[13px] text-fg-subtle">PNG, JPEG or WebP, up to 5 MB.</p>
+    </div>
+  )
+}
+
+/** A miniature board in one theme, with the given colours: its own variables, so only this box changes. */
 function Preview({
   theme,
-  name,
   primary,
   secondary,
-  logoUrl,
 }: {
   theme: 'light' | 'dark'
-  name: string
   primary: string
   secondary: string
-  logoUrl: string | null
 }) {
+  const row = 'flex min-h-[42px] items-center gap-2 border-t border-border text-sm text-fg-subtle'
   return (
     <div
       data-theme={theme}
       data-testid={`branding-preview-${theme}`}
       style={brandVariables(primary, secondary) as CSSProperties}
-      className="overflow-hidden rounded-lg border border-border bg-bg text-fg"
+      className="rounded-[10px] border border-border bg-bg p-5 text-fg"
     >
-      <div className="flex h-12 items-center border-b border-border bg-surface px-3">
-        <BrandMark name={name} logoUrl={logoUrl} />
-      </div>
-      <div className="flex flex-col gap-3 p-3">
-        <div className="flex items-center justify-between rounded-lg bg-primary px-3 py-2.5 text-on-primary">
-          <span className="text-[15px] font-medium">You're #2 in line</span>
-          <span className="timer text-xl font-medium">#2</span>
+      {/* Real components, only to look at. */}
+      <div inert>
+        <p className="text-[13px] text-fg-subtle">CHUNITHM</p>
+        <p className="mb-4 text-[22px] font-medium tracking-[-0.02em]">You’re next</p>
+        <div className={row}>
+          <span className="flex-1 text-[15px] text-fg">maimai DX</span>
+          <Button type="button" variant="add">
+            Join
+          </Button>
         </div>
-        <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-3">
-          <div className="flex items-center justify-between">
-            <span className="font-medium">maimai</span>
-            <SeatDots taken={1} capacity={2} />
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="flex-1 font-medium">Dario</span>
-            <PriorityChip />
-          </div>
-          <div className="-mx-1.5 flex items-center gap-2 rounded-lg bg-secondary-soft px-1.5 py-1 text-sm">
-            <span className="flex-1 font-medium">You</span>
-            <CaughtUpChip count={1} />
-          </div>
-          <span className="inline-flex h-9 items-center justify-center rounded-lg bg-primary text-sm font-medium text-on-primary">
-            Join the queue
-          </span>
+        <div className={row}>
+          mira <PriorityChip />
+        </div>
+        <div className={row}>
+          jonas <CaughtUpChip count={1} />
+        </div>
+        <div className="mt-3">
+          <Button type="button">Accept my turn</Button>
         </div>
       </div>
     </div>

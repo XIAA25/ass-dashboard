@@ -77,6 +77,5 @@ export function Restaurants() {
 }
 
 function detailOf({ enabled, mapsUrl }: Restaurant): string {
-  if (!enabled) return mapsUrl ? 'Off, with a map link' : 'Off'
-  return mapsUrl ? 'With a map link' : 'No map link'
+  return `${mapsUrl ? 'With a map link' : 'No map link'}${enabled ? '' : ', off'}`
 }

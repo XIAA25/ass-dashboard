@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { authKeys, resetPassword, useMe } from '../api/auth'
 import { toUserMessage } from '../api/errors'
 import { NewPasswordFields } from '../components/NewPasswordFields'
-import { Button, ErrorMessage, TextField } from '../components/ui'
+import { Button, ErrorMessage, QuietLink, TextField } from '../components/ui'
 import { AuthLayout } from './AuthLayout'
 
 /** A player who forgot their password sets a new one with the code the admin gave them (DESIGN.md, Passwords). */
@@ -37,8 +37,8 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Forgot your password?">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <AuthLayout title="Forgot your password?" links={<QuietLink to="/login">Back to log in</QuietLink>}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
         <p className="text-[15px] text-fg-muted">
           Ask the admin for a reset code, then choose a new password here.
         </p>
@@ -72,11 +72,6 @@ export function ForgotPasswordPage() {
         <Button type="submit" disabled={submitting || newPassword !== repeated}>
           {submitting ? 'Saving…' : 'Save and log in'}
         </Button>
-        <p className="text-center text-[13px] text-fg-subtle">
-          <Link to="/login" className="font-medium text-secondary-ink hover:underline">
-            Back to log in
-          </Link>
-        </p>
       </form>
     </AuthLayout>
   )

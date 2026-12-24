@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { counted } from '../achievements/words'
 import { toUserMessage } from '../api/errors'
 import { useRarities } from '../api/gacha'
-import { Button, ErrorMessage, ListRow, Page, RarityLabel, Section, Spinner } from '../components/ui'
+import { Button, ErrorMessage, List, ListRow, Page, QuietLink, RarityLabel, Spinner } from '../components/ui'
 import { percentText } from '../gacha/chances'
-import { ItemFormSheet } from './ItemFormSheet'
+import { EditItemPopup } from './EditItemPopup'
 
 /**
- * The admin's items (DESIGN.md, Manage items). The admin plays too, so this page shows the rarities with only their
+ * The admin's items (DESIGN.md, Lists to manage). The admin plays too, so this page shows the rarities with only their
  * numbers; the items are on each rarity's own page.
  */
 export function AdminItemsPage() {
@@ -15,48 +16,44 @@ export function AdminItemsPage() {
   const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
   const list = rarities.data ?? []
-  const total = list.reduce((sum, rarity) => sum + rarity.items, 0)
 
   return (
     <Page
-      title="Manage items"
-      detail="What players collect. Open a rarity to see its items."
+      title="Items"
       action={
-        <>
-          <Button variant="text" onClick={() => navigate('/admin/items/rarities')}>
-            Change the rarities
-          </Button>
-          <Button variant="text" disabled={list.length === 0} onClick={() => setAdding(true)}>
-            Add an item
-          </Button>
-        </>
+        <Button variant="add" disabled={list.length === 0} onClick={() => setAdding(true)}>
+          Add an item
+        </Button>
       }
     >
       {rarities.isPending && <Spinner label="Loading the rarities…" />}
       {rarities.error && <ErrorMessage>{toUserMessage(rarities.error)}</ErrorMessage>}
       {list.length > 0 && (
-        <Section>
-          <ul aria-label="Rarities" className="flex flex-col divide-y divide-border">
+        <div>
+          <List label="Rarities">
             {list.map((rarity) => (
               <ListRow
                 key={rarity.id}
                 title={<RarityLabel rarity={rarity} />}
-                detail={`${countOf(rarity.items)} · ${percentText(rarity.pullChance)}% of pulls`}
+                value={
+                  <span className="flex gap-3 tabular-nums">
+                    {counted(rarity.items, 'item', 'items')}
+                    <span className="w-14 text-right">{percentText(rarity.pullChance)}%</span>
+                  </span>
+                }
+                arrow={false}
                 onSelect={() => navigate(`/admin/items/${rarity.id}`)}
               />
             ))}
-          </ul>
-          <p className="border-t border-border pt-3 text-[13px] text-fg-muted">{countOf(total)} in total</p>
-        </Section>
+          </List>
+          <div className="mt-2">
+            <QuietLink to="/admin/items/rarities">Change the rarities</QuietLink>
+          </div>
+        </div>
       )}
       {adding && (
-        <ItemFormSheet item={null} rarities={list} rarityId={list[0].id} onClose={() => setAdding(false)} />
+        <EditItemPopup item={null} rarities={list} rarityId={list[0].id} onClose={() => setAdding(false)} />
       )}
     </Page>
   )
-}
-
-function countOf(items: number): string {
-  if (items === 0) return 'No items'
-  return `${items.toLocaleString()} ${items === 1 ? 'item' : 'items'}`
 }
