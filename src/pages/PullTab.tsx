@@ -22,7 +22,7 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
   const [createdName, setCreatedName] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<PullOutcome | null>(null)
 
-  const { freePulls, pullPrice, maxWaitingCreations, rarities } = gacha
+  const { freePulls, bonusPercent, pullPrice, maxWaitingCreations, rarities } = gacha
   const affordable = affordablePulls(gacha)
   const creatingRarity = rarities.find((rarity) => rarity.id === creatingRarityId)
   const waiting = rarities.reduce((sum, rarity) => sum + rarity.waitingCreations, 0)
@@ -72,6 +72,11 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
             <p className="text-[13px] font-medium text-secondary-ink">
               You have {counted(freePulls, 'free pull', 'free pulls')}.{' '}
               {freePulls === 1 ? 'It is' : 'They are'} used first.
+            </p>
+          )}
+          {bonusPercent > 0 && (
+            <p className="text-[13px] font-medium text-secondary-ink">
+              Your duplicates pay {bonusPercent.toLocaleString()}% more, thanks to your prestiges.
             </p>
           )}
         </div>

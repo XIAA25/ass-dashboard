@@ -3,8 +3,9 @@
 //   BASE_URL=http://localhost:8081 npm run e2e:prestige      (a test stack)
 //
 // An achievement that resets, the settings with their warning, a player who gets there with real cycles, prestiges and
-// starts over, and "times prestiged". It starts an event and ends it, so it refuses to run while one is running
-// (ALLOW_ENDING_SESSION=1 overrides on a test stack). It switches off what it made and puts the settings back.
+// starts over, "times prestiged", and what a duplicate pays after it. It starts an event and ends it, so it refuses to run while one is running
+// (ALLOW_ENDING_SESSION=1 overrides on a test stack). It switches off or deletes what it made and puts the settings and
+// rarities back.
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
@@ -26,6 +27,14 @@ const games = [`p-game-${RUN}`, `q-game-${RUN}`]
 const SETTINGS = `${BASE}/api/admin/settings/achievements`
 let startedSession = false
 let settingsBefore = null
+let raritiesBefore = null
+let itemId = null
+const RARITIES = `${BASE}/api/admin/gacha/rarities`
+
+async function saveRarities(rarities) {
+  const response = await adminApi.put(RARITIES, { data: { rarities } })
+  if (!response.ok()) throw new Error(`saving the rarities: ${response.status()} ${await response.text()}`)
+}
 
 const stored = async (name) =>
   (await (await adminApi.get(`${BASE}/api/admin/achievements`)).json()).find((rule) => rule.name === name)
@@ -230,7 +239,45 @@ try {
   await row.waitFor()
   await playerPage.screenshot({ path: join(OUT, 'desktop-light.png') })
 
-  // 6. Fixed once somebody has it.
+  // 6. The bonus on duplicates, in the gacha. The first rarity gets every pull, so the second one is a duplicate.
+  raritiesBefore = await (await adminApi.get(RARITIES)).json()
+  const common = raritiesBefore[0]
+  await saveRarities(
+    raritiesBefore.map((rarity) => ({
+      ...rarity,
+      pullChance: rarity.id === common.id ? 10_000 : 0,
+      maxCreationChance: 0,
+      duplicateCoins: 5,
+    })),
+  )
+  const item = await adminApi.post(`${BASE}/api/admin/gacha/items`, {
+    multipart: {
+      name: `Twice ${RUN}`,
+      description: 'Found twice.',
+      rarityId: String(common.id),
+      image: { name: 'item.png', mimeType: 'image/png', buffer: await page.screenshot() },
+    },
+  })
+  if (!item.ok()) throw new Error(`adding the item: ${item.status()} ${await item.text()}`)
+  itemId = (await item.json()).id
+  const { pullPrice } = await (await adminApi.get(`${BASE}/api/admin/settings/gacha`)).json()
+  const { id: playerId } = await (await playerApi.get(`${BASE}/api/users/me`)).json()
+  // Whole prices, so only a duplicate can leave decimals.
+  await post(adminApi, `/admin/users/${playerId}/coins`, { amount: 3 * pullPrice })
+  let sold
+  for (let attempt = 0; attempt < 3 && !sold; attempt++) {
+    const outcome = await (await post(playerApi, '/gacha/pulls', { count: 1 })).json()
+    sold = outcome.pulls.find((pull) => pull.kind === 'DUPLICATE')
+  }
+  check('after one prestige a duplicate of 5 pays 5.05', sold?.coins === 5.05, JSON.stringify(sold))
+  await playerPage.setViewportSize({ width: 390, height: 844 })
+  await playerPage.goto(`${BASE}/gacha`)
+  await playerPage.getByText('Your duplicates pay 1% more, thanks to your prestiges.').waitFor()
+  const wallet = await main.innerText()
+  check('the balance shows its decimals', /You have [\d,]+\.05 /.test(wallet), wallet)
+  await playerPage.screenshot({ path: join(OUT, 'phone-gacha-bonus-light.png') })
+
+  // 7. Fixed once somebody has it.
   await page.goto(`${BASE}/admin/achievements`)
   await line.getByRole('button').click()
   const edit = page.getByRole('dialog', { name: `Edit ${regular}` })
@@ -249,6 +296,8 @@ try {
   }
 } finally {
   if (startedSession) await adminApi.post(`${BASE}/api/admin/sessions/end`)
+  if (itemId) await adminApi.delete(`${BASE}/api/admin/gacha/items/${itemId}`)
+  if (raritiesBefore) await saveRarities(raritiesBefore)
   if (settingsBefore) await adminApi.put(SETTINGS, { data: settingsBefore })
   for (const name of [regular, reborn]) {
     const rule = await stored(name).catch(() => undefined)

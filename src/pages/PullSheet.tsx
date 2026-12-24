@@ -3,6 +3,7 @@ import { counted } from '../achievements/words'
 import type { Pull, PullOutcome, RarityProgress } from '../api/types'
 import { Button, PullBuildUp, RarityFrame, RarityLabel, Sheet } from '../components/ui'
 import { recapOf, STAGE_MS, stagesOf, type RarityRecap } from '../gacha/pulls'
+import { formatCoins } from '../lib/coins'
 
 /** How long a result stays before the next pull starts by itself. A duplicate is less interesting. */
 const RESULT_MS = { NEW_ITEM: 2500, CREATION: 2500, DUPLICATE: 1300 }
@@ -137,7 +138,7 @@ function Result({
         {pull.kind === 'CREATION' && `You may add a new ${rarity.name} item to the gacha, now or later.`}
         {pull.kind === 'NEW_ITEM' && pull.item?.description}
         {pull.kind === 'DUPLICATE' &&
-          `You already have it: sold for ${pull.coins.toLocaleString()} ${currencyName}.`}
+          `You already have it: sold for ${formatCoins(pull.coins)} ${currencyName}.`}
       </p>
       {pull.item?.author && <p className="text-[13px] text-fg-subtle">Created by {pull.item.author}</p>}
       {pull.kind === 'NEW_ITEM' && <p className="text-[13px] font-semibold text-secondary-ink">New!</p>}
@@ -211,7 +212,7 @@ function RecapSheet({
         {duplicates > 0 && (
           <p className="text-[13px] text-fg-muted">
             {counted(duplicates, 'duplicate', 'duplicates')} sold for{' '}
-            {sum((recap) => recap.coins).toLocaleString()} {currencyName}.
+            {formatCoins(sum((recap) => recap.coins))} {currencyName}.
           </p>
         )}
       </div>

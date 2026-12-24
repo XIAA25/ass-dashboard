@@ -1587,12 +1587,26 @@ export interface components {
              * @description 1-1000
              */
             maxWaitingCreations: number;
+            /**
+             * Format: int32
+             * @description 0-100
+             */
+            prestigeBonusPercent: number;
+            /**
+             * Format: int32
+             * @description 0-1000
+             */
+            maxBonusPrestiges: number;
         };
         GachaSettingsDto: {
             /** Format: int32 */
             pullPrice?: number;
             /** Format: int32 */
             maxWaitingCreations?: number;
+            /** Format: int32 */
+            prestigeBonusPercent?: number;
+            /** Format: int32 */
+            maxBonusPrestiges?: number;
             /** Format: double */
             averageDuplicateReturn?: number;
         };
@@ -1897,10 +1911,11 @@ export interface components {
             count: number;
         };
         PlayerGachaDto: {
-            /** Format: int64 */
             balance?: number;
             /** Format: int32 */
             freePulls?: number;
+            /** Format: int32 */
+            bonusPercent?: number;
             /** Format: int32 */
             pullPrice?: number;
             /** Format: int32 */
@@ -1913,7 +1928,6 @@ export interface components {
             /** Format: int64 */
             rarityId?: number;
             item?: components["schemas"]["PulledItemDto"];
-            /** Format: int32 */
             coins?: number;
         };
         PullOutcomeDto: {
@@ -2168,7 +2182,6 @@ export interface components {
             levels?: components["schemas"]["AchievementLevelProgressDto"][];
         };
         PlayerAchievementsDto: {
-            /** Format: int64 */
             balance?: number;
             prestige?: components["schemas"]["PrestigeProgressDto"];
             achievements?: components["schemas"]["AchievementProgressDto"][];

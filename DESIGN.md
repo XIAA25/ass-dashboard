@@ -181,7 +181,8 @@ The title with the player's balance under it, then `TabLinks`: "Pull" and "My it
 tabs, like on Achievements.
 
 **Pull**: one card with the price and three ways to pull: once (primary), a number the player types, and "Pull as many as I
-can". Every button says what it costs ("for free" when free pulls cover it), and is disabled when the player can't afford it, with one line saying so. A second
+can". Every button says what it costs ("for free" when free pulls cover it), and is disabled when the player can't afford it, with one line saying so. After a prestige, a line in `secondary-ink` says how much more
+their duplicates pay. A second
 card counts the **waiting creations** per rarity, the rarest first, each with a "Create an item" button (outlined). With too many of them, a `warning-soft` line says why
 all buttons are disabled.
 
@@ -223,8 +224,8 @@ date or name, each both ways. By rarity, the grid is split into one section per 
 for a rarity they have nothing of. An item opens a sheet with its image large, its rarity and its description. Nothing
 says which items they miss.
 
-In Settings, the Gacha card says what a pull pays back on average to a player who has every item, and warns
-(`warning-soft`) from the price on.
+In Settings, the Gacha card says what a pull pays back on average to a player who has every item, without and with the
+highest prestige bonus, and warns (`warning-soft`) when the higher of the two reaches the price. It follows what is typed.
 
 ### Passwords
 
