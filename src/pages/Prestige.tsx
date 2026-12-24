@@ -4,7 +4,7 @@ import { achievementKeys, prestige } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import { useMyGacha } from '../api/gacha'
 import type { PrestigeProgress } from '../api/types'
-import { Button, Popup, ProgressRing, Question } from '../components/ui'
+import { Button, ErrorMessage, Popup, ProgressRing, Question } from '../components/ui'
 
 /** How far the player is towards a prestige, and the button to do it (DESIGN.md, Achievements). It asks first. */
 export function Prestige({ progress, currencyName }: { progress: PrestigeProgress; currencyName: string }) {
@@ -78,7 +78,7 @@ export function Prestige({ progress, currencyName }: { progress: PrestigeProgres
           confirm="Prestige"
           cancel="Not yet"
           busy={busy}
-          error={error === null ? undefined : toUserMessage(error)}
+          error={error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
           onConfirm={() => void handlePrestige()}
           onCancel={close}
         >

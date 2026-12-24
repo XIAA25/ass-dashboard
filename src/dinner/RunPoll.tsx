@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { dinnerPollAction, setDinnerHidden, type DinnerPollAction } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { DinnerPoll } from '../api/types'
-import { Button, Section, ErrorMessage, Sheet } from '../components/ui'
+import { Button, ErrorMessage, Question, Section } from '../components/ui'
 import { useDinnerAction } from './useDinnerAction'
 
 const QUESTIONS: Record<DinnerPollAction, { title: string; text: string; yes: string }> = {
@@ -23,8 +23,14 @@ const QUESTIONS: Record<DinnerPollAction, { title: string; text: string; yes: st
   },
 }
 
+const ACTION_WORDS: Record<DinnerPollAction, string> = {
+  start: 'Start a dinner poll',
+  'close-voting': 'End voting now',
+  'close-ordering': 'End ordering now',
+}
+
 /** The admin runs the poll from here. */
-export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
+export function RunPoll({ poll }: { poll: DinnerPoll | null }) {
   // Asked first: starting sends messages, and an ended phase cannot be opened again.
   const [asking, setAsking] = useState<DinnerPollAction | null>(null)
   const { run, busy, error } = useDinnerAction()
@@ -32,28 +38,28 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
     poll?.phase === 'VOTING' ? 'close-voting' : poll?.phase === 'ORDERING' ? 'close-ordering' : 'start'
 
   return (
-    <Section className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-medium">Run the poll</h2>
-        <p className="text-[13px] text-fg-muted">
-          {poll?.hidden
-            ? 'Hidden: players don’t see this poll and nobody can answer.'
-            : next === 'start'
-              ? 'People vote for a restaurant, then order from the best two.'
-              : 'Each part ends by itself when its time is up.'}
-        </p>
-      </div>
-      {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-      <div className="flex flex-wrap gap-x-6">
-        {next === 'start' ? (
-          <Button disabled={busy} onClick={() => setAsking('start')}>
-            Start a dinner poll
-          </Button>
-        ) : (
-          <Button variant="text" disabled={busy} onClick={() => setAsking(next)}>
-            {next === 'close-voting' ? 'End voting now' : 'End ordering now'}
-          </Button>
-        )}
+    <Section title="Run the poll">
+      <p className="text-[15px] text-fg-muted">
+        {poll?.hidden
+          ? 'Hidden: players don’t see this poll and nobody can answer.'
+          : next === 'start'
+            ? 'People vote for a restaurant, then order from the best two.'
+            : 'Each part ends by itself when its time is up.'}
+      </p>
+      {error !== null && (
+        <div className="mt-4">
+          <ErrorMessage>{toUserMessage(error)}</ErrorMessage>
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-2">
+        {/* Outlined only when there is nothing to vote on: a page has one such button. */}
+        <Button
+          variant={next === 'start' ? 'primary' : 'text'}
+          disabled={busy}
+          onClick={() => setAsking(next)}
+        >
+          {ACTION_WORDS[next]}
+        </Button>
         {poll && (
           <Button
             variant="text"
@@ -65,27 +71,17 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
         )}
       </div>
       {asking && (
-        <Sheet
+        <Question
           title={QUESTIONS[asking].title}
-          onClose={() => setAsking(null)}
-          footer={
-            <>
-              <Button
-                onClick={() => {
-                  setAsking(null)
-                  void run(() => dinnerPollAction(asking))
-                }}
-              >
-                {QUESTIONS[asking].yes}
-              </Button>
-              <Button variant="text" onClick={() => setAsking(null)}>
-                Cancel
-              </Button>
-            </>
-          }
+          confirm={QUESTIONS[asking].yes}
+          onConfirm={() => {
+            setAsking(null)
+            void run(() => dinnerPollAction(asking))
+          }}
+          onCancel={() => setAsking(null)}
         >
-          <p className="pb-2 text-[15px] text-fg-muted">{QUESTIONS[asking].text}</p>
-        </Sheet>
+          {QUESTIONS[asking].text}
+        </Question>
       )}
     </Section>
   )

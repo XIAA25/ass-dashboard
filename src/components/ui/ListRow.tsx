@@ -24,6 +24,7 @@ export function ListRow({
   to,
   onSelect,
   trailing,
+  arrow = !trailing,
 }: {
   title: ReactNode
   detail?: string
@@ -37,6 +38,8 @@ export function ListRow({
   /** or opens something here. */
   onSelect?: () => void
   trailing?: ReactNode
+  /** Whether an arrow says that it opens. */
+  arrow?: boolean
 }) {
   const content = (
     <>
@@ -50,7 +53,7 @@ export function ListRow({
         {detail && <span className="text-[13px] text-fg-subtle">{detail}</span>}
       </span>
       {value && <span className="shrink-0 text-sm text-fg-subtle">{value}</span>}
-      {!trailing && <ChevronRightIcon size={14} className="shrink-0 text-fg-subtle" />}
+      {arrow && <ChevronRightIcon size={14} className="shrink-0 text-fg-subtle" />}
     </>
   )
   const area =

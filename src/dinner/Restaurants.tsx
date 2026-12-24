@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { dinnerKeys, updateRestaurant, useRestaurants } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { Restaurant } from '../api/types'
-import { Button, Section, ErrorMessage, ListRow, Spinner, Switch } from '../components/ui'
-import { RestaurantFormSheet } from './RestaurantFormSheet'
+import { Button, ErrorMessage, List, ListRow, Section, Spinner, Switch } from '../components/ui'
+import { RestaurantPopup } from './RestaurantPopup'
 
 /** The admin's restaurants. There is no delete: past dinners refer to them, so they are only switched off. */
-export function RestaurantsCard() {
+export function Restaurants() {
   const restaurants = useRestaurants()
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState<number | 'new' | null>(null)
@@ -30,18 +30,14 @@ export function RestaurantsCard() {
   }
 
   return (
-    <Section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <h2 className="text-lg font-medium">Restaurants</h2>
-          <p className="text-[13px] text-fg-muted">
-            The next poll has the ones that are on. A poll that has started keeps its own.
-          </p>
-        </div>
-        <Button variant="text" onClick={() => setEditing('new')}>
+    <Section
+      title="Restaurants"
+      control={
+        <Button variant="add" onClick={() => setEditing('new')}>
           Add a restaurant
         </Button>
-      </div>
+      }
+    >
       {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
       {restaurants.isPending ? (
         <Spinner />
@@ -50,12 +46,12 @@ export function RestaurantsCard() {
       ) : list.length === 0 ? (
         <p className="text-[15px] text-fg-subtle">No restaurants yet. Add the first one.</p>
       ) : (
-        <ul aria-label="Restaurants" className="-mb-2 flex flex-col divide-y divide-border">
+        <List label="Restaurants">
           {list.map((restaurant) => (
             <ListRow
               key={restaurant.id}
               title={restaurant.name}
-              detail={`${restaurant.enabled ? '' : 'Off · '}${restaurant.mapsUrl ? 'With a map link' : 'No map link'}`}
+              detail={detailOf(restaurant)}
               muted={!restaurant.enabled}
               onSelect={() => setEditing(restaurant.id)}
               trailing={
@@ -68,11 +64,19 @@ export function RestaurantsCard() {
               }
             />
           ))}
-        </ul>
+        </List>
       )}
       {(editing === 'new' || edited) && (
-        <RestaurantFormSheet restaurant={edited} onClose={() => setEditing(null)} />
+        <RestaurantPopup restaurant={edited} onClose={() => setEditing(null)} />
       )}
+      <p className="mt-3 text-[13px] text-fg-subtle">
+        The next poll has the ones that are on. A poll that has started keeps its own.
+      </p>
     </Section>
   )
+}
+
+function detailOf({ enabled, mapsUrl }: Restaurant): string {
+  if (!enabled) return mapsUrl ? 'Off, with a map link' : 'Off'
+  return mapsUrl ? 'With a map link' : 'No map link'
 }

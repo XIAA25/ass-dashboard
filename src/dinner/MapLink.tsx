@@ -6,7 +6,7 @@ export function MapLink({ name, url }: { name: string; url: string }) {
       target="_blank"
       rel="noreferrer"
       aria-label={`${name} on the map`}
-      className="inline-flex h-11 shrink-0 items-center rounded-md px-2 text-[13px] font-medium text-secondary-ink hover:underline"
+      className="inline-flex h-11 shrink-0 items-center rounded-md text-sm text-fg-subtle hover:text-fg"
     >
       Map
     </a>

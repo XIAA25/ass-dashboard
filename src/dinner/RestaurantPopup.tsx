@@ -3,11 +3,9 @@ import { useState, type FormEvent } from 'react'
 import { createRestaurant, dinnerKeys, updateRestaurant } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { Restaurant } from '../api/types'
-import { Button, ErrorMessage, Sheet, TextField } from '../components/ui'
+import { Button, ErrorMessage, Popup, TextField } from '../components/ui'
 
-const FORM_ID = 'restaurant-form'
-
-export function RestaurantFormSheet({
+export function RestaurantPopup({
   restaurant,
   onClose,
 }: {
@@ -29,7 +27,7 @@ export function RestaurantFormSheet({
     try {
       if (restaurant) await updateRestaurant({ ...restaurant, ...fields })
       else await createRestaurant(fields)
-      // Awaited, so the list already shows the change when the sheet closes. The poll shows names too.
+      // Awaited, so the list already shows the change when the popup closes. The poll shows names too.
       void queryClient.invalidateQueries({ queryKey: dinnerKeys.current })
       await queryClient.invalidateQueries({ queryKey: dinnerKeys.restaurants })
       onClose()
@@ -40,19 +38,8 @@ export function RestaurantFormSheet({
   }
 
   return (
-    <Sheet
-      title={restaurant ? `Edit ${restaurant.name}` : 'Add a restaurant'}
-      onClose={onClose}
-      footer={
-        <>
-          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} disabled={busy || name.trim() === ''}>
-            {restaurant ? 'Save changes' : 'Add the restaurant'}
-          </Button>
-        </>
-      }
-    >
-      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-5 pb-2">
+    <Popup title={restaurant ? `Edit ${restaurant.name}` : 'Add a restaurant'} onClose={onClose}>
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
         <TextField
           id="restaurant-name"
           label="Name"
@@ -73,7 +60,11 @@ export function RestaurantFormSheet({
           autoComplete="off"
           onChange={(event) => setMapsUrl(event.target.value)}
         />
+        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+        <Button type="submit" disabled={busy || name.trim() === ''}>
+          {restaurant ? 'Save changes' : 'Add the restaurant'}
+        </Button>
       </form>
-    </Sheet>
+    </Popup>
   )
 }
