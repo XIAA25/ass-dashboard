@@ -15,6 +15,7 @@ export const DEFAULT_BRANDING: Branding = {
   primaryColor: '#2563eb',
   secondaryColor: '#5b4bff',
   currencyName: 'coins',
+  playerAddress: null,
   logoUrl: null,
 }
 
@@ -52,6 +53,7 @@ export function rememberedBranding(): Branding {
           : DEFAULT_BRANDING.secondaryColor,
         currencyName:
           typeof stored.currencyName === 'string' ? stored.currencyName : DEFAULT_BRANDING.currencyName,
+        playerAddress: typeof stored.playerAddress === 'string' ? stored.playerAddress : null,
         logoUrl: typeof stored.logoUrl === 'string' ? stored.logoUrl : null,
       }
     }

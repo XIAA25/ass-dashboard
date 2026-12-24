@@ -27,6 +27,11 @@ export function updateBranding(
   })
 }
 
+/** Where players open the dashboard, for the QR code; empty removes it. */
+export function updatePlayerAddress(playerAddress: string): Promise<Branding> {
+  return apiJson<Branding>('/admin/branding/player-address', { method: 'PUT', json: { playerAddress } })
+}
+
 export function uploadLogo(file: File): Promise<Branding> {
   const formData = new FormData()
   formData.append('file', file)

@@ -269,6 +269,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/branding/player-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set where players open the dashboard, for the QR code; empty removes it */
+        put: operations["setPlayerAddress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/branding/logo": {
         parameters: {
             query?: never;
@@ -1793,8 +1810,17 @@ export interface components {
              * @example XIAA-dollars
              */
             currencyName?: string;
+            /** @example http://192.168.1.20 */
+            playerAddress?: string;
             /** @example /api/images/12 */
             logoUrl?: string;
+        };
+        UpdatePlayerAddressRequestDto: {
+            /**
+             * @description Where players open the dashboard
+             * @example http://192.168.1.20
+             */
+            playerAddress?: string;
         };
         UpdateActivityRequestDto: {
             /**
@@ -2877,6 +2903,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateBrandingRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BrandingDto"];
+                };
+            };
+        };
+    };
+    setPlayerAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlayerAddressRequestDto"];
             };
         };
         responses: {
