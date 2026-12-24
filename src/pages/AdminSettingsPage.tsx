@@ -7,6 +7,7 @@ import { settingsKeys, updateQueueSettings, useQueueSettings } from '../api/sett
 import type { QueueSettings } from '../api/types'
 import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
+import { BackupCard } from './BackupCard'
 import { DinnerSettingsCard } from './DinnerSettingsCard'
 import { GachaSettingsCard } from './GachaSettingsCard'
 import { PlayerAddressCard } from './PlayerAddressCard'
@@ -49,6 +50,7 @@ export function AdminSettingsPage() {
       <PrestigeSettingsCard />
       <GachaSettingsCard />
       <PlayerAddressCard />
+      <BackupCard />
     </div>
   )
 }

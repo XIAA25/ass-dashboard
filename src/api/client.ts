@@ -87,6 +87,12 @@ export async function apiJson<T>(path: string, options?: RequestOptions): Promis
   return (await response.json()) as T
 }
 
+/** A request whose response is a file. */
+export async function apiBlob(path: string, options?: RequestOptions): Promise<Blob> {
+  const response = await request(path, options)
+  return response.blob()
+}
+
 /** A request whose response body is not needed (for example the backend's 204s). */
 export async function apiVoid(path: string, options?: RequestOptions): Promise<void> {
   await request(path, options)

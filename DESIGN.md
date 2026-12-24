@@ -126,7 +126,8 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
 with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
-groups its fields by feature, one card each ("Queue", "Dinner", "Prestige", "Gacha", "Join by QR code"); each field's hint says what it does and its range.
+groups its fields by feature, one card each ("Queue", "Dinner", "Prestige", "Gacha", "Join by QR code"); each field's hint says what it does and its range. The last card,
+"Backup", has no fields: what is in the file, a `warning-soft` box saying to keep it private, and one button.
 
 Activities is a list to manage, not a form: the title with "Add an activity" beside it, then one card with a
 `ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
