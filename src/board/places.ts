@@ -63,11 +63,11 @@ export function mainPlace(places: Place[]): Place | null {
 export function actionFor(place: Place | null): {
   action: 'join' | 'leave' | 'accept' | 'done'
   label: string
-  variant: 'primary' | 'secondary'
+  variant: 'primary' | 'text'
 } {
   switch (place?.kind) {
     case 'waiting':
-      return { action: 'leave', label: 'Leave the queue', variant: 'secondary' }
+      return { action: 'leave', label: 'Leave the queue', variant: 'text' }
     case 'offered':
       return { action: 'accept', label: 'Accept my turn', variant: 'primary' }
     case 'playing':

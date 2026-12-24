@@ -45,7 +45,7 @@ export function PlayerAdminActions({
             {playing ? 'End their play' : 'Remove'}
           </Button>
           {/* The focus goes to the harmless choice: the button that had it is gone. */}
-          <Button variant="ghost" autoFocus onClick={() => setConfirming(false)}>
+          <Button variant="text" autoFocus onClick={() => setConfirming(false)}>
             Cancel
           </Button>
         </div>
@@ -60,12 +60,12 @@ export function PlayerAdminActions({
     <div key="actions" role="group" aria-label={`Admin actions for ${name}`} className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-x-6">
         {place.kind === 'waiting' && !place.player.prioritized && (
-          <Button variant="secondary" disabled={disabled} onClick={() => onAction('prioritize')}>
+          <Button variant="text" disabled={disabled} onClick={() => onAction('prioritize')}>
             Put first
           </Button>
         )}
         {canPlay && (
-          <Button variant="secondary" disabled={disabled} onClick={() => onAction('set-playing')}>
+          <Button variant="text" disabled={disabled} onClick={() => onAction('set-playing')}>
             Set playing
           </Button>
         )}

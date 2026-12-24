@@ -161,7 +161,7 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
           })}
         </ol>
         {drafts.length < MAX_RARITIES && (
-          <Button variant="secondary" onClick={add}>
+          <Button variant="text" onClick={add}>
             Add a rarity
           </Button>
         )}

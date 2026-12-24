@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes 
 
 /** A line under the value, no box: 16 px text, or iPhones zoom in on it. */
 const CONTROL =
-  'h-11 w-full rounded-none border-0 border-b border-border-strong bg-transparent px-0 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:shadow-[0_1px_0_var(--brand-secondary)] disabled:cursor-not-allowed disabled:border-border disabled:text-fg-subtle'
+  'h-10 w-full rounded-none border-0 border-b border-border-strong bg-transparent px-0 text-base sm:text-[15px] text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:shadow-[0_1px_0_var(--brand-secondary)] disabled:cursor-not-allowed disabled:border-border disabled:text-fg-subtle'
 
 export function TextField({
   label,

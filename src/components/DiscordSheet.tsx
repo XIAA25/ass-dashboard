@@ -55,7 +55,7 @@ export function DiscordSheet({
             {savedId ? 'Save' : 'Turn on'}
           </Button>
           {savedId && (
-            <Button variant="ghost" disabled={busy} onClick={() => void save(null)}>
+            <Button variant="text" disabled={busy} onClick={() => void save(null)}>
               Turn off
             </Button>
           )}

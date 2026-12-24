@@ -74,7 +74,7 @@ export function QueueSheet({
             {action.label}
           </Button>
           {admin && (
-            <Button variant="secondary" disabled={!open || busy} onClick={admin.onAdd}>
+            <Button variant="text" disabled={!open || busy} onClick={admin.onAdd}>
               Add a player
             </Button>
           )}

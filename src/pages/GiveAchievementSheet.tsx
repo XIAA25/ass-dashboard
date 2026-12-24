@@ -102,7 +102,7 @@ function ConfirmSheet({
           <Button disabled={busy} onClick={() => void handleGive()}>
             Give it
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={onBack}>
+          <Button variant="text" disabled={busy} onClick={onBack}>
             Choose someone else
           </Button>
         </>

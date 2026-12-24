@@ -53,7 +53,7 @@ export function LoginPage() {
           required
         />
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button wide type="submit" disabled={submitting}>
+        <Button type="submit" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
         </Button>
         <p className="text-center text-[13px]">

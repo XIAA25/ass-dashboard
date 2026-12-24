@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
 
-const TRACK = 'flex gap-6 overflow-x-auto'
+const TRACK = 'flex gap-5 overflow-x-auto [scrollbar-width:none]'
 
 function tabStyle(current: boolean): string {
-  return `inline-flex h-11 shrink-0 items-center border-b text-sm transition-colors ${
-    current ? 'border-fg text-fg' : 'border-transparent text-fg-subtle hover:text-fg'
+  return `inline-flex h-11 shrink-0 items-center text-sm transition-colors ${
+    current ? 'text-fg' : 'text-fg-subtle hover:text-fg'
   }`
 }
 
@@ -33,7 +33,7 @@ export function TabLinks({
   )
 }
 
-/** The same inside a sheet, which has no address of its own. */
+/** The same inside a popup, which has no address of its own. */
 export function TabButtons<Value extends string>({
   label,
   tabs,

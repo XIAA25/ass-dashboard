@@ -63,7 +63,7 @@ export function PlayerPickerSheet({
             Add to the queue
           </Button>
           <Button
-            variant="secondary"
+            variant="text"
             disabled={disabled || !pickedUser || !freeSeat}
             onClick={() => pickedUser && onAction('set-playing', pickedUser.id)}
           >

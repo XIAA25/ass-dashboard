@@ -69,7 +69,7 @@ export function ForgotPasswordPage() {
           onRepeatedChange={setRepeated}
         />
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button wide type="submit" disabled={submitting || newPassword !== repeated}>
+        <Button type="submit" disabled={submitting || newPassword !== repeated}>
           {submitting ? 'Saving…' : 'Save and log in'}
         </Button>
         <p className="text-center text-[13px] text-fg-subtle">

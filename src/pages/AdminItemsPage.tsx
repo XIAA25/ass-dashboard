@@ -23,10 +23,10 @@ export function AdminItemsPage() {
       detail="What players collect. Open a rarity to see its items."
       action={
         <>
-          <Button variant="ghost" onClick={() => navigate('/admin/items/rarities')}>
+          <Button variant="text" onClick={() => navigate('/admin/items/rarities')}>
             Change the rarities
           </Button>
-          <Button variant="secondary" disabled={list.length === 0} onClick={() => setAdding(true)}>
+          <Button variant="text" disabled={list.length === 0} onClick={() => setAdding(true)}>
             Add an item
           </Button>
         </>

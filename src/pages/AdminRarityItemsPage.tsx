@@ -24,7 +24,7 @@ export function AdminRarityItemsPage() {
       back={{ to: '/admin/items', label: 'All rarities' }}
       action={
         rarity && (
-          <Button variant="secondary" onClick={() => setEditing('new')}>
+          <Button variant="text" onClick={() => setEditing('new')}>
             Add an item
           </Button>
         )

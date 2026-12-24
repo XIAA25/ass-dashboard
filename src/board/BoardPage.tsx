@@ -166,7 +166,7 @@ export function BoardPage() {
               >
                 End my play
               </Button>
-              <Button variant="ghost" onClick={() => setConfirmDoneFor(null)}>
+              <Button variant="text" onClick={() => setConfirmDoneFor(null)}>
                 Keep playing
               </Button>
             </>

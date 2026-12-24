@@ -42,7 +42,7 @@ export function AdminAchievementsPage() {
       title="Manage achievements"
       detail="What players can unlock, and what it pays."
       action={
-        <Button variant="secondary" disabled={!activities.data} onClick={() => setEditing('new')}>
+        <Button variant="text" disabled={!activities.data} onClick={() => setEditing('new')}>
           Add an achievement
         </Button>
       }
@@ -69,7 +69,7 @@ export function AdminAchievementsPage() {
                     <>
                       {isGiven(rule.statistic) && rule.enabled && (
                         <Button
-                          variant="secondary"
+                          variant="text"
                           aria-label={`Give ${rule.name}`}
                           onClick={() => setGivingId(rule.id)}
                         >

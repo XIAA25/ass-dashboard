@@ -112,7 +112,7 @@ export function ActivityOrderSheet({
           <Button disabled={busy} onClick={() => void save(list.map((activity) => activity.id))}>
             Save my order
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={() => void save([])}>
+          <Button variant="text" disabled={busy} onClick={() => void save([])}>
             Back to alphabetical
           </Button>
         </>

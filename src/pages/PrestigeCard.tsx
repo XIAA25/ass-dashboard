@@ -76,7 +76,7 @@ export function PrestigeCard({
               <Button disabled={busy} onClick={() => void handlePrestige()}>
                 Prestige for {reward}
               </Button>
-              <Button variant="ghost" disabled={busy} onClick={close}>
+              <Button variant="text" disabled={busy} onClick={close}>
                 Not yet
               </Button>
             </>

@@ -82,7 +82,7 @@ export function OrderCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartic
           {saved !== null ? 'Change my order' : 'Send my order'}
         </Button>
         {!mine?.optedOut && (
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => void send(wantNoFood)}>
+          <Button type="button" variant="text" disabled={busy} onClick={() => void send(wantNoFood)}>
             I don’t want food
           </Button>
         )}

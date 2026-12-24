@@ -55,7 +55,7 @@ export function Notice({
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3 p-10 text-fg-subtle" role="status">
-      <span className="size-5 animate-spin rounded-full border-2 border-border-strong border-t-primary" />
+      <span className="size-5 animate-spin rounded-full border-2 border-border-strong border-t-fg-subtle" />
       <span className="text-[13px]">{label}</span>
     </div>
   )

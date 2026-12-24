@@ -38,7 +38,7 @@ export function RestaurantsCard() {
             The next poll has the ones that are on. A poll that has started keeps its own.
           </p>
         </div>
-        <Button variant="secondary" onClick={() => setEditing('new')}>
+        <Button variant="text" onClick={() => setEditing('new')}>
           Add a restaurant
         </Button>
       </div>

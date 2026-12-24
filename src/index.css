@@ -20,10 +20,12 @@
   --surface-2: #f5f5f7;
   --border: #ededf0;
   --border-strong: #d3d3da;
+  --outline: #c9c9d1;
   --fg: #1b1b1f;
   --fg-muted: #4f4f59;
   --fg-subtle: #6b6b76;
-  --shadow: 0 16px 48px -12px rgb(15 15 19 / 0.25);
+  --shadow: 0 24px 64px rgb(0 0 0 / 0.14);
+  --backdrop: rgb(0 0 0 / 0.24);
 }
 
 [data-theme='dark'] {
@@ -33,10 +35,12 @@
   --surface-2: #212126;
   --border: #26262c;
   --border-strong: #42424c;
+  --outline: #4a4a55;
   --fg: #ededf0;
   --fg-muted: #b9b9c2;
   --fg-subtle: #9494a0;
-  --shadow: 0 16px 48px -12px rgb(0 0 0 / 0.6);
+  --shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+  --backdrop: rgb(0 0 0 / 0.6);
 }
 
 :root {
@@ -53,6 +57,8 @@
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-outline: var(--outline);
+  --color-backdrop: var(--backdrop);
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
@@ -122,6 +128,17 @@
 }
 
 @layer components {
+  /* A number to type as large text (BigNumber): without the browser's own small arrows. */
+  .bare-number {
+    appearance: textfield;
+  }
+
+  .bare-number::-webkit-inner-spin-button,
+  .bare-number::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
   /* Section labels: "Playing", "Up next". */
   .label {
     font-size: 13px;
@@ -136,8 +153,8 @@
 
 @layer components {
   /*
-    A rarity's colour (--rarity, the admin's choice) with its effect: a label, or the border of an item's image. The
-    rainbow's own colours are the only fixed ones: it stands for "every colour", so it can't follow the brand.
+    A rarity's colour (--rarity, the admin's choice) with its effect, on its label. The rainbow's own colours are the
+    only fixed ones: it stands for "every colour", so it can't follow the brand.
   */
   .rarity {
     color: var(--on-rarity);
@@ -176,6 +193,44 @@
     );
     background-size: 200% 100%;
     animation: rarity-rainbow 5s linear infinite;
+  }
+
+  /*
+    The same effects around an item's image, which has no border (DESIGN.md, ItemImage): glow and rainbow are light
+    behind it, shine is a streak across it.
+  */
+  .item-image {
+    position: relative;
+    isolation: isolate;
+    border-radius: 12px;
+  }
+
+  .item-image[data-effect='GLOW'] {
+    box-shadow: 0 0 26px color-mix(in oklab, var(--rarity) 45%, transparent);
+    animation: item-glow 2.4s ease-in-out infinite;
+  }
+
+  .item-image[data-effect='SHINE']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    background-image: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 0.4) 50%, transparent 58%);
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    animation: rarity-shine 4s ease-in-out infinite;
+  }
+
+  .item-image[data-effect='RAINBOW']::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    border-radius: 15px;
+    filter: blur(9px);
+    background: conic-gradient(#ff9a9e, #ffd27a, #a8f0a0, #8fe3f5, #b9a7ff, #ff9de0, #ff9a9e);
+    animation: item-rainbow 6s linear infinite;
   }
 }
 
@@ -328,6 +383,18 @@
   }
 }
 
+@keyframes item-glow {
+  50% {
+    box-shadow: 0 0 12px color-mix(in oklab, var(--rarity) 25%, transparent);
+  }
+}
+
+@keyframes item-rainbow {
+  to {
+    filter: blur(9px) hue-rotate(1turn);
+  }
+}
+
 /* The colours are there twice, so one full width later it looks the same and starts over unseen. */
 @keyframes rarity-rainbow {
   to {
@@ -337,7 +404,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* Endless animations stop: shortened like the others, they would flicker. */
-  .rarity[data-effect] {
+  .rarity[data-effect],
+  .item-image[data-effect],
+  .item-image[data-effect]::before,
+  .item-image[data-effect]::after {
     animation: none !important;
   }
 

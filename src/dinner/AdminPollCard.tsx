@@ -50,13 +50,13 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
             Start a dinner poll
           </Button>
         ) : (
-          <Button variant="secondary" disabled={busy} onClick={() => setAsking(next)}>
+          <Button variant="text" disabled={busy} onClick={() => setAsking(next)}>
             {next === 'close-voting' ? 'End voting now' : 'End ordering now'}
           </Button>
         )}
         {poll && (
           <Button
-            variant="ghost"
+            variant="text"
             disabled={busy}
             onClick={() => void run(() => setDinnerHidden(!poll.hidden))}
           >
@@ -78,7 +78,7 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
               >
                 {QUESTIONS[asking].yes}
               </Button>
-              <Button variant="ghost" onClick={() => setAsking(null)}>
+              <Button variant="text" onClick={() => setAsking(null)}>
                 Cancel
               </Button>
             </>

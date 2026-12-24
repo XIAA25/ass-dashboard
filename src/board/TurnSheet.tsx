@@ -50,10 +50,10 @@ export function TurnSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button wide disabled={busy} onClick={() => onAccept(offer.activity.id)}>
+          <Button disabled={busy} onClick={() => onAccept(offer.activity.id)}>
             Accept my turn
           </Button>
-          <Button wide variant="secondary" disabled={busy} onClick={() => onSkip(offer.activity.id)}>
+          <Button variant="text" disabled={busy} onClick={() => onSkip(offer.activity.id)}>
             Skip this turn
           </Button>
         </>

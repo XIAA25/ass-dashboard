@@ -76,7 +76,7 @@ export function ItemFormSheet({
         footer={
           <>
             {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-            <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>
+            <Button variant="text" disabled={busy} onClick={() => setConfirming(false)}>
               Cancel
             </Button>
             <Button variant="danger" disabled={busy} onClick={() => void run(() => deleteItem(item.id))}>

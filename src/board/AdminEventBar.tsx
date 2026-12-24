@@ -64,7 +64,7 @@ export function AdminEventBar({ board }: { board: Board }) {
               Resume the queues
             </Button>
           ) : (
-            <Button variant="secondary" disabled={busy} onClick={() => void run(() => pauseAction('pause'))}>
+            <Button variant="text" disabled={busy} onClick={() => void run(() => pauseAction('pause'))}>
               Pause the queues
             </Button>
           ))}
@@ -90,7 +90,7 @@ export function AdminEventBar({ board }: { board: Board }) {
               >
                 End the event
               </Button>
-              <Button variant="ghost" onClick={() => setConfirmingEnd(false)}>
+              <Button variant="text" onClick={() => setConfirmingEnd(false)}>
                 Keep going
               </Button>
             </>

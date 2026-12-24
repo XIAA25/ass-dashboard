@@ -46,7 +46,7 @@ export function AchievementsPage() {
       action={
         me &&
         isAdmin(me) && (
-          <Button variant="ghost" onClick={() => navigate('/admin/achievements')}>
+          <Button variant="text" onClick={() => navigate('/admin/achievements')}>
             Manage
           </Button>
         )

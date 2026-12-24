@@ -311,7 +311,7 @@ export function AchievementFormSheet({
               </div>
             ))}
             {levels.length < MAX_LEVELS && (
-              <Button type="button" variant="secondary" onClick={() => setLevels([...levels, EMPTY_LEVEL])}>
+              <Button type="button" variant="text" onClick={() => setLevels([...levels, EMPTY_LEVEL])}>
                 Add a level
               </Button>
             )}

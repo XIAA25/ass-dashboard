@@ -75,7 +75,7 @@ export function AdminActivitiesPage() {
       title="Activities"
       detail="What people can queue for. Players see the ones that are on."
       action={
-        <Button variant="secondary" onClick={() => setEditing('new')}>
+        <Button variant="text" onClick={() => setEditing('new')}>
           Add an activity
         </Button>
       }
@@ -141,7 +141,7 @@ export function AdminActivitiesPage() {
               >
                 Switch it off
               </Button>
-              <Button variant="ghost" onClick={() => setConfirmingOff(null)}>
+              <Button variant="text" onClick={() => setConfirmingOff(null)}>
                 Keep it on
               </Button>
             </>

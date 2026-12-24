@@ -23,13 +23,13 @@ export function Switch({
     >
       <span
         aria-hidden="true"
-        className={`flex h-5 w-9 items-center rounded-full border transition-colors ${
-          checked ? 'border-primary bg-primary' : 'border-fg-subtle bg-surface-2'
+        className={`flex h-[18px] w-8 items-center rounded-full transition-colors ${
+          checked ? 'bg-primary' : 'bg-border-strong'
         }`}
       >
         <span
-          className={`size-3.5 rounded-full transition-transform ${
-            checked ? 'translate-x-[17px] bg-on-primary' : 'translate-x-[2px] bg-fg-subtle'
+          className={`size-3.5 rounded-full bg-white shadow-sm transition-transform ${
+            checked ? 'translate-x-4' : 'translate-x-0.5'
           }`}
         />
       </span>

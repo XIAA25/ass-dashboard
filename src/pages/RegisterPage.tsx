@@ -72,7 +72,7 @@ export function RegisterPage() {
           <span>Take part in the gacha and the achievements</span>
         </label>
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button wide type="submit" disabled={submitting}>
+        <Button type="submit" disabled={submitting}>
           {submitting ? 'Creating your account…' : 'Create account'}
         </Button>
         <p className="text-center text-[13px] text-fg-subtle">

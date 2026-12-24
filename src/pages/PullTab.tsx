@@ -111,15 +111,11 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
               That costs {money(costOf(count, gacha))}. You can afford {affordable.toLocaleString()}.
             </p>
           )}
-          <Button type="submit" variant="secondary" disabled={!possible(count)}>
+          <Button type="submit" variant="text" disabled={!possible(count)}>
             {count >= 1 && count <= PULLS_MAX ? `Pull ${count.toLocaleString()} ${forPrice(count)}` : 'Pull'}
           </Button>
         </form>
-        <Button
-          variant="secondary"
-          disabled={!possible(affordable)}
-          onClick={() => void handlePull(affordable)}
-        >
+        <Button variant="text" disabled={!possible(affordable)} onClick={() => void handlePull(affordable)}>
           {affordable === 0
             ? 'Pull as many as I can'
             : `Pull as many as I can: ${affordable.toLocaleString()} ${forPrice(affordable)}`}
@@ -145,7 +141,7 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
                   <RarityLabel rarity={rarity} />
                   <span className="flex-1 text-[15px] font-medium">{rarity.waitingCreations}</span>
                   <Button
-                    variant="secondary"
+                    variant="text"
                     aria-label={`Create a new ${rarity.name} item`}
                     onClick={() => {
                       setCreatedName(null)

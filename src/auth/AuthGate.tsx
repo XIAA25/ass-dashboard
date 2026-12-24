@@ -21,7 +21,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return (
       <div className="mx-auto flex max-w-md flex-col gap-4 p-8">
         <ErrorMessage>{toUserMessage(me.error)}</ErrorMessage>
-        <Button variant="secondary" onClick={() => me.refetch()}>
+        <Button variant="text" onClick={() => me.refetch()}>
           Try again
         </Button>
       </div>

@@ -88,11 +88,11 @@ function RevealSheet({
       onClose={onDone}
       footer={
         <>
-          <Button wide onClick={handleNext}>
+          <Button onClick={handleNext}>
             {!shown ? 'Show it' : !last ? 'Next' : pulls.length === 1 ? 'Done' : 'See the recap'}
           </Button>
           {pulls.length > 1 && !(shown && last) && (
-            <Button wide variant="ghost" onClick={onDone}>
+            <Button variant="text" onClick={onDone}>
               Skip all
             </Button>
           )}
@@ -169,11 +169,7 @@ function RecapSheet({
       )}`}
       label="What you got"
       onClose={onClose}
-      footer={
-        <Button wide onClick={onClose}>
-          Done
-        </Button>
-      }
+      footer={<Button onClick={onClose}>Done</Button>}
     >
       <div className="flex flex-col gap-4">
         <ul aria-label="Per rarity" className="flex flex-col divide-y divide-border">

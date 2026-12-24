@@ -1,38 +1,39 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'text' | 'add' | 'danger'
+
+const OUTLINED = 'rounded-full border border-outline px-[18px] disabled:border-border'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'rounded-lg bg-primary px-4 text-on-primary enabled:hover:bg-primary-hover',
-  secondary: 'rounded-md text-primary-ink enabled:hover:text-fg',
-  ghost: 'rounded-md text-fg-subtle enabled:hover:text-fg',
+  primary: `${OUTLINED} text-fg enabled:hover:border-fg-subtle`,
+  text: 'rounded-md text-fg-subtle enabled:hover:text-fg',
+  add: 'rounded-md font-medium text-primary-ink enabled:hover:text-fg',
   danger: 'rounded-md text-danger-ink enabled:hover:text-fg',
 }
 
 /**
- * DESIGN.md: slim, and only `primary` is solid, one per screen or sheet. The others are text alone: a row of them needs
- * `gap-6`, because nothing else sets them apart. The invisible `after` edge adds 4 px above and below, so a thumb still
- * has at least 44 px. On a phone a stacked button is as wide as its container, from `sm` as wide as its text.
+ * DESIGN.md: only `primary` has an outline, one per screen or popup; the others are text alone, so a row of them needs a
+ * gap of 22 px or more. As wide as its words, always. The invisible `after` edge keeps 44 px for a thumb.
  */
 export function Button({
   variant = 'primary',
-  wide = false,
+  outlined = false,
   className = '',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant
-  /** As wide as its container on a computer too: for a centred screen, such as the login. */
-  wide?: boolean
+  /** Gives `danger` the outline: as the button of a question. */
+  outlined?: boolean
 }) {
   return (
     <button
-      className={`relative inline-flex h-10 items-center justify-center gap-2 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:-inset-y-1 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 ${wide ? '' : 'sm:w-fit'} ${VARIANTS[variant]} ${className}`}
+      className={`relative inline-flex h-10 w-fit shrink-0 items-center justify-center text-sm whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-inset-y-1 disabled:cursor-not-allowed disabled:text-fg-subtle sm:h-9 ${VARIANTS[variant]} ${outlined ? OUTLINED : ''} ${className}`}
       {...props}
     />
   )
 }
 
-/** A square button with an icon only: it always needs an `aria-label`. */
+/** A 44 px square button with an icon only: it always needs a label. */
 export function IconButton({
   label,
   children,
@@ -43,7 +44,7 @@ export function IconButton({
     <button
       aria-label={label}
       title={label}
-      className={`inline-flex size-11 items-center justify-center rounded-lg text-fg-subtle transition-colors enabled:hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-fg-subtle transition-colors enabled:hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
       {...props}
     >
       {children}

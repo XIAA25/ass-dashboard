@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-type Width = 'form' | 'list' | 'wide'
+type Width = 'form' | 'list' | 'board' | 'wide'
 
 const WIDTHS: Record<Width, string> = {
-  form: 'max-w-[560px]',
-  list: 'max-w-[680px]',
-  wide: 'max-w-[880px]',
+  form: 'w-[560px]',
+  list: 'w-[640px]',
+  board: 'w-[800px]',
+  wide: 'w-[840px]',
 }
 
-/** The frame of a page (DESIGN.md, Layout): one centred column, with its title, one line and its action on top. */
+/** The frame of a page (DESIGN.md, Layout): one centred column, with its title, one detail and its action on top. */
 export function Page({
   title,
   detail,
@@ -18,31 +19,68 @@ export function Page({
   width = 'list',
   children,
 }: {
-  title: string
-  /** One line under the title: what the page is for, or the player's balance. */
+  /** A text, or its `TitleTabs`. Not on the board: there, the player's status is the title. */
+  title?: ReactNode
+  /** At the right of the title: the balance, the time left. */
   detail?: ReactNode
   /** The page this one belongs to. */
   back?: { to: string; label: string }
-  /** What the page adds or opens, at the right of the title. */
+  /** What the page adds, at the right of the title. */
   action?: ReactNode
   width?: Width
   children?: ReactNode
 }) {
   return (
-    <div className={`mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <div className="flex min-w-0 flex-col gap-1">
-          {back && (
-            <Link to={back.to} className="text-sm text-fg-subtle hover:text-fg">
-              {back.label}
-            </Link>
-          )}
-          <h1 className="text-2xl">{title}</h1>
-          {detail && <div className="text-sm text-fg-subtle">{detail}</div>}
+    <div className={`flex max-w-full flex-col ${WIDTHS[width]}`}>
+      {back && (
+        <Link
+          to={back.to}
+          className="-mt-3 inline-flex h-11 items-center self-start text-sm text-fg-subtle hover:text-fg"
+        >
+          <span aria-hidden="true">‹&nbsp;&nbsp;</span>
+          {back.label}
+        </Link>
+      )}
+      {title && (
+        <div className="mb-5 flex min-h-11 items-center gap-x-5 sm:mb-6">
+          <div className="min-w-0 flex-1">
+            {typeof title === 'string' ? <h1 className={TITLE}>{title}</h1> : title}
+          </div>
+          {detail && <div className="shrink-0 text-sm text-fg-subtle tabular-nums">{detail}</div>}
+          {action}
         </div>
-        {action && <div className="flex flex-wrap items-center gap-x-6">{action}</div>}
-      </div>
-      {children}
+      )}
+      <div className="flex flex-col gap-9 sm:gap-13">{children}</div>
     </div>
+  )
+}
+
+const TITLE = 'text-2xl tracking-[-0.025em] wrap-break-word'
+
+/** Two views of one page that are its title (DESIGN.md). Links, so each has its own address and "back" works. */
+export function TitleTabs({
+  label,
+  tabs,
+}: {
+  label: string
+  tabs: { to: string; label: string; current: boolean }[]
+}) {
+  return (
+    <nav aria-label={label} className="flex gap-5">
+      {tabs.map((tab) => {
+        const link = (
+          <Link
+            to={tab.to}
+            aria-current={tab.current ? 'page' : undefined}
+            className={`inline-flex h-11 items-center text-2xl font-medium tracking-[-0.025em] whitespace-nowrap transition-colors ${
+              tab.current ? 'text-fg' : 'text-fg-subtle hover:text-fg'
+            }`}
+          >
+            {tab.label}
+          </Link>
+        )
+        return tab.current ? <h1 key={tab.to}>{link}</h1> : <span key={tab.to}>{link}</span>
+      })}
+    </nav>
   )
 }
