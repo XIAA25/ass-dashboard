@@ -56,7 +56,7 @@ export function ListRow({
   const area =
     'flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left transition-colors -mx-2 px-2 hover:bg-surface-2'
   return (
-    <li className="flex items-center gap-4 py-1.5">
+    <li className={`flex items-center gap-4 ${detail || trailing ? 'py-1.5' : ''}`}>
       {to ? (
         <Link to={to} className={area}>
           {content}

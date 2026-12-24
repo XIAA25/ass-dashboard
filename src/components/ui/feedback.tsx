@@ -42,7 +42,7 @@ export function Notice({
       className="flex items-start gap-2 rounded-lg bg-secondary-soft py-2 pr-2 pl-4"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2 py-2">
-        <h2 className="text-[15px] font-medium text-secondary-ink">{title}</h2>
+        <h2 className="text-[15px] font-medium">{title}</h2>
         {children}
       </div>
       <IconButton label="Close" disabled={closing} onClick={onClose}>

@@ -1,241 +1,120 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router'
+import type { ReactNode } from 'react'
+import { NavLink, useLocation } from 'react-router'
 import { UnlockNotice } from '../achievements/UnlockNotice'
-import { GiftNotice } from '../gacha/GiftNotice'
-import { logout, useMe } from '../api/auth'
+import { useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
-import { useDiscordSettings } from '../api/discord'
-import { forgetUser } from '../api/queryClient'
-import { isAdmin } from '../api/types'
+import { isAdmin, type User } from '../api/types'
+import { GiftNotice } from '../gacha/GiftNotice'
 import { DEFAULT_BRANDING } from '../theme/branding'
-import { useThemePreference, type ThemePreference } from '../theme/theme'
-import { ChangePasswordSheet } from './ChangePasswordSheet'
-import { DiscordSheet } from './DiscordSheet'
-import { MetaGameSheet } from './MetaGameSheet'
-import { Avatar, BrandMark, ChevronDownIcon, DeviceIcon, Menu, MenuItem, MoonIcon, SunIcon } from './ui'
+import { ADMIN_PAGES, PLAYER_PAGES, type NavPage } from './pages'
+import { AccountIcon, BrandMark } from './ui'
 
-const THEMES: { value: ThemePreference; label: string; icon: ReactNode }[] = [
-  { value: 'light', label: 'Light', icon: <SunIcon size={18} /> },
-  { value: 'dark', label: 'Dark', icon: <MoonIcon size={18} /> },
-  { value: 'system', label: 'Same as my device', icon: <DeviceIcon size={18} /> },
-]
-
-const ADMIN_PAGES = [
-  { path: '/admin/activities', label: 'Activities' },
-  { path: '/admin/achievements', label: 'Manage achievements' },
-  { path: '/admin/items', label: 'Manage items' },
-  { path: '/admin/players', label: 'Players' },
-  { path: '/admin/settings', label: 'Settings' },
-  { path: '/admin/branding', label: 'Branding' },
-]
-
-/** The frame of every logged-in screen (DESIGN.md, Layout): the arcade's mark, admin navigation, theme, account. */
+/**
+ * The frame of every logged-in screen (DESIGN.md, Navigation): a sidebar from `lg`, a bar at the bottom below it. The
+ * page's column is centred in the room that is left, with the news above it, as wide as the page.
+ */
 export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe().data
-  const branding = useBranding().data ?? DEFAULT_BRANDING
-  const discord = useDiscordSettings().data
-  const [changingPassword, setChangingPassword] = useState(false)
-  const [discordOpen, setDiscordOpen] = useState(false)
-  const [metaGameOpen, setMetaGameOpen] = useState(false)
-  const [theme, setTheme] = useThemePreference()
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const admin = me !== undefined && isAdmin(me)
-
-  async function handleLogout() {
-    try {
-      await logout()
-    } finally {
-      // Whatever the server answered.
-      forgetUser(queryClient)
-      navigate('/login', { replace: true })
-    }
-  }
+  if (!me) return null
+  const pages = PLAYER_PAGES.filter((page) => !page.metaGame || me.metaGameOptIn)
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface">
-        <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-3 px-4 sm:h-16 sm:gap-6 sm:px-6">
-          <Link to="/" aria-label="Board" className="min-w-0 rounded-lg">
-            <BrandMark name={branding.name} logoUrl={branding.logoUrl} />
-          </Link>
-          <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
-            <HeaderLink to="/">Board</HeaderLink>
-            <HeaderLink to="/dinner">Dinner</HeaderLink>
-            {me?.metaGameOptIn && <HeaderLink to="/achievements">Achievements</HeaderLink>}
-            {me?.metaGameOptIn && <HeaderLink to="/gacha">Gacha</HeaderLink>}
-            {admin && (
-              <Menu label="Admin" button={<AdminMenuLabel />}>
-                {(close) => <AdminMenuItems onSelect={close} />}
-              </Menu>
-            )}
-          </nav>
-          <span className="flex-1 lg:hidden" />
-          <Menu label="Theme" button={THEMES.find((option) => option.value === theme)?.icon}>
-            {(close) =>
-              THEMES.map((option) => (
-                <MenuItem
-                  key={option.value}
-                  icon={option.icon}
-                  checked={theme === option.value}
-                  onSelect={() => {
-                    setTheme(option.value)
-                    close()
-                  }}
-                >
-                  {option.label}
-                </MenuItem>
-              ))
-            }
-          </Menu>
-          <Menu label="Account" button={me ? <Avatar name={me.username} me size={34} /> : null}>
-            {(close) => (
-              <>
-                <p className="px-3 pt-2 pb-1 text-[13px] text-fg-subtle">
-                  Logged in as <span className="font-medium text-fg">{me?.username}</span>
-                </p>
-                <MenuItem
-                  onSelect={() => {
-                    close()
-                    navigate('/dinner')
-                  }}
-                >
-                  Dinner
-                </MenuItem>
-                {me?.metaGameOptIn && (
-                  <MenuItem
-                    onSelect={() => {
-                      close()
-                      navigate('/achievements')
-                    }}
-                  >
-                    Achievements
-                  </MenuItem>
-                )}
-                {me?.metaGameOptIn && (
-                  <MenuItem
-                    onSelect={() => {
-                      close()
-                      navigate('/gacha')
-                    }}
-                  >
-                    Gacha
-                  </MenuItem>
-                )}
-                {admin && (
-                  <div className="contents lg:hidden">
-                    <AdminMenuItems onSelect={close} />
-                  </div>
-                )}
-                <MenuItem
-                  onSelect={() => {
-                    close()
-                    navigate('/join')
-                  }}
-                >
-                  Join by QR code
-                </MenuItem>
-                <MenuItem
-                  onSelect={() => {
-                    close()
-                    setMetaGameOpen(true)
-                  }}
-                >
-                  Meta-game
-                </MenuItem>
-                {discord?.available && (
-                  <MenuItem
-                    onSelect={() => {
-                      close()
-                      setDiscordOpen(true)
-                    }}
-                  >
-                    Discord messages
-                  </MenuItem>
-                )}
-                {/* Not for an admin: their password is the one in the installation's .env file. */}
-                {me && !admin && (
-                  <MenuItem
-                    onSelect={() => {
-                      close()
-                      setChangingPassword(true)
-                    }}
-                  >
-                    Change my password
-                  </MenuItem>
-                )}
-                <MenuItem
-                  onSelect={() => {
-                    close()
-                    void handleLogout()
-                  }}
-                >
-                  Log out
-                </MenuItem>
-              </>
-            )}
-          </Menu>
+    <div className="min-h-dvh lg:pl-52">
+      <Sidebar me={me} pages={pages} />
+      <main className="grid grid-cols-[minmax(0,max-content)] justify-center gap-6 px-5 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] lg:gap-8 lg:px-10 lg:pt-9 lg:pb-16">
+        {/* `w-0 min-w-full`: the notices take the page's width instead of setting it. */}
+        <div className="flex w-0 min-w-full flex-col gap-3 empty:hidden">
+          <UnlockNotice metaGameOptIn={me.metaGameOptIn} />
+          <GiftNotice metaGameOptIn={me.metaGameOptIn} />
         </div>
-      </header>
-      <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-        {me && <UnlockNotice metaGameOptIn={me.metaGameOptIn} />}
-        {me && <GiftNotice metaGameOptIn={me.metaGameOptIn} />}
-        <div>{children}</div>
+        {children}
       </main>
-      {changingPassword && <ChangePasswordSheet onClose={() => setChangingPassword(false)} />}
-      {metaGameOpen && me && (
-        <MetaGameSheet optedIn={me.metaGameOptIn} onClose={() => setMetaGameOpen(false)} />
-      )}
-      {discordOpen && discord && (
-        <DiscordSheet savedId={discord.discordUserId} onClose={() => setDiscordOpen(false)} />
-      )}
+      <BottomBar pages={pages} />
     </div>
   )
 }
 
-/** Looks like the links beside it, also when one of its pages is open. */
-function AdminMenuLabel() {
-  const active = useLocation().pathname.startsWith('/admin/')
+function Sidebar({ me, pages }: { me: User; pages: NavPage[] }) {
+  const branding = useBranding().data ?? DEFAULT_BRANDING
   return (
-    <span
-      className={`inline-flex h-9 items-center gap-1 rounded-lg pr-2.5 pl-3.5 text-sm font-medium ${
-        active ? 'bg-surface-2 text-fg' : ''
-      }`}
-    >
-      Admin
-      <ChevronDownIcon size={16} />
-    </span>
+    <div className="fixed inset-y-0 left-0 z-30 hidden w-52 flex-col overflow-y-auto border-r border-border bg-bg px-3 pt-7 pb-5 lg:flex">
+      <div className="px-3 pb-6">
+        <BrandMark name={branding.name} logoUrl={branding.logoUrl} />
+      </div>
+      <nav aria-label="Main" className="flex flex-col">
+        {pages.map((page) => (
+          <SideLink key={page.path} to={page.path} icon={<page.icon size={18} />}>
+            {page.label}
+          </SideLink>
+        ))}
+      </nav>
+      {isAdmin(me) && (
+        <nav aria-label="Admin" className="flex flex-col">
+          <p className="px-3 pt-6 pb-1.5 text-[13px] text-fg-subtle">Admin</p>
+          {ADMIN_PAGES.map((page) => (
+            <SideLink key={page.path} to={page.path} icon={<page.icon size={18} />}>
+              {page.label}
+            </SideLink>
+          ))}
+        </nav>
+      )}
+      <nav aria-label="Account" className="mt-auto flex flex-col pt-6">
+        <SideLink to="/account" icon={<AccountIcon size={18} />}>
+          {me.username}
+        </SideLink>
+      </nav>
+    </div>
   )
 }
 
-function AdminMenuItems({ onSelect }: { onSelect: () => void }) {
-  const navigate = useNavigate()
-  return ADMIN_PAGES.map(({ path, label }) => (
-    <MenuItem
-      key={path}
-      onSelect={() => {
-        onSelect()
-        navigate(path)
-      }}
-    >
-      {label}
-    </MenuItem>
-  ))
-}
-
-function HeaderLink({ to, children }: { to: string; children: ReactNode }) {
+function SideLink({ to, icon, children }: { to: string; icon: ReactNode; children: string }) {
   return (
     <NavLink
       to={to}
-      end
+      end={to === '/'}
+      // Slim for a mouse, 44 px on a tablet that is wide enough for the sidebar.
       className={({ isActive }) =>
-        `inline-flex h-9 items-center rounded-lg px-3.5 whitespace-nowrap text-sm font-medium transition-colors ${
-          isActive ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+        `flex h-[38px] shrink-0 items-center gap-3 rounded-lg px-3 text-sm transition-colors pointer-coarse:h-11 ${
+          isActive ? 'font-medium text-fg' : 'text-fg-subtle hover:text-fg'
         }`
       }
     >
-      {children}
+      <span className="shrink-0">{icon}</span>
+      <span className="truncate">{children}</span>
     </NavLink>
   )
+}
+
+function BottomBar({ pages }: { pages: NavPage[] }) {
+  const { pathname } = useLocation()
+  // What an admin or a player reaches from Account belongs to it.
+  const inAccount = ['/account', '/join', '/admin'].some((path) => pathname.startsWith(path))
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      {pages.map((page) => (
+        <NavLink
+          key={page.path}
+          to={page.path}
+          end={page.path === '/'}
+          className={({ isActive }) => barItem(isActive)}
+        >
+          <page.icon size={20} />
+          {page.label}
+        </NavLink>
+      ))}
+      <NavLink to="/account" aria-current={inAccount ? 'page' : undefined} className={barItem(inAccount)}>
+        <AccountIcon size={20} />
+        Account
+      </NavLink>
+    </nav>
+  )
+}
+
+function barItem(current: boolean): string {
+  return `flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${
+    current ? 'font-medium text-fg' : 'text-fg-subtle'
+  }`
 }

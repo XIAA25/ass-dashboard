@@ -5,7 +5,7 @@ import { useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { useMyGacha } from '../api/gacha'
-import { MetaGameSheet } from '../components/MetaGameSheet'
+import { MetaGamePopup } from '../components/MetaGamePopup'
 import { Button, ErrorMessage, Page, Section, Spinner, TabLinks } from '../components/ui'
 import { formatCoins } from '../lib/coins'
 import { DEFAULT_BRANDING } from '../theme/branding'
@@ -59,7 +59,7 @@ export function GachaPage() {
           )}
         </>
       )}
-      {metaGameOpen && <MetaGameSheet optedIn={optedIn} onClose={() => setMetaGameOpen(false)} />}
+      {metaGameOpen && <MetaGamePopup optedIn={optedIn} onClose={() => setMetaGameOpen(false)} />}
     </Page>
   )
 }

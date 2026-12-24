@@ -7,7 +7,7 @@ import { useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { isAdmin, type AchievementProgress, type PlayerAchievements } from '../api/types'
-import { MetaGameSheet } from '../components/MetaGameSheet'
+import { MetaGamePopup } from '../components/MetaGamePopup'
 import {
   Button,
   ErrorMessage,
@@ -79,7 +79,7 @@ export function AchievementsPage() {
           )}
         </>
       )}
-      {metaGameOpen && <MetaGameSheet optedIn={optedIn} onClose={() => setMetaGameOpen(false)} />}
+      {metaGameOpen && <MetaGamePopup optedIn={optedIn} onClose={() => setMetaGameOpen(false)} />}
     </Page>
   )
 }

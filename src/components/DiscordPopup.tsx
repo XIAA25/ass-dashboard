@@ -2,12 +2,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { discordKeys, saveDiscordUserId } from '../api/discord'
 import { toUserMessage } from '../api/errors'
-import { Button, ErrorMessage, Sheet, TextField } from './ui'
+import { Button, ErrorMessage, Popup, TextField } from './ui'
 
 const FORM_ID = 'discord-form'
 
-/** A player turns Discord messages on or off for themselves (DESIGN.md, Discord sheet). */
-export function DiscordSheet({
+/** A player turns Discord messages on or off for themselves (DESIGN.md, Discord messages). */
+export function DiscordPopup({
   savedId,
   onClose,
 }: {
@@ -40,17 +40,16 @@ export function DiscordSheet({
   }
 
   return (
-    <Sheet
+    <Popup
       title="Discord messages"
-      subtitle={
+      detail={
         savedId
           ? 'On: you get a message when it’s your turn, and for dinner.'
           : 'Get a message when it’s your turn, and for dinner.'
       }
       onClose={onClose}
-      footer={
+      actions={
         <>
-          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
           <Button type="submit" form={FORM_ID} disabled={busy || typed === '' || typed === savedId}>
             {savedId ? 'Save' : 'Turn on'}
           </Button>
@@ -62,7 +61,7 @@ export function DiscordSheet({
         </>
       }
     >
-      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-4 pb-2">
+      <form id={FORM_ID} onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
         <TextField
           id="discord-user-id"
           label="Your Discord user ID"
@@ -74,7 +73,7 @@ export function DiscordSheet({
           value={discordUserId}
           onChange={(event) => setDiscordUserId(event.target.value)}
         />
-        <div className="flex flex-col gap-1.5 rounded-lg bg-surface-2 p-3 text-[13px] text-fg-muted">
+        <div className="flex flex-col gap-1.5 text-[13px] leading-normal text-fg-muted">
           <p className="font-medium text-fg">Where to find it</p>
           <ol className="flex list-decimal flex-col gap-1 pl-4">
             <li>In Discord, open Settings, then Advanced, and turn on Developer Mode.</li>
@@ -85,7 +84,8 @@ export function DiscordSheet({
             You also need to be in a server the arcade’s bot is in, and to allow messages from its members.
           </p>
         </div>
+        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
       </form>
-    </Sheet>
+    </Popup>
   )
 }

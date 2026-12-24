@@ -2,12 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { changePassword } from '../api/auth'
 import { toUserMessage } from '../api/errors'
 import { NewPasswordFields } from './NewPasswordFields'
-import { Button, ErrorMessage, Sheet, TextField } from './ui'
+import { Button, ErrorMessage, Popup, TextField } from './ui'
 
 const FORM_ID = 'change-password-form'
 
 /** A player changes their own password (DESIGN.md, Passwords). */
-export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
+export function ChangePasswordPopup({ onClose }: { onClose: () => void }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [repeated, setRepeated] = useState('')
@@ -31,30 +31,27 @@ export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
 
   if (changed) {
     return (
-      <Sheet title="Password changed" onClose={onClose} footer={<Button onClick={onClose}>Close</Button>}>
-        <p className="pb-2 text-[15px] text-fg-muted">Use the new one the next time you log in.</p>
-      </Sheet>
+      <Popup title="Password changed" onClose={onClose}>
+        <p className="mt-2.5 text-[15px] text-fg-muted">Use the new one the next time you log in.</p>
+      </Popup>
     )
   }
 
   return (
-    <Sheet
+    <Popup
       title="Change my password"
       onClose={onClose}
-      footer={
-        <>
-          {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button
-            type="submit"
-            form={FORM_ID}
-            disabled={busy || currentPassword === '' || newPassword === '' || newPassword !== repeated}
-          >
-            Change my password
-          </Button>
-        </>
+      actions={
+        <Button
+          type="submit"
+          form={FORM_ID}
+          disabled={busy || currentPassword === '' || newPassword === '' || newPassword !== repeated}
+        >
+          Change it
+        </Button>
       }
     >
-      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-4 pb-2">
+      <form id={FORM_ID} onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
         <TextField
           id="current-password"
           label="Current password"
@@ -71,7 +68,8 @@ export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
           onPasswordChange={setNewPassword}
           onRepeatedChange={setRepeated}
         />
+        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
       </form>
-    </Sheet>
+    </Popup>
   )
 }
