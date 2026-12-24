@@ -1,4 +1,5 @@
 import type {
+  AchievementProgress,
   AchievementRuleFields,
   AchievementScope,
   AchievementStatistic,
@@ -63,7 +64,7 @@ const UNIT_WORDS: Record<Exclude<AchievementStatistic, 'GIVEN_BY_ADMIN'>, [one: 
   TIMES_PRESTIGED: ['prestige', 'prestiges'],
 }
 
-/** What a player's line counts: "Cycles on maimai", or "Cycles on maimai · this run" when it resets. */
+/** What a player's line counts: "Cycles on maimai", or "Cycles on maimai, this run" when it resets. */
 export function progressSubject({
   statistic,
   scope,
@@ -71,7 +72,7 @@ export function progressSubject({
   resetsAfterPrestige,
 }: Pick<UnlockedAchievement, 'statistic' | 'scope' | 'activityName' | 'resetsAfterPrestige'>): string {
   const where = scope === null ? '' : ` on ${activityName ?? SCOPE_WORDS[scope]}`
-  return `${STATISTIC_WORDS[statistic]}${where}${resetsAfterPrestige ? ' · this run' : ''}`
+  return `${STATISTIC_WORDS[statistic]}${where}${resetsAfterPrestige ? ', this run' : ''}`
 }
 
 /** "1 achievement", "3 achievements" */
@@ -79,13 +80,28 @@ export function counted(count: number, one: string, many: string): string {
   return `${count.toLocaleString()} ${count === 1 ? one : many}`
 }
 
-/** "2 of 3 cycles"; null for one the admin gives, which has no progress. */
+const PROGRESS_WORDS: Record<Exclude<AchievementStatistic, 'GIVEN_BY_ADMIN'>, string> = {
+  CYCLES: 'cycles',
+  TOTAL_HOURS: 'hours played',
+  DIFFERENT_ACTIVITIES: 'different activities',
+  FIRST_DINNER_VOTER: 'first votes for dinner',
+  TIMES_PRESTIGED: 'prestiges',
+}
+
+/** "2 of 3 cycles on maimai"; for one the admin gives, which has no progress, only how to get it. */
 export function progressWords(
-  value: number,
+  { statistic, activityName, value }: AchievementProgress,
   threshold: number,
-  statistic: AchievementStatistic,
-): string | null {
-  return statistic === 'GIVEN_BY_ADMIN' ? null : `${value} of ${threshold} ${UNIT_WORDS[statistic][1]}`
+): string {
+  if (statistic === 'GIVEN_BY_ADMIN') return STATISTIC_WORDS[statistic]
+  // Only what narrows it down: all activities together is every cycle there is.
+  const where = activityName === null ? '' : ` on ${activityName}`
+  return `${value.toLocaleString()} of ${threshold.toLocaleString()} ${PROGRESS_WORDS[statistic]}${where}`
+}
+
+/** What a level asks: "3 cycles"; null for one the admin gives. */
+export function levelWords(statistic: AchievementStatistic, threshold: number): string | null {
+  return statistic === 'GIVEN_BY_ADMIN' ? null : counted(threshold, ...UNIT_WORDS[statistic])
 }
 
 /** "Unlocked: 1 / 3", or only "Unlocked" when there is no number to reach. */

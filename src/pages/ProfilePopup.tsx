@@ -4,10 +4,10 @@ import { usePlayerProfile } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import { usePlayerCollection } from '../api/gacha'
 import type { UnlockedAchievement } from '../api/types'
-import { ErrorMessage, RarityFrame, RarityLabel, Sheet, Spinner, TabButtons } from '../components/ui'
+import { ErrorMessage, ItemImage, Popup, RarityLabel, Spinner, TabButtons } from '../components/ui'
 
 /** What another player has, opened from a leaderboard (DESIGN.md, Achievements). */
-export function ProfileSheet({
+export function ProfilePopup({
   userId,
   username,
   startOnItems,
@@ -21,15 +21,15 @@ export function ProfileSheet({
   const profile = usePlayerProfile(userId).data
   const [tab, setTab] = useState<'achievements' | 'items'>(startOnItems ? 'items' : 'achievements')
   return (
-    <Sheet
+    <Popup
       title={username}
-      subtitle={
+      detail={
         profile &&
-        `${profile.permanentAchievements.toLocaleString()} permanent · ${counted(profile.timesPrestiged, 'prestige', 'prestiges')}`
+        `${profile.permanentAchievements.toLocaleString()} permanent, ${counted(profile.timesPrestiged, 'prestige', 'prestiges')}`
       }
       onClose={onClose}
     >
-      <div className="flex flex-col gap-4 pb-4">
+      <div className="mt-3 flex flex-col gap-4">
         <TabButtons
           label="What to show"
           tabs={[
@@ -41,7 +41,7 @@ export function ProfileSheet({
         />
         {tab === 'items' ? <Items userId={userId} /> : <Achievements userId={userId} />}
       </div>
-    </Sheet>
+    </Popup>
   )
 }
 
@@ -54,12 +54,12 @@ function Achievements({ userId }: { userId: number }) {
     return <p className="text-[15px] text-fg-subtle">Nothing unlocked at the moment.</p>
   }
   return (
-    <ul aria-label="Unlocked achievements" className="flex flex-col divide-y divide-border">
+    <ul aria-label="Unlocked achievements" className="flex flex-col gap-4">
       {achievements.map((achievement) => (
         <UnlockedRow key={`${achievement.ruleId}-${achievement.activityId}`} achievement={achievement} />
       ))}
       {Array.from({ length: hiddenSecrets }, (_, index) => (
-        <li key={`secret-${index}`} className="py-3 text-[15px] font-medium text-fg-subtle">
+        <li key={`secret-${index}`} className="text-[15px] text-fg-subtle">
           Secret achievement
         </li>
       ))}
@@ -69,13 +69,13 @@ function Achievements({ userId }: { userId: number }) {
 
 function UnlockedRow({ achievement }: { achievement: UnlockedAchievement }) {
   return (
-    <li className="flex flex-col gap-1 py-3">
+    <li className="flex flex-col gap-0.5">
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 text-[15px] font-medium text-fg">{achievement.name}</span>
         {achievement.secret && <span className="shrink-0 text-[13px] text-fg-subtle">Secret</span>}
       </div>
       <span className="text-[13px] text-fg-subtle">{progressSubject(achievement)}</span>
-      <span className="text-[13px] text-fg-muted">
+      <span className="text-[13px] text-fg-subtle">
         {unlockedWords(achievement.statistic, achievement.levels)}
       </span>
     </li>
@@ -94,31 +94,28 @@ function Items({ userId }: { userId: number }) {
     const shared = items.filter((item) => item.rarityId === rarity.id)
     const hidden = rarity.owned - shared.length
     return (
-      <section key={rarity.id} aria-label={rarity.name} className="flex flex-col gap-3">
-        <h3 className="flex items-center gap-3">
+      <section key={rarity.id} aria-label={rarity.name} className="mt-2 flex flex-col gap-3">
+        <h3 className="flex items-center gap-2.5 text-[13px] font-normal tracking-normal text-fg-subtle">
           <RarityLabel rarity={rarity} />
-          <span className="font-sans text-[13px] font-normal tracking-normal text-fg-subtle">
-            {rarity.owned.toLocaleString()} of {rarity.items.toLocaleString()}
-          </span>
+          {rarity.owned.toLocaleString()} of {rarity.items.toLocaleString()}
         </h3>
         <ul className="grid grid-cols-3 gap-3">
           {shared.map((item) => (
             <li key={item.id} className="flex flex-col gap-2">
-              <RarityFrame rarity={rarity}>
-                <img src={item.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
-              </RarityFrame>
-              <span className="line-clamp-2 px-1 text-[13px] font-medium break-words">{item.name}</span>
+              <ItemImage rarity={rarity} src={item.imageUrl} />
+              <span title={item.name} className="truncate text-[13px] text-fg-muted">
+                {item.name}
+              </span>
             </li>
           ))}
           {hidden > 0 && (
             <li className="flex flex-col gap-2">
-              <RarityFrame rarity={rarity}>
-                <span className="text-xl font-medium text-fg-muted">
-                  {shared.length > 0 && '+'}
-                  {hidden.toLocaleString()}
-                </span>
-              </RarityFrame>
-              <span className="px-1 text-[13px] text-fg-subtle">
+              <ItemImage
+                rarity={rarity}
+                src={null}
+                placeholder={`${shared.length > 0 ? '+' : ''}${hidden.toLocaleString()}`}
+              />
+              <span className="text-[13px] text-fg-subtle">
                 You don’t have {hidden === 1 ? 'it' : 'them'}
               </span>
             </li>

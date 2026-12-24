@@ -50,7 +50,7 @@ export function ItemImage({
       {src ? (
         <img src={src} alt={alt} loading="lazy" className="size-full rounded-xl bg-surface-2 object-cover" />
       ) : (
-        <span className="flex size-full items-center justify-center rounded-xl bg-surface-2 text-5xl text-fg-subtle">
+        <span className="flex size-full items-center justify-center rounded-xl bg-surface-2 text-3xl text-fg-subtle">
           {placeholder}
         </span>
       )}
