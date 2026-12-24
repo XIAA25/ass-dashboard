@@ -4,7 +4,7 @@ import { achievementKeys, prestige } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import { useMyGacha } from '../api/gacha'
 import type { PrestigeProgress } from '../api/types'
-import { Button, Card, ErrorMessage, ProgressBar, Sheet } from '../components/ui'
+import { Button, Section, ErrorMessage, ProgressBar, Sheet } from '../components/ui'
 
 /** How far the player is towards a prestige, and the button to do it (DESIGN.md, Achievements). It asks first. */
 export function PrestigeCard({
@@ -46,10 +46,10 @@ export function PrestigeCard({
   }
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-semibold">Prestige</h2>
-        <span className="shrink-0 text-[13px] font-semibold text-secondary-ink">+{reward}</span>
+        <h2 className="text-lg font-medium">Prestige</h2>
+        <span className="shrink-0 text-[13px] font-medium text-secondary-ink">+{reward}</span>
       </div>
       <div className="flex items-baseline justify-between gap-3 text-[13px] text-fg-subtle">
         <span className="min-w-0">{words}</span>
@@ -97,6 +97,6 @@ export function PrestigeCard({
           </div>
         </Sheet>
       )}
-    </Card>
+    </Section>
   )
 }

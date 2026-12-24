@@ -91,7 +91,7 @@ export function CreateItemSheet({
             </RarityFrame>
           </div>
           <RarityLabel rarity={rarity} />
-          <p className="max-w-full font-semibold break-words">{trimmedName || 'Your item'}</p>
+          <p className="max-w-full font-medium break-words">{trimmedName || 'Your item'}</p>
         </section>
         <div className="flex flex-col gap-1.5">
           <TextField

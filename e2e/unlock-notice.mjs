@@ -59,7 +59,7 @@ try {
   // 1. It appears by itself, on the page that is open.
   const page = await phone.newPage()
   await page.goto(`${BASE}/achievements`)
-  await page.getByText(`You have 0 ${currencyName}.`).waitFor()
+  await page.getByText(`0 ${currencyName}`, { exact: true }).waitFor()
   check('without a new unlock there is no notice', (await noticeOn(page).count()) === 0)
   await give('Champion', 500, playerId)
   const notice = noticeOn(page)
@@ -72,7 +72,7 @@ try {
     ),
     one,
   )
-  await page.getByText(`You have 500 ${currencyName}.`).waitFor({ timeout: 5000 })
+  await page.getByText(`500 ${currencyName}`, { exact: true }).waitFor({ timeout: 5000 })
   check('the balance on the page follows', true)
 
   // 2. More than three.

@@ -3,7 +3,7 @@ import { useDinner } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import { isAdmin, type DinnerPoll } from '../api/types'
 import { useLoginLapsed } from '../auth/useLoginLapsed'
-import { ErrorMessage, Spinner } from '../components/ui'
+import { ErrorMessage, Page, Spinner } from '../components/ui'
 import { formatDuration, secondsBetween, serverTime, useTick } from '../lib/time'
 import { AdminPollCard } from './AdminPollCard'
 import { OrderCard } from './OrderCard'
@@ -28,13 +28,7 @@ export function DinnerPage() {
   const mine = poll?.participants.find((participant) => participant.userId === me.id)
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-bold">Dinner</h1>
-        <p className="text-[15px] text-fg-muted">
-          {poll ? describe(poll, now) : 'There is no dinner poll now.'}
-        </p>
-      </div>
+    <Page title="Dinner" detail={poll ? describe(poll, now) : 'There is no dinner poll now.'}>
       {dinner.isError && (
         <ErrorMessage>{toUserMessage(dinner.error)} Showing the last known state.</ErrorMessage>
       )}
@@ -45,7 +39,7 @@ export function DinnerPage() {
       {poll && poll.phase !== 'VOTING' && <OrdersCard poll={poll} />}
       {poll && <PointsCard poll={poll} />}
       {isAdmin(me) && <RestaurantsCard />}
-    </div>
+    </Page>
   )
 }
 

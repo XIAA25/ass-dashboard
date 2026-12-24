@@ -73,7 +73,7 @@ export function ForgotPasswordPage() {
           {submitting ? 'Saving…' : 'Save and log in'}
         </Button>
         <p className="text-center text-[13px] text-fg-subtle">
-          <Link to="/login" className="font-semibold text-secondary-ink hover:underline">
+          <Link to="/login" className="font-medium text-secondary-ink hover:underline">
             Back to log in
           </Link>
         </p>

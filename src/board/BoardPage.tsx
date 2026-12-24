@@ -77,7 +77,7 @@ export function BoardPage() {
             <button
               type="button"
               onClick={() => setArranging(true)}
-              className="flex h-11 items-center self-end rounded-md px-1 text-[13px] font-semibold text-secondary-ink hover:underline"
+              className="flex h-11 items-center self-end rounded-md px-1 text-[13px] font-medium text-secondary-ink hover:underline"
             >
               Change the order
             </button>

@@ -21,16 +21,16 @@ export function ListRow({
   trailing?: ReactNode
 }) {
   return (
-    <li className="flex items-center gap-2 py-1">
+    <li className="flex items-center gap-4 py-1">
       <button
         type="button"
         disabled={disabled}
         onClick={onSelect}
-        className="flex min-h-14 min-w-0 flex-1 flex-col justify-center rounded-xl px-2 text-left transition-colors enabled:hover:bg-surface-2 disabled:cursor-not-allowed"
+        className="flex -mx-2 min-h-13 min-w-0 flex-1 flex-col justify-center rounded-lg px-2 text-left transition-colors enabled:hover:bg-surface-2 disabled:cursor-not-allowed"
       >
         <span
           // Only text is cut off: a label may glow past its edges.
-          className={`w-full ${typeof title === 'string' ? 'truncate' : 'py-0.5'} text-[15px] font-semibold ${muted ? 'text-fg-subtle' : 'text-fg'}`}
+          className={`w-full ${typeof title === 'string' ? 'truncate' : 'py-0.5'} text-[15px] ${muted ? 'text-fg-subtle' : 'text-fg'}`}
         >
           {title}
         </span>

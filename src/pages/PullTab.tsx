@@ -5,7 +5,7 @@ import { achievementKeys } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import { gachaKeys, pull } from '../api/gacha'
 import type { PlayerGacha, PullOutcome } from '../api/types'
-import { Button, Card, ErrorMessage, NumberField, RarityLabel } from '../components/ui'
+import { Button, Section, ErrorMessage, NumberField, RarityLabel } from '../components/ui'
 import { affordablePulls, costOf, PULLS_MAX } from '../gacha/pulls'
 import { CreateItemSheet } from './CreateItemSheet'
 import { PullSheet } from './PullSheet'
@@ -61,9 +61,9 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
 
   return (
     <>
-      <Card className="flex flex-col gap-5">
+      <Section className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Pull</h2>
+          <h2 className="text-lg font-medium">Pull</h2>
           <p className="text-[13px] text-fg-muted">
             A pull costs {money(pullPrice)}. It gives an item, or a creation: the right to add an item of your
             own.
@@ -81,13 +81,13 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
           )}
         </div>
         {bankFull ? (
-          <p className="rounded-xl bg-warning-soft px-3 py-2.5 text-[13px] text-fg">
+          <p className="rounded-lg bg-warning-soft px-3 py-2.5 text-[13px] text-fg">
             You have {waiting} creations waiting. You can pull again when you have fewer than{' '}
             {maxWaitingCreations}.
           </p>
         ) : (
           affordable === 0 && (
-            <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
+            <p className="rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
               You can&apos;t afford a pull yet. Playing earns you {currencyName}.
             </p>
           )
@@ -125,11 +125,11 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
             : `Pull as many as I can: ${affordable.toLocaleString()} ${forPrice(affordable)}`}
         </Button>
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-      </Card>
+      </Section>
 
-      <Card className="flex flex-col gap-4">
+      <Section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Waiting creations</h2>
+          <h2 className="text-lg font-medium">Waiting creations</h2>
           <p className="text-[13px] text-fg-muted">
             {waiting} waiting. With {maxWaitingCreations} or more you can&apos;t pull. Each one lets you add
             an item of your own.
@@ -143,7 +143,7 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
               .map((rarity) => (
                 <li key={rarity.id} className="flex items-center justify-between gap-3 py-2.5">
                   <RarityLabel rarity={rarity} />
-                  <span className="flex-1 text-[15px] font-semibold">{rarity.waitingCreations}</span>
+                  <span className="flex-1 text-[15px] font-medium">{rarity.waitingCreations}</span>
                   <Button
                     variant="secondary"
                     aria-label={`Create a new ${rarity.name} item`}
@@ -163,7 +163,7 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
             {createdName} is in the gacha now, and in your items.
           </p>
         )}
-      </Card>
+      </Section>
       {creatingRarity && (
         <CreateItemSheet
           rarity={creatingRarity}

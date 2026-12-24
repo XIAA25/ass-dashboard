@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {(close) => (
               <>
                 <p className="px-3 pt-2 pb-1 text-[13px] text-fg-subtle">
-                  Logged in as <span className="font-semibold text-fg">{me?.username}</span>
+                  Logged in as <span className="font-medium text-fg">{me?.username}</span>
                 </p>
                 <MenuItem
                   onSelect={() => {
@@ -199,7 +199,7 @@ function AdminMenuLabel() {
   const active = useLocation().pathname.startsWith('/admin/')
   return (
     <span
-      className={`inline-flex h-9 items-center gap-1 rounded-xl pr-2.5 pl-3.5 text-sm font-semibold ${
+      className={`inline-flex h-9 items-center gap-1 rounded-lg pr-2.5 pl-3.5 text-sm font-medium ${
         active ? 'bg-surface-2 text-fg' : ''
       }`}
     >
@@ -230,7 +230,7 @@ function HeaderLink({ to, children }: { to: string; children: ReactNode }) {
       to={to}
       end
       className={({ isActive }) =>
-        `inline-flex h-9 items-center rounded-xl px-3.5 whitespace-nowrap text-sm font-semibold transition-colors ${
+        `inline-flex h-9 items-center rounded-lg px-3.5 whitespace-nowrap text-sm font-medium transition-colors ${
           isActive ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
         }`
       }

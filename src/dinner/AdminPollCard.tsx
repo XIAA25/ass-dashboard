@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { dinnerPollAction, setDinnerHidden, type DinnerPollAction } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { DinnerPoll } from '../api/types'
-import { Button, Card, ErrorMessage, Sheet } from '../components/ui'
+import { Button, Section, ErrorMessage, Sheet } from '../components/ui'
 import { useDinnerAction } from './useDinnerAction'
 
 const QUESTIONS: Record<DinnerPollAction, { title: string; text: string; yes: string }> = {
@@ -32,9 +32,9 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
     poll?.phase === 'VOTING' ? 'close-voting' : poll?.phase === 'ORDERING' ? 'close-ordering' : 'start'
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Section className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Run the poll</h2>
+        <h2 className="text-lg font-medium">Run the poll</h2>
         <p className="text-[13px] text-fg-muted">
           {poll?.hidden
             ? 'Hidden: players don’t see this poll and nobody can answer.'
@@ -44,7 +44,7 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
         </p>
       </div>
       {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-6">
         {next === 'start' ? (
           <Button disabled={busy} onClick={() => setAsking('start')}>
             Start a dinner poll
@@ -88,6 +88,6 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
           <p className="pb-2 text-[15px] text-fg-muted">{QUESTIONS[asking].text}</p>
         </Sheet>
       )}
-    </Card>
+    </Section>
   )
 }

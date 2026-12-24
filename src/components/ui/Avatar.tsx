@@ -4,7 +4,7 @@ export function Avatar({ name, me = false, size = 32 }: { name: string; me?: boo
     <span
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-display font-semibold uppercase ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-medium uppercase ${
         me ? 'bg-secondary-soft text-secondary-ink' : 'bg-surface-2 text-fg-muted'
       }`}
     >

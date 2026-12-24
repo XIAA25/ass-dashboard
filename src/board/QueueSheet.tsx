@@ -149,8 +149,8 @@ export function QueueSheet({
           </ol>
         </section>
 
-        <details className="rounded-xl">
-          <summary className="list-none text-[13px] font-semibold text-secondary-ink hover:underline">
+        <details className="rounded-lg">
+          <summary className="list-none text-[13px] font-medium text-secondary-ink hover:underline">
             How is the order decided?
           </summary>
           <OrderRules maxCatchUpCycles={maxCatchUpCycles} />
@@ -180,19 +180,19 @@ function PlayerEntry({
 }) {
   const mine = player.userId === me
   return (
-    <div className={`-mx-2 rounded-2xl ${expanded ? 'bg-secondary-soft' : ''}`}>
+    <div className={`-mx-2 rounded-lg ${expanded ? 'bg-secondary-soft' : ''}`}>
       <button
         type="button"
         aria-expanded={expanded}
         onClick={onToggle}
-        className={`flex h-11 w-full items-center gap-2.5 rounded-xl px-2 text-left ${expanded ? '' : 'hover:bg-surface-2'}`}
+        className={`flex h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left ${expanded ? '' : 'hover:bg-surface-2'}`}
       >
         {position !== undefined ? (
           <span className="timer w-4 text-[13px] text-fg-subtle">{position}</span>
         ) : (
           <Avatar name={player.username} me={mine} />
         )}
-        <span className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-semibold' : 'font-medium'}`}>
+        <span className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-medium' : 'font-medium'}`}>
           {player.username}
           {mine && <span className="font-medium text-fg-subtle"> (you)</span>}
         </span>
@@ -222,9 +222,9 @@ function PlayerDetails({ player }: { player: QueuePlayer }) {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="flex flex-col items-center gap-0.5 rounded-xl bg-surface px-1 py-2.5"
+            className="flex flex-col items-center gap-0.5 rounded-lg bg-surface px-1 py-2.5"
           >
-            <span className="timer text-xl font-bold">{stat.value}</span>
+            <span className="timer text-xl font-medium">{stat.value}</span>
             <span className="text-center text-[11px] leading-tight text-fg-subtle">{stat.label}</span>
           </div>
         ))}
@@ -242,20 +242,20 @@ function OrderRules({ maxCatchUpCycles }: { maxCatchUpCycles: number }) {
   return (
     <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[13px] leading-relaxed text-fg-muted">
       <li>
-        <strong className="font-semibold text-fg">Fewer cycles tonight on this game, earlier in line.</strong>{' '}
+        <strong className="font-medium text-fg">Fewer cycles tonight on this game, earlier in line.</strong>{' '}
         Same number: first come, first served.
       </li>
       {maxCatchUpCycles > 0 ? (
         <>
           <li>
-            <strong className="font-semibold text-fg">
+            <strong className="font-medium text-fg">
               Behind the others? You catch up, but {cycles(maxCatchUpCycles)} at most.
             </strong>{' '}
             You're never counted more than {cycles(maxCatchUpCycles)} behind whoever has played this game the
             most tonight.
           </li>
           <li>
-            <strong className="font-semibold text-fg">
+            <strong className="font-medium text-fg">
               Anything further behind is forgiven: those cycles count as played, so they're lost.
             </strong>{' '}
             That way nobody arriving late takes several turns in a row.
@@ -263,13 +263,12 @@ function OrderRules({ maxCatchUpCycles }: { maxCatchUpCycles: number }) {
         </>
       ) : (
         <li>
-          <strong className="font-semibold text-fg">You don't catch up.</strong> Any gap with whoever has
-          played this game the most tonight is forgiven: those cycles count as played, so they're lost.
+          <strong className="font-medium text-fg">You don't catch up.</strong> Any gap with whoever has played
+          this game the most tonight is forgiven: those cycles count as played, so they're lost.
         </li>
       )}
       <li>
-        <strong className="font-semibold text-fg">The admin can put someone first</strong> for their next
-        turn.
+        <strong className="font-medium text-fg">The admin can put someone first</strong> for their next turn.
       </li>
     </ul>
   )

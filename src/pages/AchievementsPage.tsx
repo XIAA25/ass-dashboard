@@ -8,7 +8,16 @@ import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { isAdmin, type AchievementProgress, type PlayerAchievements } from '../api/types'
 import { MetaGameSheet } from '../components/MetaGameSheet'
-import { Button, Card, ErrorMessage, ProgressBar, SelectField, Spinner, TabLinks } from '../components/ui'
+import {
+  Button,
+  ErrorMessage,
+  Page,
+  ProgressBar,
+  Section,
+  SelectField,
+  Spinner,
+  TabLinks,
+} from '../components/ui'
 import { formatCoins } from '../lib/coins'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { Leaderboard } from './Leaderboard'
@@ -31,34 +40,25 @@ export function AchievementsPage() {
   const [metaGameOpen, setMetaGameOpen] = useState(false)
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold">Achievements</h1>
-          {optedIn && mine.data && (
-            <p className="text-[15px] text-fg-muted">
-              You have{' '}
-              <span className="font-semibold text-fg">
-                {formatCoins(mine.data.balance)} {currencyName}
-              </span>
-              .
-            </p>
-          )}
-        </div>
-        {me && isAdmin(me) && (
-          <Button variant="secondary" onClick={() => navigate('/admin/achievements')}>
+    <Page
+      title="Achievements"
+      detail={optedIn && mine.data && `${formatCoins(mine.data.balance)} ${currencyName}`}
+      action={
+        me &&
+        isAdmin(me) && (
+          <Button variant="ghost" onClick={() => navigate('/admin/achievements')}>
             Manage
           </Button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {!optedIn ? (
-        <Card className="flex flex-col items-start gap-4">
+        <Section className="flex flex-col items-start gap-4">
           <p className="text-[15px] text-fg-muted">
             The meta-game is off, so you unlock no achievements for now.
           </p>
           <Button onClick={() => setMetaGameOpen(true)}>Turn on the meta-game</Button>
-        </Card>
+        </Section>
       ) : (
         <>
           <TabLinks
@@ -80,7 +80,7 @@ export function AchievementsPage() {
         </>
       )}
       {metaGameOpen && <MetaGameSheet optedIn={optedIn} onClose={() => setMetaGameOpen(false)} />}
-    </div>
+    </Page>
   )
 }
 
@@ -93,11 +93,11 @@ function MyAchievements({ mine, currencyName }: { mine: PlayerAchievements; curr
         <PrestigeCard progress={prestige} currencyName={currencyName} />
       )}
       {achievements.length === 0 ? (
-        <Card>
+        <Section>
           <p className="text-[15px] text-fg-subtle">
             {secretsLeft === 0 ? 'There are no achievements yet.' : 'You have no achievements to show yet.'}
           </p>
-        </Card>
+        </Section>
       ) : (
         <>
           <SelectField
@@ -107,7 +107,7 @@ function MyAchievements({ mine, currencyName }: { mine: PlayerAchievements; curr
             value={sort}
             onChange={(event) => setSort(event.target.value as AchievementSort)}
           />
-          <Card>
+          <Section>
             <ul aria-label="Your achievements" className="-my-2 flex flex-col divide-y divide-border">
               {sortAchievements(achievements, sort).map((progress) => (
                 <ProgressRow
@@ -117,7 +117,7 @@ function MyAchievements({ mine, currencyName }: { mine: PlayerAchievements; curr
                 />
               ))}
             </ul>
-          </Card>
+          </Section>
         </>
       )}
       {secretsLeft > 0 && (
@@ -143,9 +143,9 @@ function ProgressRow({ progress, currencyName }: { progress: AchievementProgress
   return (
     <li className="flex flex-col gap-2 py-3.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 text-[15px] font-semibold text-fg">{progress.name}</span>
+        <span className="min-w-0 text-[15px] font-medium text-fg">{progress.name}</span>
         {next && (
-          <span className="shrink-0 text-[13px] font-semibold text-secondary-ink">
+          <span className="shrink-0 text-[13px] font-medium text-secondary-ink">
             +{next.reward.toLocaleString()} {currencyName}
           </span>
         )}

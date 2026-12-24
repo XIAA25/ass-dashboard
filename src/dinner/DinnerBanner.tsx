@@ -19,7 +19,7 @@ export function DinnerBanner({ me }: { me: number }) {
   return (
     <Banner tone="info">
       {text}{' '}
-      <Link to="/dinner" className="font-semibold whitespace-nowrap text-secondary-ink hover:underline">
+      <Link to="/dinner" className="font-medium whitespace-nowrap text-secondary-ink hover:underline">
         {answered ? 'See dinner' : voting ? 'Vote' : 'Order'}
       </Link>
     </Banner>

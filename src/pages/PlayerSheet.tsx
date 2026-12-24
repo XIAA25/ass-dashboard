@@ -85,7 +85,7 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
       >
         <div className="flex flex-col gap-4 pb-2">
           {/* One tap selects all of it. No copy button: browsers only allow those over HTTPS, not on a home network. */}
-          <p className="rounded-xl bg-surface-2 py-5 text-center font-mono text-[28px] font-bold tracking-wider select-all">
+          <p className="rounded-lg bg-surface-2 py-5 text-center font-mono text-[28px] font-medium tracking-wider select-all">
             {resetCode.code}
           </p>
           <p className="text-[15px] text-fg-muted">

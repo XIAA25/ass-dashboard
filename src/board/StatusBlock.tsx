@@ -1,5 +1,5 @@
 import type { Board } from '../api/types'
-import { Card } from '../components/ui'
+import { Section } from '../components/ui'
 import { mainPlace, placesOf, type Place } from './places'
 import { Countdown, Elapsed } from './Timers'
 
@@ -14,10 +14,10 @@ export function StatusBlock({ board, me, now }: { board: Board; me: number; now:
   if (main === null) {
     return (
       <section aria-label="Your status">
-        <Card className="flex flex-col gap-0.5">
-          <h2 className="text-lg font-semibold">You're not in a queue yet</h2>
+        <Section className="flex flex-col gap-0.5">
+          <h2 className="text-lg font-medium">You're not in a queue yet</h2>
           <p className="text-[15px] text-fg-muted">Pick an activity below and join its queue.</p>
-        </Card>
+        </Section>
       </section>
     )
   }
@@ -26,11 +26,11 @@ export function StatusBlock({ board, me, now }: { board: Board; me: number; now:
   return (
     <section
       aria-label="Your status"
-      className="flex flex-col gap-3 rounded-2xl bg-primary p-4 text-on-primary"
+      className="flex flex-col gap-3 rounded-lg bg-primary p-4 text-on-primary"
     >
       <div className="flex items-center gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-xs font-semibold tracking-[0.08em] uppercase opacity-80">
+          <span className="truncate text-xs font-medium tracking-[0.08em] uppercase opacity-80">
             {main.activity.name}
           </span>
           <MainLine place={main} />
@@ -39,12 +39,12 @@ export function StatusBlock({ board, me, now }: { board: Board; me: number; now:
       </div>
       {others.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-0.5 text-xs font-semibold opacity-80">Also</span>
+          <span className="mr-0.5 text-xs font-medium opacity-80">Also</span>
           {others.map((place) => (
             <a
               key={place.activity.id}
               href={`#activity-${place.activity.id}`}
-              className="inline-flex h-7 items-center rounded-full bg-on-primary/15 px-2.5 text-[13px] font-semibold text-on-primary hover:bg-on-primary/25"
+              className="inline-flex h-7 items-center rounded-full bg-on-primary/15 px-2.5 text-[13px] font-medium text-on-primary hover:bg-on-primary/25"
             >
               {place.activity.name} {place.kind === 'waiting' ? `#${place.position}` : '· playing'}
             </a>
@@ -57,17 +57,15 @@ export function StatusBlock({ board, me, now }: { board: Board; me: number; now:
 
 function MainLine({ place }: { place: Place }) {
   if (place.kind === 'offered') {
-    return <span className="font-display text-[22px] leading-tight font-bold">It's your turn!</span>
+    return <span className="text-[22px] leading-tight font-medium">It's your turn!</span>
   }
   if (place.kind === 'playing') {
-    return <span className="font-display text-[22px] leading-tight font-bold">You're playing</span>
+    return <span className="text-[22px] leading-tight font-medium">You're playing</span>
   }
   const ahead = place.position - 1
   return (
     <>
-      <span className="font-display text-[22px] leading-tight font-bold">
-        You're #{place.position} in line
-      </span>
+      <span className="text-[22px] leading-tight font-medium">You're #{place.position} in line</span>
       <span className="text-[13px] opacity-85">
         {ahead === 0 ? "You're next" : `${ahead} ${ahead === 1 ? 'player' : 'players'} ahead of you`}
       </span>
@@ -76,7 +74,7 @@ function MainLine({ place }: { place: Place }) {
 }
 
 function BigFigure({ place, now }: { place: Place; now: number }) {
-  const className = 'font-display text-4xl leading-none font-bold'
+  const className = 'text-4xl leading-none font-medium'
   if (place.kind === 'waiting') return <span className={`timer ${className}`}>#{place.position}</span>
   if (place.kind === 'playing' && place.player.playStartedAt) {
     return <Elapsed since={place.player.playStartedAt} now={now} className={className} />

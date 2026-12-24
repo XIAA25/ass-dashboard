@@ -19,12 +19,9 @@ export function ProgressBar({
       aria-valuemax={max}
       aria-valuenow={Math.min(value, max)}
       aria-valuetext={text}
-      className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
+      className="h-0.5 w-full overflow-hidden bg-border"
     >
-      <div
-        className="h-full rounded-full bg-secondary"
-        style={{ width: `${Math.min(100, (value / max) * 100)}%` }}
-      />
+      <div className="h-full bg-secondary" style={{ width: `${Math.min(100, (value / max) * 100)}%` }} />
     </div>
   )
 }

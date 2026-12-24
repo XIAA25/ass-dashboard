@@ -42,7 +42,7 @@ export function Menu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+        className="inline-flex h-10 min-w-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
       >
         {button}
       </button>
@@ -50,7 +50,7 @@ export function Menu({
         <div
           role="menu"
           aria-label={label}
-          className="absolute right-0 z-40 mt-2 flex min-w-52 flex-col gap-0.5 rounded-2xl border border-border bg-surface p-1.5 shadow-float"
+          className="absolute right-0 z-40 mt-2 flex min-w-52 flex-col gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-float"
         >
           {children(() => setOpen(false))}
         </div>
@@ -77,7 +77,7 @@ export function MenuItem({
       role={checked === undefined ? 'menuitem' : 'menuitemradio'}
       aria-checked={checked}
       onClick={onSelect}
-      className={`flex h-11 items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition-colors hover:bg-surface-2 ${
+      className={`flex h-11 items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors hover:bg-surface-2 ${
         checked ? 'text-secondary-ink' : 'text-fg'
       }`}
     >

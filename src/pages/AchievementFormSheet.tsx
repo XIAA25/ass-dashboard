@@ -175,7 +175,7 @@ export function AchievementFormSheet({
           onChange={(event) => setName(event.target.value)}
         />
         {somebodyHasIt && (
-          <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
+          <p className="rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
             Players already have this achievement, so what it counts and the levels they unlocked are fixed. A
             new reward only counts for later unlocks.
           </p>
@@ -218,7 +218,7 @@ export function AchievementFormSheet({
         {isResettable(statistic) && (
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-semibold text-fg-muted">Resets after prestige</h3>
+              <h3 className="text-[13px] font-medium text-fg-muted">Resets after prestige</h3>
               <p className="text-[13px] text-fg-subtle">
                 {resets
                   ? 'Counts since the player’s last prestige, can be unlocked again after each one, and counts towards the next.'
@@ -236,7 +236,7 @@ export function AchievementFormSheet({
         {!repeatable && (
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-semibold text-fg-muted">Secret</h3>
+              <h3 className="text-[13px] font-medium text-fg-muted">Secret</h3>
               <p className="text-[13px] text-fg-subtle">
                 {secret
                   ? 'Players see that there is one, but only who unlocks it sees what it is.'
@@ -261,7 +261,7 @@ export function AchievementFormSheet({
         {!given && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <h3 className="text-[13px] font-semibold text-fg-muted">Levels</h3>
+              <h3 className="text-[13px] font-medium text-fg-muted">Levels</h3>
               <p className="text-[13px] text-fg-subtle">
                 Each level is unlocked on its own and pays its reward. Rewards in the hundreds work best:
                 later bonuses of 1% then make a difference.
@@ -318,7 +318,7 @@ export function AchievementFormSheet({
           </div>
         )}
         {complete && (
-          <div role="status" className="flex flex-col gap-1 rounded-xl bg-secondary-soft px-3 py-2.5 text-fg">
+          <div role="status" className="flex flex-col gap-1 rounded-lg bg-secondary-soft px-3 py-2.5 text-fg">
             <p className="text-[15px]">{ruleSentence(fields, activities)}.</p>
             {given ? (
               <p className="text-[13px]">Nobody unlocks this by themselves: choose “Give” in the list.</p>

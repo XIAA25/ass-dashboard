@@ -7,7 +7,7 @@ import { ArrowUpIcon } from './icons'
 export function CaughtUpChip({ count }: { count: number }) {
   return (
     <span
-      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-secondary-soft px-2 text-xs font-semibold text-secondary-ink"
+      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-secondary-soft px-2 text-xs font-medium text-secondary-ink"
       title={`Went ahead of others ${count} ${count === 1 ? 'time' : 'times'} for having played less`}
     >
       <ArrowUpIcon size={11} />
@@ -19,7 +19,7 @@ export function CaughtUpChip({ count }: { count: number }) {
 export function PriorityChip() {
   return (
     <span
-      className="inline-flex h-6 shrink-0 items-center rounded-full bg-primary-soft px-2 text-xs font-semibold text-primary-ink"
+      className="inline-flex h-6 shrink-0 items-center rounded-full bg-primary-soft px-2 text-xs font-medium text-primary-ink"
       title="Moved to the front by the admin for their next turn"
     >
       Priority

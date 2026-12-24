@@ -74,8 +74,8 @@ export function DiscordSheet({
           value={discordUserId}
           onChange={(event) => setDiscordUserId(event.target.value)}
         />
-        <div className="flex flex-col gap-1.5 rounded-xl bg-surface-2 p-3 text-[13px] text-fg-muted">
-          <p className="font-semibold text-fg">Where to find it</p>
+        <div className="flex flex-col gap-1.5 rounded-lg bg-surface-2 p-3 text-[13px] text-fg-muted">
+          <p className="font-medium text-fg">Where to find it</p>
           <ol className="flex list-decimal flex-col gap-1 pl-4">
             <li>In Discord, open Settings, then Advanced, and turn on Developer Mode.</li>
             <li>Open a server and tap your own name to see your profile.</li>

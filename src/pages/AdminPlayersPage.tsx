@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toUserMessage } from '../api/errors'
 import { isAdmin, isBanned } from '../api/types'
 import { useUsers } from '../api/users'
-import { Card, ErrorMessage, ListRow, Spinner, TextField } from '../components/ui'
+import { ErrorMessage, ListRow, Page, Section, Spinner, TextField } from '../components/ui'
 import { BannedPlayerSheet } from './BannedPlayerSheet'
 import { bannedOn } from './bannedOn'
 import { PlayerSheet } from './PlayerSheet'
@@ -20,19 +20,16 @@ export function AdminPlayersPage() {
   const open = users.data?.find((user) => user.id === openId)
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-bold">Players</h1>
-        <p className="text-[15px] text-fg-muted">
-          Everyone with an account. Open one to help with a password, to give them something, or to ban them.
-        </p>
-      </div>
+    <Page
+      title="Players"
+      detail="Everyone with an account. Open one to help with a password, to give them something, or to ban them."
+    >
       {users.isPending ? (
         <Spinner />
       ) : users.isError && !users.data ? (
         <ErrorMessage>{toUserMessage(users.error)}</ErrorMessage>
       ) : (
-        <Card>
+        <Section>
           <TextField
             id="player-search"
             label="Find a player"
@@ -57,11 +54,11 @@ export function AdminPlayersPage() {
               ))}
             </ul>
           )}
-        </Card>
+        </Section>
       )}
       {banned.length > 0 && (
-        <Card>
-          <h2 className="text-xl font-semibold">Banned</h2>
+        <Section>
+          <h2 className="text-xl font-medium">Banned</h2>
           <ul aria-label="Banned" className="-mb-2 flex flex-col divide-y divide-border">
             {banned.map((user) => (
               <ListRow
@@ -73,7 +70,7 @@ export function AdminPlayersPage() {
               />
             ))}
           </ul>
-        </Card>
+        </Section>
       )}
       {open &&
         (isBanned(open) ? (
@@ -81,6 +78,6 @@ export function AdminPlayersPage() {
         ) : (
           <PlayerSheet user={open} onClose={() => setOpenId(null)} />
         ))}
-    </div>
+    </Page>
   )
 }

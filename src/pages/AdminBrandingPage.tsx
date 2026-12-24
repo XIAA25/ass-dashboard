@@ -6,12 +6,13 @@ import type { Branding } from '../api/types'
 import {
   BrandMark,
   Button,
-  Card,
   CaughtUpChip,
   ColorField,
   ErrorMessage,
+  Page,
   PriorityChip,
   SeatDots,
+  Section,
   Spinner,
   TextField,
 } from '../components/ui'
@@ -83,15 +84,13 @@ function BrandingForm({ saved }: { saved: Branding }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-bold">Branding</h1>
-        <p className="text-[15px] text-fg-muted">
-          How the arcade looks for everyone. Each player picks light or dark for themselves.
-        </p>
-      </div>
+    <Page
+      title="Branding"
+      detail="How the arcade looks for everyone. Each player picks light or dark for themselves."
+      width="wide"
+    >
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <Card className="flex flex-col gap-6">
+        <Section className="flex flex-col gap-6">
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <TextField
               id="branding-name"
@@ -131,19 +130,19 @@ function BrandingForm({ saved }: { saved: Branding }) {
           </form>
 
           <div className="flex flex-col gap-3 border-t border-border pt-5">
-            <span className="text-[13px] font-semibold text-fg-muted">Logo</span>
+            <span className="text-[13px] font-medium text-fg-muted">Logo</span>
             <div className="flex items-center gap-4">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface-2">
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2">
                 {saved.logoUrl ? (
                   <img src={saved.logoUrl} alt="Current logo" className="max-h-12 max-w-12 object-contain" />
                 ) : (
                   <span className="text-[11px] text-fg-subtle">None</span>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-x-6">
                 <label
                   htmlFor="branding-logo"
-                  className="inline-flex h-11 items-center rounded-xl border border-border-strong bg-surface px-4 text-[15px] font-semibold text-fg hover:bg-surface-2"
+                  className="inline-flex h-11 items-center rounded-md text-sm font-medium text-primary-ink hover:text-fg"
                 >
                   {saved.logoUrl ? 'Replace logo' : 'Upload logo'}
                 </label>
@@ -171,7 +170,7 @@ function BrandingForm({ saved }: { saved: Branding }) {
               Saved. Everyone sees it on their next refresh.
             </p>
           )}
-        </Card>
+        </Section>
 
         <section aria-label="Preview" className="flex flex-col gap-3">
           <span className="label">Preview</span>
@@ -181,7 +180,7 @@ function BrandingForm({ saved }: { saved: Branding }) {
           </div>
         </section>
       </div>
-    </div>
+    </Page>
   )
 }
 
@@ -204,19 +203,19 @@ function Preview({
       data-theme={theme}
       data-testid={`branding-preview-${theme}`}
       style={brandVariables(primary, secondary) as CSSProperties}
-      className="overflow-hidden rounded-2xl border border-border bg-bg text-fg"
+      className="overflow-hidden rounded-lg border border-border bg-bg text-fg"
     >
       <div className="flex h-12 items-center border-b border-border bg-surface px-3">
         <BrandMark name={name} logoUrl={logoUrl} />
       </div>
       <div className="flex flex-col gap-3 p-3">
-        <div className="flex items-center justify-between rounded-xl bg-primary px-3 py-2.5 text-on-primary">
-          <span className="font-display text-[15px] font-bold">You're #2 in line</span>
-          <span className="timer text-xl font-bold">#2</span>
+        <div className="flex items-center justify-between rounded-lg bg-primary px-3 py-2.5 text-on-primary">
+          <span className="text-[15px] font-medium">You're #2 in line</span>
+          <span className="timer text-xl font-medium">#2</span>
         </div>
-        <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3">
+        <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-3">
           <div className="flex items-center justify-between">
-            <span className="font-display font-semibold">maimai</span>
+            <span className="font-medium">maimai</span>
             <SeatDots taken={1} capacity={2} />
           </div>
           <div className="flex items-center gap-2 text-sm">
@@ -224,10 +223,10 @@ function Preview({
             <PriorityChip />
           </div>
           <div className="-mx-1.5 flex items-center gap-2 rounded-lg bg-secondary-soft px-1.5 py-1 text-sm">
-            <span className="flex-1 font-semibold">You</span>
+            <span className="flex-1 font-medium">You</span>
             <CaughtUpChip count={1} />
           </div>
-          <span className="inline-flex h-9 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-on-primary">
+          <span className="inline-flex h-9 items-center justify-center rounded-lg bg-primary text-sm font-medium text-on-primary">
             Join the queue
           </span>
         </div>

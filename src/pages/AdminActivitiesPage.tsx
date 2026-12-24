@@ -5,7 +5,17 @@ import { boardKeys, useBoard } from '../api/board'
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import type { Activity } from '../api/types'
-import { Banner, Button, Card, ErrorMessage, ListRow, Sheet, Spinner, Switch } from '../components/ui'
+import {
+  Banner,
+  Button,
+  ErrorMessage,
+  ListRow,
+  Page,
+  Section,
+  Sheet,
+  Spinner,
+  Switch,
+} from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { ActivityFormSheet } from './ActivityFormSheet'
 
@@ -61,16 +71,15 @@ export function AdminActivitiesPage() {
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold">Activities</h1>
-          <p className="text-[15px] text-fg-muted">
-            What people can queue for. Players see the ones that are on.
-          </p>
-        </div>
-        <Button onClick={() => setEditing('new')}>Add an activity</Button>
-      </div>
+    <Page
+      title="Activities"
+      detail="What people can queue for. Players see the ones that are on."
+      action={
+        <Button variant="secondary" onClick={() => setEditing('new')}>
+          Add an activity
+        </Button>
+      }
+    >
       {paused && (
         <Banner tone="warning">
           The queues are paused: activities can't be changed until they resume. You can still add one.
@@ -82,7 +91,7 @@ export function AdminActivitiesPage() {
       ) : activities.isError && !activities.data ? (
         <ErrorMessage>{toUserMessage(activities.error)}</ErrorMessage>
       ) : (
-        <Card>
+        <Section>
           {list.length === 0 ? (
             <p className="text-[15px] text-fg-subtle">No activities yet. Add the first one.</p>
           ) : (
@@ -107,7 +116,7 @@ export function AdminActivitiesPage() {
               ))}
             </ul>
           )}
-        </Card>
+        </Section>
       )}
 
       {(editing === 'new' || edited) && (
@@ -142,7 +151,7 @@ export function AdminActivitiesPage() {
           <p className="pb-2 text-[15px] text-fg-muted">{switchOffEffect(usage(switchingOff.id))}</p>
         </Sheet>
       )}
-    </div>
+    </Page>
   )
 }
 

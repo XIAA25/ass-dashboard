@@ -1,22 +1,50 @@
 # Design system
 
-The dashboard has one look, used the same way on every screen. This document is the reference: a screen that
-needs something not described here extends this document first, then the code.
+The dashboard has one look, used the same way on every screen: **light, flat and quiet**. This document is the
+reference: a screen that needs something not described here extends this document first, then the code.
 
-Mockups: the "Arcade dashboard redesign" canvas (2026-12-21). Rules for the code: [AGENTS.md](AGENTS.md).
+Rules for the code: [AGENTS.md](AGENTS.md).
+
+## Status of the redesign
+
+The look described here replaced the first one (cards, two fonts, outlined buttons) from 2026-12-24, in steps:
+
+| Step                                                       | State |
+| ---------------------------------------------------------- | ----- |
+| 1. Colours, font, shared components, the page frame        | Done  |
+| 2. Navigation: a sidebar on computers, a tab bar on phones | To do |
+| 3. The board and its sheets: one row per activity          | To do |
+| 4. Gacha, achievements, dinner                             | To do |
+| 5. Admin pages (settings in tabs), login                   | To do |
+
+Until its step is done, a screen's section below describes how it is now; its step rewrites that section.
 
 ## Principles
 
-1. **Quiet surfaces, one loud colour.** The arcade's **primary** colour marks only what a player acts on (the
-   main button, "your turn", their status). The **secondary** colour marks information (a catch-up, a player's
-   own row, links). Everything else is calm neutrals.
-2. **One glance, one action.** Each card answers "who plays, who is next, what can I do" and has one main
-   button. Details (cycles, forgiven cycles, skips) are one tap away, never on the board.
-3. **Nothing jumps.** A card keeps its structure and height when people join or leave: the board shows the next
-   three in line in reserved space, and the full queue opens in a sheet.
-4. **Any brand works.** Colours come from the admin's branding; shades and text colours are derived, so a
-   bright yellow or a dark navy both stay readable.
-5. **Phone first.** Most players hold a phone. Touch targets are at least 44 px; sheets come up from the bottom.
+1. **Take away first.** Space and thin lines organise a page, never boxes, fills or bold text. Before adding something,
+   ask what a player loses without it.
+2. **One solid button.** A screen or a sheet has at most one `primary` button: what most people came to do. Every other
+   action is text.
+3. **Details are one tap away.** A screen answers its one question at a glance ("who plays, who is next, what can I
+   do"). Numbers, explanations and rare actions open on demand.
+4. **Labels keep their words.** What changes a player's place ("Caught up", "Priority") and rarities are shown as
+   coloured labels with their name. Never as an icon or a dot alone: nobody can tell eleven rarities apart by a dot.
+5. **Nothing jumps.** A row or a section keeps its height when people join or leave. Long content is cut off or counted
+   ("+9"), and opens in full.
+6. **Colour means something.** **Primary** marks what a player acts on, **secondary** marks information (a catch-up,
+   progress, focus). Everything else is neutral.
+7. **Any brand works.** Colours come from the admin's branding; shades and text colours are derived, so a bright yellow
+   and a dark navy both stay readable.
+8. **Phone first.** Most players hold a phone. Everything tappable is at least 44 px high, also when it looks like plain
+   text; sheets come up from the bottom.
+
+### Before adding something: a checklist
+
+- Can it be left out, or be one tap away?
+- Does a component below already do it? Use it as it is.
+- Is there still at most one solid button on this screen?
+- Is it set apart with space or a line, not with a box?
+- Is it still right with 12 people, a 30-character name and a 360 px wide phone, in both themes?
 
 ## Themes
 
@@ -30,28 +58,28 @@ Tokens are CSS variables (`src/index.css`), exposed as Tailwind colours. Compone
 
 ### Neutrals (per theme)
 
-| Token           | Use                                                    | Light     | Dark      |
-| --------------- | ------------------------------------------------------ | --------- | --------- |
-| `bg`            | Page background                                        | `#F7F7F8` | `#0F0F13` |
-| `surface`       | Cards, header, sheets                                  | `#FFFFFF` | `#1A1A21` |
-| `surface-2`     | Subtle fills: avatars, selected nav, stat tiles        | `#EFEFF2` | `#24242C` |
-| `border`        | Card and header borders                                | `#E6E6EA` | `#2C2C36` |
-| `border-strong` | Outlined buttons, inputs                               | `#D9D9DF` | `#3A3A46` |
-| `fg`            | Text                                                   | `#17171C` | `#F2F2F5` |
-| `fg-muted`      | Secondary text                                         | `#4A4A55` | `#C9C9D1` |
-| `fg-subtle`     | Labels, positions, captions (still 4.5:1 on `surface`) | `#6B6B76` | `#A1A1AD` |
+| Token           | Use                                                           | Light     | Dark      |
+| --------------- | ------------------------------------------------------------- | --------- | --------- |
+| `bg`            | Page background                                               | `#FFFFFF` | `#101013` |
+| `surface`       | What floats: sheets, menus                                    | `#FFFFFF` | `#17171B` |
+| `surface-2`     | Hovered rows, behind an image, a note that must stand out     | `#F5F5F7` | `#212126` |
+| `border`        | The lines between rows and sections                           | `#EDEDF0` | `#26262C` |
+| `border-strong` | The line under a field, a switch that is off                  | `#D3D3DA` | `#42424C` |
+| `fg`            | Text                                                          | `#1B1B1F` | `#EDEDF0` |
+| `fg-muted`      | Running text next to it                                       | `#4F4F59` | `#B9B9C2` |
+| `fg-subtle`     | Details, field labels, quiet actions (4.5:1 on every surface) | `#6B6B76` | `#9494A0` |
 
 ### Brand (set by the admin, same in both themes)
 
-| Token                                             | Derived from                                            | Use                                                    |
-| ------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
-| `primary`                                         | the admin's main colour                                 | Main buttons, the status block, "your turn", seat dots |
-| `on-primary`                                      | black or white, whichever contrasts more with `primary` | Text and icons on `primary`                            |
-| `primary-hover`                                   | `primary` mixed toward `fg`                             | Hover and pressed states                               |
-| `primary-soft`                                    | `primary` mixed into `surface`                          | Tinted backgrounds (the Priority chip)                 |
-| `primary-ink`                                     | `primary` mixed toward `fg`                             | `primary` used as text on `surface`                    |
-| `secondary`                                       | the admin's second colour                               | Accents                                                |
-| `on-secondary`, `secondary-soft`, `secondary-ink` | as for primary                                          | Caught-up chip, the player's own row, links, focus     |
+| Token                                             | Derived from                                            | Use                                             |
+| ------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| `primary`                                         | the admin's main colour                                 | The one solid button, a switch that is on       |
+| `on-primary`                                      | black or white, whichever contrasts more with `primary` | Text and icons on `primary`                     |
+| `primary-hover`                                   | `primary` mixed toward `fg`                             | Hover and pressed states                        |
+| `primary-soft`                                    | `primary` mixed into `surface`                          | The Priority label                              |
+| `primary-ink`                                     | `primary` mixed toward `fg`                             | Text actions that add or join something         |
+| `secondary`                                       | the admin's second colour                               | Progress, focus                                 |
+| `on-secondary`, `secondary-soft`, `secondary-ink` | as for primary                                          | The Caught up label, good news, links in a text |
 
 `-ink` and `-soft` mix with the theme's `fg` and `surface`, so they stay readable in both themes.
 
@@ -62,74 +90,83 @@ a `-soft` background.
 
 ### Type
 
-| Style   | Font                           | Size / weight                                     | Use                                        |
-| ------- | ------------------------------ | ------------------------------------------------- | ------------------------------------------ |
-| Display | Space Grotesk                  | 28 / 700                                          | Page titles, the status block's main line  |
-| Title   | Space Grotesk                  | 18 / 600                                          | Card titles (activity names), sheet titles |
-| Body    | Inter                          | 15 / 400-500                                      | Everything people read                     |
-| Small   | Inter                          | 13                                                | Secondary details                          |
-| Label   | Inter                          | 12 / 600, uppercase, tracking 0.08em, `fg-subtle` | Section labels ("Playing", "Up next")      |
-| Timer   | Space Grotesk, tabular figures | 15 / 600                                          | Times played, countdowns                   |
+One font, **Geist**, in **two weights**: 400, and 500 for what must be found first. Never 600 or 700: size and colour
+make the difference. It is bundled with the app (`@fontsource`): an arcade's network may have no internet.
 
-Both fonts are bundled with the app (`@fontsource`): an arcade's network may have no internet.
+| Style   | Size | Weight | Use                                                    |
+| ------- | ---- | ------ | ------------------------------------------------------ |
+| Page    | 24   | 500    | The page's title (`Page`)                              |
+| Sheet   | 20   | 500    | A sheet's title (`Sheet`)                              |
+| Section | 18   | 500    | The title of a part of a page                          |
+| Body    | 15   | 400    | What people read; 500 for a name to find               |
+| Action  | 14   | 500    | Buttons, tabs, one line under a title (400)            |
+| Small   | 13   | 400    | Details, hints, field labels, `.label`, in `fg-subtle` |
+
+- Titles have a tracking of -0.02em. No capitals-only text.
+- Text in a field is 16 px: below that, iPhones zoom in.
+- Times and counts that change use `.timer` (figures of equal width).
 
 ### Space, shape, depth
 
-- Spacing steps: 4, 8, 12, 16, 24, 32 px.
-- Radius: 8 px small controls, 12 px buttons and inputs, 16 px cards, 24 px sheets, full for chips and avatars.
-- Borders separate; shadows only lift what floats (sheets, menus, dialogs).
-- Touch targets at least 44 px high.
+- Spacing steps: 4, 8, 12, 16, 20, 24, 32, 48 px. When in doubt, the larger one.
+- Lines are 1 px, in `border`. They separate; they never go all the way around something.
+- Radius: 8 px for buttons, hovered rows and tinted notes, 12 px for item images, dialogs and menus, 16 px for the top of
+  a bottom sheet, full for labels.
+- Shadows only lift what floats (sheets, menus, a dragged row).
+- A tint (`warning-soft`, `danger-soft`, `secondary-soft`) is for a message someone must not miss. Not for decoration.
+- Icons are strokes of 1.5 px in the text's colour.
 
 ## Components
 
 All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
-| Component                 | What it is                                                                                | Rules                                                                                             |
-| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `Button`                  | `primary`, `secondary` (outlined), `ghost`, `danger`; sizes `md` (44 px) and `lg` (52 px) | One `primary` per card, sheet or form                                                             |
-| `IconButton`              | A 44 px square button with an icon                                                        | Always an `aria-label`                                                                            |
-| `Chip`                    | `caught-up` (secondary), `priority` (primary), `neutral`                                  | Only for what changes a player's place                                                            |
-| `Avatar`                  | Initials in a circle                                                                      | `secondary-soft` for the logged-in player, `surface-2` for others                                 |
-| `SeatDots`                | One dot per seat: filled = taken, ring = free                                             | Always with an `aria-label` ("2 of 3 seats taken")                                                |
-| `Card`                    | `surface`, `border`, 16 px radius, 16-18 px padding                                       | Content is a vertical stack                                                                       |
-| `Sheet`                   | A bottom sheet on phones, a centred dialog from `sm` up                                   | Title, body, actions at the bottom; Escape and the backdrop close it (Escape: the top sheet only) |
-| `Menu`                    | A small popover list (theme, account)                                                     | Closes on choice, Escape and outside click                                                        |
-| `TextField`, `ColorField` | Label above, 44 px control                                                                | Errors below, in `danger`                                                                         |
-| `TextArea`                | Like `TextField`, for a few lines of text                                                 | The hint says what to write                                                                       |
-| `NumberField`             | Like `TextField`, for a whole number, with its unit after the control ("seconds")         | The hint gives the allowed range                                                                  |
-| `SelectField`             | Like `TextField`, for a choice from a fixed list: the device's own picker                 | The hint says what the choice means                                                               |
-| `Switch`                  | On or off, applied at once: `primary` when on, a grey track when off                      | 44 px target; the label names what is switched                                                    |
-| `RarityLabel`             | A rarity's name on the admin's colour, with its effect                                    | Dark or white text, whichever reads best                                                          |
-| `RarityFrame`             | The border of an item's image, in the same colour and effect                              | The image is a square, cropped                                                                    |
-| `PullBuildUp`             | The build-up before a pull is shown, in five stages                                       | Brand colours until the last stage: only its length says how rare the pull is                     |
-| `ImageFileButton`         | Picks an item's image from the device                                                     | Outlined; says what is allowed under it                                                           |
-| `ListRow`                 | One item of a managed list: title, one detail line, an optional control at the end        | Tapping the text opens the item; `muted` when it is off                                           |
-| `ProgressBar`             | A thin bar in `secondary` on `surface-2`                                                  | The numbers are written next to it; `text` says them to a screen reader                           |
-| `TabLinks`                | Two or more views of one page, as links in a `surface-2` track                            | The current one on `surface`; each has its own address, so "back" works                           |
-| `TabButtons`              | The same inside a sheet, which has no address of its own                                  | Buttons that say which one is chosen (`aria-pressed`)                                             |
-| `Banner`                  | A full-width notice: `info`, `warning`                                                    | For closed and paused queues                                                                      |
-| `Notice`                  | Good news on `secondary-soft`: a title in `secondary-ink`, its content, a close button    | Stays until it is closed; never covers the page                                                   |
-| `ErrorMessage`            | `danger-soft` box                                                                         | Text from `toUserMessage`                                                                         |
-| `Spinner`                 | Ring in `primary`                                                                         | With a label                                                                                      |
+| Component                      | What it is                                                                                      | Rules                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Page`                         | The frame of every page: a centred column, the title, one line, the action at the right         | `width`: `form` 560 px, `list` 680 px, `wide` 880 px. The action is a text button                 |
+| `Section`                      | A part of a page, with a thin line above it                                                     | Content is a vertical stack; no background, no border around it                                   |
+| `Button`                       | `primary` (solid), `secondary` (text, `primary-ink`), `ghost` (quiet text), `danger` (red text) | One `primary` per screen or sheet. Text buttons in a row: `gap-6`                                 |
+| `IconButton`                   | A 44 px square button with an icon                                                              | Always an `aria-label`                                                                            |
+| `CaughtUpChip`, `PriorityChip` | Labels on `secondary-soft` and `primary-soft`                                                   | Only for what changes a player's place; always with their word                                    |
+| `Avatar`                       | Initials in a circle                                                                            | Being phased out: a name is enough. Not on new screens                                            |
+| `SeatDots`                     | One dot per seat: filled = taken, ring = free                                                   | Only on the current board; words ("1 seat free") replace it                                       |
+| `Sheet`                        | A bottom sheet on phones, a centred dialog from `sm` up                                         | Title, body, actions at the bottom; Escape and the backdrop close it (Escape: the top sheet only) |
+| `Menu`                         | A small popover list (theme, account)                                                           | Closes on choice, Escape and outside click                                                        |
+| `TextField`, `ColorField`      | Label above, the value on a line                                                                | The line turns `secondary` with the focus. Errors below, in `danger-ink`                          |
+| `TextArea`                     | Like `TextField`, for a few lines of text                                                       | The hint says what to write                                                                       |
+| `NumberField`                  | A row: label and hint at the left, the number and its unit at the right                         | The hint gives the allowed range, in as few words as possible                                     |
+| `SelectField`                  | Like `TextField`, for a choice from a fixed list: the device's own picker                       | The hint says what the choice means                                                               |
+| `Switch`                       | On or off, applied at once: `primary` when on, a grey track when off                            | 44 px target; the label names what is switched                                                    |
+| `RarityLabel`                  | A rarity's name on the admin's colour, with its effect                                          | Wherever a rarity is named, in lists too. Dark or white text, whichever reads best                |
+| `RarityFrame`                  | The border of an item's image, in the same colour and effect                                    | The image is a square, cropped                                                                    |
+| `PullBuildUp`                  | The build-up before a pull is shown, in five stages                                             | Brand colours until the last stage: only its length says how rare the pull is                     |
+| `ImageFileButton`              | Picks an item's image from the device                                                           | Looks like a `secondary` button; says what is allowed under it                                    |
+| `ListRow`                      | One item of a managed list: title, one detail line, an optional control at the end              | Tapping the text opens the item; `muted` when it is off. Lines between rows (`divide-y`)          |
+| `ProgressBar`                  | A 2 px line in `secondary` on `border`                                                          | The numbers are written next to it; `text` says them to a screen reader                           |
+| `TabLinks`                     | Two or more views of one page, as links; the current one is underlined                          | Each has its own address, so "back" works. They scroll sideways when they don't fit               |
+| `TabButtons`                   | The same inside a sheet, which has no address of its own                                        | Buttons that say which one is chosen (`aria-pressed`)                                             |
+| `Banner`                       | One line above the content: `info` is quiet text, `warning` is tinted                           | For closed and paused queues                                                                      |
+| `Notice`                       | Good news on `secondary-soft`: a title in `secondary-ink`, its content, a close button          | Stays until it is closed; never covers the page                                                   |
+| `ErrorMessage`                 | A line on `danger-soft`                                                                         | Text from `toUserMessage`                                                                         |
+| `Spinner`                      | Ring in `primary`                                                                               | With a label                                                                                      |
 
 ## Layout
 
-- Page: `bg`, content `max-width` 1120 px, 16 px side padding on phones, 24 px from `sm`.
-- Header: 56 px on phones, 64 px from `sm`, `surface` with a bottom border: logo and name, then navigation
+- Every page uses `Page`: one centred column, 16 px side padding on phones, 24 px from `sm`. The board is the exception,
+  up to 1120 px wide.
+- Header: 56 px on phones, 64 px from `sm`, `surface` with a line under it: logo and name, then navigation
   (from `lg`: Board, Dinner, Achievements and Gacha with the meta-game on, and for admins one "Admin" menu with their pages), then the theme and account menus. Below `lg` all pages are
   in the account menu, and the logo leads to the board.
-- Board: one column on phones, two from `sm`, three from `lg`. Cards in a row are the **same height**
-  (grid `stretch`); inside a card, "Up next" and the button sit at the bottom (`margin-top: auto`), so they line
-  up across the row.
+- Board: one column on phones, two from `sm`, three from `lg`. Activities in a row are the **same height**
+  (grid `stretch`); "Up next" and the button sit at the bottom (`margin-top: auto`), so they line up across the row.
 
 ### Admin pages
 
-Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
+Settings and Branding: a page title with one line saying what the page changes, then sections. A form ends
 with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
-groups its fields by feature, one card each ("Queue", "Dinner", "Prestige", "Gacha", "Join by QR code"); each field's hint says what it does and its range. The last card,
+groups its fields by feature, one section each ("Queue", "Dinner", "Prestige", "Gacha", "Join by QR code"); each field's hint says what it does and its range. The last section,
 "Backup", has no fields: what is in the file, a `warning-soft` box saying to keep it private, and one button.
 
-Activities is a list to manage, not a form: the title with "Add an activity" beside it, then one card with a
+Activities is a list to manage, not a form: the title with "Add an activity" beside it, then a
 `ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
 "Off" in its detail line. Adding and editing open a sheet with the fields; on/off is only in the list. Switching off
 asks first **only when someone is on the activity**, and says what happens to them ("2 plays end and 3 players leave
@@ -142,7 +179,7 @@ Manage achievements is the same kind of list; the detail line is the achievement
 counts, where (one activity, any activity, all activities together, with a hint on what that means), and one row per
 level with what to reach, its reward and a button to remove it. "Resets after prestige" is a `Switch` beside its label and
 a hint; it isn't there for "Times prestiged" and "Given by the admin", which never reset. "Given by the admin" has only a
-reward instead of levels, and its row in the list has a "Give" button (outlined) before the `Switch` while it is on: a
+reward instead of levels, and its row in the list has a "Give" button before the `Switch` while it is on: a
 sheet to find a player, then one that asks "Give Champion to alice?" with what it pays, because it can't be undone. In the list, the detail line ends with "resets after
 prestige". Once complete, the sentence they make shows at the end
 on `secondary-soft`, and under it what saving unlocks and pays at once, asked from the server; the button waits for that
@@ -152,9 +189,9 @@ doesn't ask first: nobody loses anything.
 
 Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
 what the admin can do for that person: a reset code, "Give coins" (named after the currency), "Give free pulls" and
-"Give creations" (outlined; not with the meta-game off), whose button says exactly what, because it can't be undone, and
+"Give creations" (not with the meta-game off), whose button says exactly what, because it can't be undone, and
 "Ban this player", which asks first and says what happens.
-Banned players are in a second card, "Banned", with the date; it is only there when someone is. Their sheet has one
+Banned players are in a second section, "Banned", with the date; it is only there when someone is. Their sheet has one
 action, "Unban". They are left out of the player picker.
 
 ### Manage items
@@ -181,13 +218,13 @@ every colour. With reduced motion, nothing moves: the glow and the rainbow stay,
 The title with the player's balance under it, then `TabLinks`: "Pull" and "My items". With the meta-game off, there are no
 tabs, like on Achievements.
 
-**Pull**: one card with the price and three ways to pull: once (primary), a number the player types, and "Pull as many as I
+**Pull**: the price and three ways to pull: once (primary), a number the player types, and "Pull as many as I
 can". Every button says what it costs ("for free" when free pulls cover it), and is disabled when the player can't afford it, with one line saying so. After a prestige, a line in `secondary-ink` says how much more
 their duplicates pay. A second
-card counts the **waiting creations** per rarity, the rarest first, each with a "Create an item" button (outlined). With too many of them, a `warning-soft` line says why
+section counts the **waiting creations** per rarity, the rarest first, each with a "Create an item" button. With too many of them, a `warning-soft` line says why
 all buttons are disabled.
 
-**Free pulls** are named next to the balance, and a line in the card says that they are used first.
+**Free pulls** are named next to the balance, and a line in the section says that they are used first.
 
 **Gift notice**: a `Notice` on top of every page, under the one about unlocks: "You got 5 Rare creations", or "You got
 gifts" with a list, where gifts of the same kind are added up. It says they are from the admin and links to the gacha.
@@ -225,7 +262,7 @@ date or name, each both ways. By rarity, the grid is split into one section per 
 for a rarity they have nothing of. An item opens a sheet with its image large, its rarity and its description. Nothing
 says which items they miss.
 
-In Settings, the Gacha card says what a pull pays back on average to a player who has every item, without and with the
+In Settings, the Gacha section says what a pull pays back on average to a player who has every item, without and with the
 highest prestige bonus, and warns (`warning-soft`) when the higher of the two reaches the price. It follows what is typed.
 
 ### Passwords
@@ -239,7 +276,7 @@ HTTPS. An admin's sheet has no such button: one line says their password is the 
 
 ### Order sheet
 
-Each player arranges their own board: "Change the order", a quiet link at the right above the cards (hidden with one
+Each player arranges their own board: "Change the order", a quiet link at the right above the activities (hidden with one
 activity), opens a sheet with one row per activity: a grip to drag it, its name, an up and a down `IconButton`.
 Dragging starts **only on the grip**, so the rest of the row still scrolls the list on a phone; the other rows make
 room as it moves. The buttons stay: they are the way for a keyboard and a screen reader. Nothing changes until "Save
@@ -257,7 +294,7 @@ The title with the player's balance under it (and "Manage" beside it for an admi
 "Leaderboard".
 
 **Mine**: a "Sort by" field, then
-one card with **every** achievement open in a list. A row has the name with the next reward (`secondary-ink`), what it
+**every** achievement open in a list. A row has the name with the next reward (`secondary-ink`), what it
 counts with the progress in words ("2 of 3 cycles"), a `ProgressBar` to the next level, and the levels already unlocked.
 With "any activity" there is a row per activity. A repeatable achievement says "this run" after what it counts, and shows
 only this run. With nothing left to unlock, the reward and the bar are gone.
@@ -265,11 +302,11 @@ A secret achievement they have says "Secret" there and never that levels are lef
 secret achievements are left to find. With the
 meta-game off, there are no tabs: one line says so, with one button that opens the meta-game sheet.
 
-Above the list, a **Prestige** card, once there is a repeatable achievement or the player ever prestiged:
+Above the list, a **Prestige** section, once there is a repeatable achievement or the player ever prestiged:
 how often they did, the achievements of this run with a `ProgressBar` to the threshold, what a prestige pays, and one
 primary button, disabled until it is possible. It asks first, in a sheet that says what starts over and what stays: a
 prestige can't be undone. It also says, in `secondary-ink`, how much more duplicates pay afterwards, unless that no longer
-grows. In Settings, its card says how many repeatable achievements a run offers, and warns
+grows. In Settings, its section says how many repeatable achievements a run offers, and warns
 (`warning-soft`) when that is below the threshold, because nobody can prestige then.
 
 One the admin gives shows no progress: only its reward, and "Unlocked" once the player has it.
@@ -280,7 +317,7 @@ your achievements" links to the page. It is not a sheet, because that could cove
 itself. Closing it closes it on the player's other devices too.
 
 **Leaderboard**: a second `TabLinks` under the first: "Achievements", "Prestiges" and "Items". One line says that whoever
-got there first is higher, then one card with a row per player: rank, avatar, name, and the number ("14 achievements").
+got there first is higher, then a row per player: rank, avatar, name, and the number ("14 achievements").
 The player's own row says "(you)".
 
 A row opens a sheet with "14 permanent · 2 prestiges" and `TabButtons`: "Achievements" and "Items", starting on items from
@@ -294,8 +331,7 @@ In the form, "Secret" is a second `Switch`, only there while the achievement is 
 ### Join by QR code
 
 A page from the account menu, for everyone, so a player can show it to a friend and the arcade can leave it on a TV. The
-title with one line, then one centred card: the `QrCode`, as large as fits without scrolling, and the address under it in
-the display font. On an address that only works on this device (localhost) there is no code but a warning `Banner`, which
+title with one line, then, centred, the `QrCode`, as large as fits without scrolling, and the address under it. On an address that only works on this device (localhost) there is no code but a warning `Banner`, which
 links an admin to the settings.
 
 `QrCode` is dark on light in both themes, by setting the light theme on its own box: many phones can't read the reverse.
@@ -303,12 +339,12 @@ links an admin to the settings.
 ### Meta-game sheet
 
 "Meta-game" in the account menu, for everyone. The subtitle says whether it is on, two short paragraphs say what it is
-and what switching does, and there is one button: "Turn on" (primary) or "Turn off" (outlined). It does not ask first:
+and what switching does, and there is one button: "Turn on" (primary) or "Turn off" (text). It does not ask first:
 nothing is deleted, and the same button undoes it.
 
-### Activity card (fixed structure)
+### An activity on the board (fixed structure)
 
-1. Title row: activity name (Title) and `SeatDots`. With the meta-game on, one quiet line under the name says what a cycle
+1. Title row: activity name (Section) and `SeatDots`. With the meta-game on, one quiet line under the name says what a cycle
    pays ("500 coins per cycle"); nothing when it pays nothing.
 2. **Playing**: one row per seat in use (avatar, name, time played); a turn offer shows as a row with "Offered"
    and its countdown. Nobody: "No one is playing".
@@ -321,11 +357,11 @@ nothing is deleted, and the same button undoes it.
 
 At the top of the board, **always one place**: the turn offer if there is one, else the activity being played,
 else the best place in line. The other queues the player is in follow as small chips ("Also in line: SDVX #3"),
-which scroll to their card. Not in any queue: a quiet `surface` card instead of the `primary` block.
+which scroll to their activity. Not in any queue: quiet text instead of the `primary` block.
 
 ### Queue sheet
 
-Opened from a card's title or "See all": the full queue, playing then waiting. Tapping a player shows their
+Opened from an activity's title or "See all": the full queue, playing then waiting. Tapping a player shows their
 numbers: cycles tonight, forgiven cycles, catch-ups, skipped turns (numbers only, no sentence). "How is the order
 decided?" explains the fair queue in four short lines, with the maximum catch-up the board reports:
 
@@ -341,7 +377,7 @@ those cycles count as played, so they're lost.")
 
 **For the admin**, a player's details also hold the actions on them, only those possible now: "Put first" (waiting,
 not yet prioritized), "Set playing" (offered a turn, or a seat is free), "Remove from the queue" or, while they play,
-"End their play". They are outlined buttons: the sheet's one primary button stays the admin's own. Removing and ending
+"End their play". They are text buttons: the sheet's one primary button stays the admin's own. Removing and ending
 a play ask first, **in place** and naming the player, with the focus on "Cancel". "Add a player" at the bottom opens
 the player picker.
 
@@ -356,7 +392,7 @@ play it ends.
 ### Dinner
 
 One page for everyone, "Dinner", with at most one poll. The line under the title says what is open, until what time and
-how long that still is. Then, as cards:
+how long that still is. Then, as sections:
 
 1. **The admin's**: start a poll, end the current phase, hide it from players or show it. Starting and ending ask first.
 2. **What you can do now**: while voting, every restaurant as a row; tapping gives it the next rank ("1st", "2nd",
@@ -386,8 +422,11 @@ A sheet that cannot be dismissed by tapping outside: the activity, a countdown r
 
 ## Never
 
+- A box around content: a border on all sides or a filled panel. Lines and space do it.
+- A second solid button on a screen or in a sheet, or an outlined one.
+- A weight above 500, or a second font.
 - A fixed colour for anything brand-related, or `primary` on information (use `secondary`).
-- More than one primary button in a card, sheet or form.
+- A label replaced by an icon or a dot.
 - A list that grows the board: long lists live in a sheet.
 - Emoji as icons; icons are inline SVG with `currentColor`.
 - Text below 12 px, or contrast below 4.5:1 (3:1 for 24 px and up).

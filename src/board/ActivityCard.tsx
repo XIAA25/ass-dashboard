@@ -4,7 +4,7 @@ import type { BoardActivity, QueuePlayer } from '../api/types'
 import {
   Avatar,
   Button,
-  Card,
+  Section,
   CaughtUpChip,
   ChevronRightIcon,
   ErrorMessage,
@@ -50,7 +50,7 @@ export function ActivityCard({
 
   return (
     <article id={`activity-${activity.id}`} aria-label={activity.name} className="scroll-mt-24">
-      <Card className={`flex h-full flex-col gap-4 ${place ? 'border-secondary/40' : ''}`}>
+      <Section className={`flex h-full flex-col gap-4 ${place ? 'border-secondary/40' : ''}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col">
             <button
@@ -58,7 +58,7 @@ export function ActivityCard({
               onClick={onOpenDetails}
               className="-m-1 flex min-w-0 items-center gap-1 rounded-lg p-1 text-left hover:text-secondary-ink"
             >
-              <h2 className="truncate text-lg font-semibold">{activity.name}</h2>
+              <h2 className="truncate text-lg font-medium">{activity.name}</h2>
               <ChevronRightIcon size={16} className="shrink-0 text-fg-subtle" />
             </button>
             {currencyName !== null && activity.coinsPerCycle > 0 && (
@@ -102,7 +102,7 @@ export function ActivityCard({
             <button
               type="button"
               onClick={onOpenDetails}
-              className="rounded-md text-[13px] font-semibold text-secondary-ink hover:underline"
+              className="rounded-md text-[13px] font-medium text-secondary-ink hover:underline"
             >
               See all
             </button>
@@ -126,11 +126,11 @@ export function ActivityCard({
               return (
                 <li
                   key={player.userId}
-                  className={`-mx-0 flex h-9 items-center gap-2.5 rounded-xl px-2 ${mine ? 'bg-secondary-soft' : ''}`}
+                  className={`-mx-0 flex h-9 items-center gap-2.5 rounded-lg px-2 ${mine ? 'bg-secondary-soft' : ''}`}
                 >
                   <span className="timer w-4 text-[13px] text-fg-subtle">{index + 1}</span>
                   <span
-                    className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-semibold' : 'font-medium'}`}
+                    className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-medium' : 'font-medium'}`}
                   >
                     {player.username}
                     {mine && <span className="font-medium text-fg-subtle"> (you)</span>}
@@ -154,7 +154,7 @@ export function ActivityCard({
             {action.label}
           </Button>
         </div>
-      </Card>
+      </Section>
     </article>
   )
 }
@@ -164,7 +164,7 @@ function PlayerRow({ player, me, children }: { player: QueuePlayer; me: number; 
   return (
     <div className="flex h-8 items-center gap-2.5">
       <Avatar name={player.username} me={mine} />
-      <span className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-semibold' : 'font-medium'}`}>
+      <span className={`min-w-0 flex-1 truncate text-[15px] ${mine ? 'font-medium' : 'font-medium'}`}>
         {player.username}
         {mine && <span className="font-medium text-fg-subtle"> (you)</span>}
       </span>

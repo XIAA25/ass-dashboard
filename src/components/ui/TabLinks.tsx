@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
 
-const TRACK = 'flex gap-1 rounded-xl bg-surface-2 p-1'
+const TRACK = 'flex gap-6 overflow-x-auto'
 
 function tabStyle(current: boolean): string {
-  return `inline-flex h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
-    current ? 'bg-surface text-fg' : 'text-fg-muted hover:text-fg'
+  return `inline-flex h-11 shrink-0 items-center border-b text-sm transition-colors ${
+    current ? 'border-fg text-fg' : 'border-transparent text-fg-subtle hover:text-fg'
   }`
 }
 

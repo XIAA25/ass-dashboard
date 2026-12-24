@@ -21,7 +21,7 @@ export function RarityLabel({ rarity }: { rarity: RarityLook }) {
   return (
     <span
       {...look(rarity)}
-      className="rarity inline-flex h-6 max-w-full items-center rounded-full px-2.5 text-xs font-semibold"
+      className="rarity inline-flex h-6 max-w-full items-center rounded-full px-2.5 text-xs font-medium"
     >
       <span className="truncate">{rarity.name}</span>
     </span>
@@ -31,8 +31,8 @@ export function RarityLabel({ rarity }: { rarity: RarityLook }) {
 /** The border around an item's image, in its rarity's colour and effect. */
 export function RarityFrame({ rarity, children }: { rarity: RarityLook; children: ReactNode }) {
   return (
-    <div {...look(rarity)} className="rarity aspect-square w-full rounded-2xl p-1">
-      <div className="flex size-full items-center justify-center overflow-hidden rounded-xl bg-surface-2">
+    <div {...look(rarity)} className="rarity aspect-square w-full rounded-xl p-[3px]">
+      <div className="flex size-full items-center justify-center overflow-hidden rounded-[9px] bg-surface-2">
         {children}
       </div>
     </div>

@@ -18,13 +18,13 @@ export function BrandMark({
         <img
           src={logoUrl}
           alt=""
-          className={`${large ? 'h-14 max-w-40' : 'h-8 max-w-28'} shrink-0 object-contain`}
+          className={`${large ? 'h-14 max-w-40' : 'h-7 max-w-28'} shrink-0 object-contain`}
         />
       ) : (
         <span
           aria-hidden="true"
-          className={`inline-flex shrink-0 items-center justify-center bg-primary font-display font-bold text-on-primary ${
-            large ? 'size-14 rounded-2xl text-2xl' : 'size-8 rounded-[9px] text-base'
+          className={`inline-flex shrink-0 items-center justify-center bg-primary font-medium text-on-primary ${
+            large ? 'size-14 rounded-xl text-2xl' : 'size-7 rounded-md text-sm'
           }`}
         >
           {name.trim().charAt(0).toUpperCase() || 'A'}
@@ -32,7 +32,7 @@ export function BrandMark({
       )}
       {/* The header has one line; the login screen has room for a long name on two. */}
       <span
-        className={`min-w-0 font-display font-bold ${large ? 'text-[28px] leading-tight wrap-break-word' : 'truncate text-lg'}`}
+        className={`min-w-0 font-medium ${large ? 'text-3xl leading-tight wrap-break-word' : 'truncate text-[15px]'}`}
       >
         {name}
       </span>

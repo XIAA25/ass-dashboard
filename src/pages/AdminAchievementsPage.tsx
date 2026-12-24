@@ -5,7 +5,7 @@ import { useActivities } from '../api/activities'
 import { toUserMessage } from '../api/errors'
 import type { AchievementRule } from '../api/types'
 import { isGiven, ruleSentence } from '../achievements/words'
-import { Button, Card, ErrorMessage, ListRow, Spinner, Switch } from '../components/ui'
+import { Button, ErrorMessage, ListRow, Page, Section, Spinner, Switch } from '../components/ui'
 import { AchievementFormSheet } from './AchievementFormSheet'
 import { GiveAchievementSheet } from './GiveAchievementSheet'
 
@@ -38,19 +38,18 @@ export function AdminAchievementsPage() {
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold">Manage achievements</h1>
-          <p className="text-[15px] text-fg-muted">What players can unlock, and what it pays.</p>
-        </div>
-        <Button disabled={!activities.data} onClick={() => setEditing('new')}>
+    <Page
+      title="Manage achievements"
+      detail="What players can unlock, and what it pays."
+      action={
+        <Button variant="secondary" disabled={!activities.data} onClick={() => setEditing('new')}>
           Add an achievement
         </Button>
-      </div>
+      }
+    >
       {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
       {rules.data && activities.data ? (
-        <Card>
+        <Section>
           {list.length === 0 ? (
             <p className="text-[15px] text-fg-subtle">No achievements yet. Add the first one.</p>
           ) : (
@@ -89,7 +88,7 @@ export function AdminAchievementsPage() {
               ))}
             </ul>
           )}
-        </Card>
+        </Section>
       ) : failure ? (
         <ErrorMessage>{toUserMessage(failure)}</ErrorMessage>
       ) : (
@@ -100,6 +99,6 @@ export function AdminAchievementsPage() {
         <AchievementFormSheet rule={edited} activities={activities.data} onClose={() => setEditing(null)} />
       )}
       {giving && <GiveAchievementSheet rule={giving} onClose={() => setGivingId(null)} />}
-    </div>
+    </Page>
   )
 }

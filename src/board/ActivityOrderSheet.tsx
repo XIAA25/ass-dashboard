@@ -125,7 +125,7 @@ export function ActivityOrderSheet({
             style={{ transform: `translateY(${shiftOf(index)}px)` }}
             className={`flex items-center gap-1 py-1 ${
               index === dragged
-                ? 'relative z-10 rounded-xl bg-surface shadow-float'
+                ? 'relative z-10 rounded-lg bg-surface shadow-float'
                 : drag
                   ? 'transition-transform'
                   : ''

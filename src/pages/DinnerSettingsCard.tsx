@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { dinnerKeys, updateDinnerSettings, useDinnerSettings } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { DinnerSettings } from '../api/types'
-import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
+import { Button, Section, ErrorMessage, NumberField, Spinner } from '../components/ui'
 
 const WHOLE_NUMBER = /^\d+$/
 
@@ -47,9 +47,9 @@ function DinnerSettingsForm({ saved }: { saved: DinnerSettings }) {
   }
 
   return (
-    <Card className="flex max-w-[560px] flex-col gap-5">
+    <Section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Dinner</h2>
+        <h2 className="text-lg font-medium">Dinner</h2>
         <p className="text-[13px] text-fg-muted">Changes apply from the next dinner poll.</p>
       </div>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -94,6 +94,6 @@ function DinnerSettingsForm({ saved }: { saved: DinnerSettings }) {
           </p>
         )}
       </form>
-    </Card>
+    </Section>
   )
 }

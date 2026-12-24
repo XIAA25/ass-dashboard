@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { order, wantNoFood } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { DinnerParticipant, DinnerPoll } from '../api/types'
-import { Button, Card, ErrorMessage, TextArea } from '../components/ui'
+import { Button, Section, ErrorMessage, TextArea } from '../components/ui'
 import { MapLink } from './MapLink'
 import { useDinnerAction } from './useDinnerAction'
 
@@ -33,9 +33,9 @@ export function OrderCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartic
   }
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Your order</h2>
+        <h2 className="text-lg font-medium">Your order</h2>
         <p role="status" className="text-[13px] text-fg-muted">
           {mine?.optedOut
             ? 'You don’t want food. Changed your mind? Just order.'
@@ -46,11 +46,11 @@ export function OrderCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartic
       </div>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-[13px] font-semibold text-fg-muted">Restaurant</legend>
+          <legend className="mb-1.5 text-[13px] font-medium text-fg-muted">Restaurant</legend>
           {shortlist.map((option) => (
             <div key={option.restaurantId} className="flex items-center gap-1">
               <label
-                className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl border px-3 text-[15px] font-medium transition-colors ${
+                className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg border px-3 text-[15px] font-medium transition-colors ${
                   restaurantId === option.restaurantId
                     ? 'border-primary bg-primary-soft'
                     : 'border-border-strong hover:bg-surface-2'
@@ -87,6 +87,6 @@ export function OrderCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartic
           </Button>
         )}
       </form>
-    </Card>
+    </Section>
   )
 }

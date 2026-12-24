@@ -11,7 +11,7 @@ export function ImageFileButton({
     <>
       <label
         htmlFor="item-image"
-        className="inline-flex h-11 items-center rounded-xl border border-border-strong bg-surface px-4 text-[15px] font-semibold text-fg focus-within:border-secondary hover:bg-surface-2"
+        className="inline-flex h-11 items-center self-start rounded-md text-sm font-medium text-primary-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-secondary hover:text-fg"
       >
         {chosen ? 'Replace the image' : 'Choose an image'}
         <input

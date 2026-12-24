@@ -249,17 +249,13 @@ try {
   await desktop.screenshot({ path: join(OUT, 'desktop-player-light.png') })
   await self.getByRole('button', { name: 'Items' }).click()
   await self.getByText(relic).waitFor()
-  // Past the colour transition of the buttons.
+  // Past the colour transition of the tabs.
   await desktop.waitForTimeout(300)
   const colors = await self
     .getByRole('group', { name: 'What to show' })
     .getByRole('button')
-    .evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).backgroundColor))
-  check(
-    'the chosen one is marked',
-    colors[1] === 'rgb(255, 255, 255)' && colors[0] !== colors[1],
-    colors.join(),
-  )
+    .evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).borderBottomColor))
+  check('the chosen one is marked', colors[1] === 'rgb(27, 27, 31)' && colors[0] !== colors[1], colors.join())
   check(
     'who has an item sees it',
     (await self.getByText('You don’t have').count()) === 0,

@@ -1,7 +1,8 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 
+/** A line under the value, no box: 16 px text, or iPhones zoom in on it. */
 const CONTROL =
-  'h-11 rounded-xl border border-border-strong bg-surface px-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:ring-2 focus:ring-secondary-soft disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-2 disabled:text-fg-subtle'
+  'h-11 w-full rounded-none border-0 border-b border-border-strong bg-transparent px-0 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-secondary focus:shadow-[0_1px_0_var(--brand-secondary)] disabled:cursor-not-allowed disabled:border-border disabled:text-fg-subtle'
 
 export function TextField({
   label,
@@ -10,8 +11,8 @@ export function TextField({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; id: string; hint?: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] text-fg-subtle">
         {label}
       </label>
       <input id={id} className={CONTROL} {...props} />
@@ -28,8 +29,8 @@ export function TextArea({
   ...props
 }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; id: string; hint?: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] text-fg-subtle">
         {label}
       </label>
       <textarea id={id} rows={3} className={`${CONTROL} h-auto py-2.5`} {...props} />
@@ -52,8 +53,8 @@ export function SelectField({
   options: { value: string; label: string }[]
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] text-fg-subtle">
         {label}
       </label>
       <select id={id} className={CONTROL} {...props}>
@@ -68,7 +69,7 @@ export function SelectField({
   )
 }
 
-/** A whole number with its unit after the control. The value stays a string so the field can be emptied. */
+/** A whole number: what it is at the left, the value and its unit at the right. A string, so it can be emptied. */
 export function NumberField({
   label,
   id,
@@ -82,15 +83,26 @@ export function NumberField({
   hint?: string
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
-        {label}
-      </label>
-      <div className="flex items-center gap-3">
-        <input id={id} type="number" inputMode="numeric" step={1} className={`${CONTROL} w-28`} {...props} />
-        <span className="text-[15px] text-fg-muted">{unit}</span>
+    <div className="flex items-start justify-between gap-6">
+      <div className="flex min-w-0 flex-col gap-0.5 pt-2.5">
+        <label htmlFor={id} className="text-[15px]">
+          {label}
+        </label>
+        {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
       </div>
-      {hint && <p className="text-[13px] text-fg-subtle">{hint}</p>}
+      <div className="flex shrink-0 items-center gap-3">
+        <div className="w-20">
+          <input
+            id={id}
+            type="number"
+            inputMode="numeric"
+            step={1}
+            className={`${CONTROL} text-right tabular-nums`}
+            {...props}
+          />
+        </div>
+        <span className="min-w-14 text-sm text-fg-subtle sm:min-w-22">{unit}</span>
+      </div>
     </div>
   )
 }
@@ -111,8 +123,8 @@ export function ColorField({
 }) {
   const valid = /^#[0-9a-fA-F]{6}$/.test(value)
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-semibold text-fg-muted">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] text-fg-subtle">
         {label}
       </label>
       <div className="flex items-center gap-3">
@@ -121,14 +133,16 @@ export function ColorField({
           type="color"
           value={valid ? value : '#000000'}
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-14 shrink-0 rounded-xl border border-border-strong bg-surface p-1"
+          className="size-11 shrink-0 border-0 bg-transparent p-1.5"
         />
-        <input
-          aria-label={`${label} as #rrggbb`}
-          value={value}
-          onChange={(event) => onChange(event.target.value.trim())}
-          className={`${CONTROL} w-32 font-mono text-sm`}
-        />
+        <div className="w-28">
+          <input
+            aria-label={`${label} as #rrggbb`}
+            value={value}
+            onChange={(event) => onChange(event.target.value.trim())}
+            className={CONTROL}
+          />
+        </div>
       </div>
       {!valid ? (
         <p className="text-[13px] text-danger-ink">Write it as #rrggbb, for example #f97316.</p>

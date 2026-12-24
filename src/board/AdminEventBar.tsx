@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { boardKeys, pauseAction, sessionAction } from '../api/board'
 import { toUserMessage } from '../api/errors'
 import type { Board } from '../api/types'
-import { Button, Card, ErrorMessage, Sheet } from '../components/ui'
+import { Button, Section, ErrorMessage, Sheet } from '../components/ui'
 
 /** The admin runs the event from the board: start it, pause and resume the queues, end it (DESIGN.md: "event"). */
 export function AdminEventBar({ board }: { board: Board }) {
@@ -36,11 +36,11 @@ export function AdminEventBar({ board }: { board: Board }) {
   const dot = session === null ? 'bg-border-strong' : paused ? 'bg-warning' : 'bg-success'
 
   return (
-    <Card className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <Section className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${dot}`} />
         <div className="flex min-w-0 flex-col">
-          <span className="text-[15px] font-semibold" data-testid="event-status">
+          <span className="text-[15px] font-medium" data-testid="event-status">
             {status}
           </span>
           {session && (
@@ -52,7 +52,7 @@ export function AdminEventBar({ board }: { board: Board }) {
           )}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-6">
         {session === null && (
           <Button disabled={busy} onClick={() => void run(() => sessionAction('start'))}>
             Start the event
@@ -103,6 +103,6 @@ export function AdminEventBar({ board }: { board: Board }) {
           </p>
         </Sheet>
       )}
-    </Card>
+    </Section>
   )
 }

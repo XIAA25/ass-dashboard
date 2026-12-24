@@ -76,13 +76,13 @@ export function TurnSheet({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="timer text-4xl font-bold">{formatDuration(left)}</span>
+            <span className="timer text-4xl font-medium">{formatDuration(left)}</span>
             <span className="text-xs text-fg-subtle">to accept</span>
           </div>
         </div>
-        <p className="font-display text-[28px] leading-tight font-bold">{offer.activity.name}</p>
+        <p className="text-[28px] leading-tight font-medium">{offer.activity.name}</p>
         {playingElsewhere && playingElsewhere.id !== offer.activity.id && (
-          <p className="rounded-xl bg-secondary-soft px-3.5 py-2.5 text-center text-sm text-fg">
+          <p className="rounded-lg bg-secondary-soft px-3.5 py-2.5 text-center text-sm text-fg">
             You are playing <strong>{playingElsewhere.name}</strong>: accepting ends that play.
           </p>
         )}

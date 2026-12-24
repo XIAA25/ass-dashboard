@@ -3,7 +3,7 @@ import { toUserMessage } from '../api/errors'
 import { useMyItems } from '../api/gacha'
 import type { OwnedItem, RarityProgress } from '../api/types'
 import {
-  Card,
+  Section,
   ErrorMessage,
   RarityFrame,
   RarityLabel,
@@ -40,7 +40,7 @@ export function MyItems({ rarities }: { rarities: RarityProgress[] }) {
     <>
       <p className="text-[15px] text-fg-muted">
         You have{' '}
-        <span className="font-semibold text-fg">
+        <span className="font-medium text-fg">
           {items.data.length.toLocaleString()} of {total.toLocaleString()}
         </span>{' '}
         items.
@@ -64,9 +64,9 @@ export function MyItems({ rarities }: { rarities: RarityProgress[] }) {
         />
       </div>
       {searching && shown.length === 0 ? (
-        <Card>
+        <Section>
           <p className="text-[15px] text-fg-subtle">None of your items match.</p>
-        </Card>
+        </Section>
       ) : perRarity ? (
         groups.map((rarity) => {
           const group = shown.filter((item) => item.rarityId === rarity.id)
@@ -85,9 +85,9 @@ export function MyItems({ rarities }: { rarities: RarityProgress[] }) {
           )
         })
       ) : shown.length === 0 ? (
-        <Card>
+        <Section>
           <p className="text-[15px] text-fg-subtle">You have no items yet.</p>
-        </Card>
+        </Section>
       ) : (
         <ItemGrid items={shown} rarities={rarities} onOpen={setOpenId} />
       )}
@@ -120,14 +120,14 @@ function ItemGrid({
             <button
               type="button"
               onClick={() => onOpen(item.id)}
-              className="flex w-full flex-col gap-2 rounded-2xl text-left hover:text-secondary-ink"
+              className="flex w-full flex-col gap-2 rounded-lg text-left hover:text-secondary-ink"
             >
               {rarity && (
                 <RarityFrame rarity={rarity}>
                   <img src={item.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
                 </RarityFrame>
               )}
-              <span className="line-clamp-2 px-1 text-[13px] font-semibold break-words">{item.name}</span>
+              <span className="line-clamp-2 px-1 text-[13px] font-medium break-words">{item.name}</span>
             </button>
           </li>
         )

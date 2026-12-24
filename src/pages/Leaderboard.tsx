@@ -3,7 +3,7 @@ import { counted } from '../achievements/words'
 import { useLeaderboard, type LeaderboardKind } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import type { LeaderboardEntry } from '../api/types'
-import { Avatar, Card, ErrorMessage, Spinner, TabLinks } from '../components/ui'
+import { Avatar, Section, ErrorMessage, Spinner, TabLinks } from '../components/ui'
 import { ProfileSheet } from './ProfileSheet'
 
 const KINDS: LeaderboardKind[] = ['achievements', 'prestiges', 'items']
@@ -46,9 +46,9 @@ function Ranking({ kind, myId }: { kind: LeaderboardKind; myId: number | undefin
   if (leaderboard.isError) return <ErrorMessage>{toUserMessage(leaderboard.error)}</ErrorMessage>
   if (leaderboard.data.length === 0) {
     return (
-      <Card>
+      <Section>
         <p className="text-[15px] text-fg-subtle">{words.empty}</p>
-      </Card>
+      </Section>
     )
   }
   return (
@@ -57,21 +57,21 @@ function Ranking({ kind, myId }: { kind: LeaderboardKind; myId: number | undefin
         {kind === 'achievements' && 'Only permanent achievements count. '}
         With the same number, whoever got there first is higher.
       </p>
-      <Card>
+      <Section>
         <ol aria-label="Leaderboard" className="-my-2 flex flex-col divide-y divide-border">
           {leaderboard.data.map((entry) => (
             <li key={entry.userId} className="py-1">
               <button
                 type="button"
                 onClick={() => setOpened(entry)}
-                className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 text-left transition-colors hover:bg-surface-2"
+                className="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-surface-2"
               >
-                <span className="w-8 shrink-0 text-right text-[15px] font-semibold text-fg-muted tabular-nums">
+                <span className="w-8 shrink-0 text-right text-[15px] font-medium text-fg-muted tabular-nums">
                   {entry.rank}
                 </span>
                 <Avatar name={entry.username} me={entry.userId === myId} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[15px] font-semibold text-fg">
+                  <span className="truncate text-[15px] font-medium text-fg">
                     {entry.username}
                     {entry.userId === myId && ' (you)'}
                   </span>
@@ -83,7 +83,7 @@ function Ranking({ kind, myId }: { kind: LeaderboardKind; myId: number | undefin
             </li>
           ))}
         </ol>
-      </Card>
+      </Section>
       {opened && (
         <ProfileSheet
           userId={opened.userId}

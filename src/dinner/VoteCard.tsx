@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { vote, wantNoFood } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { DinnerParticipant, DinnerPoll } from '../api/types'
-import { Button, Card, ErrorMessage } from '../components/ui'
+import { Button, Section, ErrorMessage } from '../components/ui'
 import { MapLink } from './MapLink'
 import { useDinnerAction } from './useDinnerAction'
 import { RANKS, restaurantName } from './words'
@@ -26,9 +26,9 @@ export function VoteCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartici
   }
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Your vote</h2>
+        <h2 className="text-lg font-medium">Your vote</h2>
         <p role="status" className="text-[13px] text-fg-muted">
           {mine?.optedOut
             ? 'You don’t want food. Changed your mind? Just vote.'
@@ -48,7 +48,7 @@ export function VoteCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartici
                 aria-pressed={chosen}
                 disabled={busy || (!chosen && choices.length === RANKS.length)}
                 onClick={() => toggle(option.restaurantId)}
-                className={`flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl border px-3 text-left text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg border px-3 text-left text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   chosen
                     ? 'border-primary bg-primary-soft'
                     : 'border-border-strong enabled:hover:bg-surface-2'
@@ -56,7 +56,7 @@ export function VoteCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartici
               >
                 <span className="min-w-0 flex-1 break-words">{option.name}</span>
                 {chosen && (
-                  <span className="shrink-0 text-[13px] font-semibold text-primary-ink">{RANKS[rank]}</span>
+                  <span className="shrink-0 text-[13px] font-medium text-primary-ink">{RANKS[rank]}</span>
                 )}
               </button>
               {option.mapsUrl && <MapLink name={option.name} url={option.mapsUrl} />}
@@ -76,6 +76,6 @@ export function VoteCard({ poll, mine }: { poll: DinnerPoll; mine: DinnerPartici
           I don’t want food
         </Button>
       )}
-    </Card>
+    </Section>
   )
 }

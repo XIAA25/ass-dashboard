@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { DinnerPoll } from '../api/types'
-import { Card, ListRow, Sheet } from '../components/ui'
+import { Section, ListRow, Sheet } from '../components/ui'
 import { RANKS } from './words'
 
 /** The points so far or, after voting, the result; a restaurant opens to show who chose it. */
@@ -14,8 +14,8 @@ export function PointsCard({ poll }: { poll: DinnerPoll }) {
     poll.participants.filter((participant) => participant.choiceIds[rank] === restaurantId)
 
   return (
-    <Card className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Points</h2>
+    <Section className="flex flex-col gap-2">
+      <h2 className="text-lg font-medium">Points</h2>
       {withPoints.length === 0 ? (
         <p className="text-[15px] text-fg-subtle">
           {poll.phase === 'VOTING' ? 'No votes yet.' : 'Nobody voted, so there is nothing to order.'}
@@ -31,7 +31,7 @@ export function PointsCard({ poll }: { poll: DinnerPoll }) {
                 detail={`${votes === 1 ? '1 vote' : `${votes} votes`}${option.shortlisted ? ' · Shortlisted' : ''}`}
                 onSelect={() => setOpenId(option.restaurantId)}
                 trailing={
-                  <span className="shrink-0 text-[15px] font-semibold tabular-nums">
+                  <span className="shrink-0 text-[15px] font-medium tabular-nums">
                     {option.points} {option.points === 1 ? 'point' : 'points'}
                   </span>
                 }
@@ -54,7 +54,7 @@ export function PointsCard({ poll }: { poll: DinnerPoll }) {
           <dl className="flex flex-col gap-3 pb-4">
             {RANKS.map((label, rank) => (
               <div key={label}>
-                <dt className="text-[13px] font-semibold text-fg-subtle">{label} choice of</dt>
+                <dt className="text-[13px] font-medium text-fg-subtle">{label} choice of</dt>
                 <dd className="text-[15px]">
                   {votersFor(open.restaurantId, rank)
                     .map((participant) => participant.username)
@@ -65,6 +65,6 @@ export function PointsCard({ poll }: { poll: DinnerPoll }) {
           </dl>
         </Sheet>
       )}
-    </Card>
+    </Section>
   )
 }

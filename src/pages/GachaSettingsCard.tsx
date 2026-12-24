@@ -4,7 +4,7 @@ import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { gachaKeys, updateGachaSettings, useGachaSettings } from '../api/gacha'
 import type { GachaSettings } from '../api/types'
-import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
+import { Button, Section, ErrorMessage, NumberField, Spinner } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
 
 const WHOLE_NUMBER = /^\d+$/
@@ -66,9 +66,9 @@ function GachaSettingsForm({ saved }: { saved: GachaSettings }) {
   }
 
   return (
-    <Card className="flex max-w-[560px] flex-col gap-5">
+    <Section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Gacha</h2>
+        <h2 className="text-lg font-medium">Gacha</h2>
         <p className="text-[13px] text-fg-muted">
           Changes apply from the next pull. The rarities and their chances are under Manage items.
         </p>
@@ -117,7 +117,7 @@ function GachaSettingsForm({ saved }: { saved: GachaSettings }) {
           }}
         />
         <p
-          className={`rounded-xl px-3 py-2.5 text-[13px] ${paysForItself ? 'bg-warning-soft text-fg' : 'bg-surface-2 text-fg-muted'}`}
+          className={`rounded-lg px-3 py-2.5 text-[13px] ${paysForItself ? 'bg-warning-soft text-fg' : 'bg-surface-2 text-fg-muted'}`}
         >
           A player who has every item gets back {average(saved.averageDuplicateReturn)} {currencyName} per
           pull on average
@@ -149,6 +149,6 @@ function GachaSettingsForm({ saved }: { saved: GachaSettings }) {
           </p>
         )}
       </form>
-    </Card>
+    </Section>
   )
 }

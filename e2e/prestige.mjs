@@ -222,7 +222,7 @@ try {
   // 300 for the run, 500 for the prestige, 50 for "times prestiged".
   check(
     'a prestige pays its reward and "times prestiged"',
-    await playerPage.getByText(`You have 850 ${currencyName}.`).isVisible(),
+    await playerPage.getByText(`850 ${currencyName}`, { exact: true }).isVisible(),
     await main.innerText(),
   )
   check(
@@ -282,7 +282,7 @@ try {
   await playerPage.goto(`${BASE}/gacha`)
   await playerPage.getByText('Your duplicates pay 1% more, thanks to your prestiges.').waitFor()
   const wallet = await main.innerText()
-  check('the balance shows its decimals', /You have [\d,]+\.05 /.test(wallet), wallet)
+  check('the balance shows its decimals', /^[\d,]+\.05 /m.test(wallet), wallet)
   await playerPage.screenshot({ path: join(OUT, 'phone-gacha-bonus-light.png') })
 
   // 7. The next confirmation, and one after which the bonus no longer grows.

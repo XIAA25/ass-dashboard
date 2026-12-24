@@ -4,7 +4,7 @@ import { achievementKeys, updateAchievementSettings, useAchievementSettings } fr
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import type { AchievementSettings } from '../api/types'
-import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
+import { Button, Section, ErrorMessage, NumberField, Spinner } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
 
 const WHOLE_NUMBER = /^\d+$/
@@ -52,9 +52,9 @@ function PrestigeSettingsForm({ saved }: { saved: AchievementSettings }) {
   }
 
   return (
-    <Card className="flex max-w-[560px] flex-col gap-5">
+    <Section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Prestige</h2>
+        <h2 className="text-lg font-medium">Prestige</h2>
         <p className="text-[13px] text-fg-muted">
           Changes apply at once, also for players who are already on their way.
         </p>
@@ -75,7 +75,7 @@ function PrestigeSettingsForm({ saved }: { saved: AchievementSettings }) {
           }}
         />
         <p
-          className={`rounded-xl px-3 py-2.5 text-[13px] ${outOfReach ? 'bg-warning-soft text-fg' : 'bg-surface-2 text-fg-muted'}`}
+          className={`rounded-lg px-3 py-2.5 text-[13px] ${outOfReach ? 'bg-warning-soft text-fg' : 'bg-surface-2 text-fg-muted'}`}
         >
           {offered === 0
             ? 'No achievement resets after a prestige yet'
@@ -106,6 +106,6 @@ function PrestigeSettingsForm({ saved }: { saved: AchievementSettings }) {
           </p>
         )}
       </form>
-    </Card>
+    </Section>
   )
 }

@@ -108,7 +108,7 @@ try {
   await page.waitForTimeout(400)
   await page.screenshot({ path: join(OUT, 'result-light.png') })
   await reveal.getByRole('button', { name: 'Done' }).click()
-  await page.getByText(/^You have 900 /).waitFor()
+  await page.getByText(/^900 /).waitFor()
   check('and the balance went down', (await gacha()).balance === 900)
 
   // 3. Several, one by one, then skipping: the recap holds all of them.

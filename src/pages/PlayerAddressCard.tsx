@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { brandingKeys, updatePlayerAddress, useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
-import { Button, Card, ErrorMessage, Spinner, TextField } from '../components/ui'
+import { Button, Section, ErrorMessage, Spinner, TextField } from '../components/ui'
 
 /** Where players open the dashboard, for the QR code. */
 export function PlayerAddressCard() {
@@ -37,9 +37,9 @@ function PlayerAddressForm({ saved }: { saved: string }) {
   }
 
   return (
-    <Card className="flex max-w-[560px] flex-col gap-5">
+    <Section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Join by QR code</h2>
+        <h2 className="text-lg font-medium">Join by QR code</h2>
         <p className="text-[13px] text-fg-muted">
           Everyone finds the code in the account menu. Phones open the address it holds.
         </p>
@@ -69,6 +69,6 @@ function PlayerAddressForm({ saved }: { saved: string }) {
           </p>
         )}
       </form>
-    </Card>
+    </Section>
   )
 }

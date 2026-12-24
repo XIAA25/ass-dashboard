@@ -103,7 +103,7 @@ export function PlayerPickerSheet({
                     aria-pressed={isPicked}
                     disabled={placeIn(activity, user.id) !== null}
                     onClick={() => setPicked(user.id)}
-                    className={`flex h-12 w-full items-center gap-2.5 rounded-xl px-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`flex h-12 w-full items-center gap-2.5 rounded-lg px-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${
                       isPicked ? 'bg-secondary-soft' : 'enabled:hover:bg-surface-2'
                     }`}
                   >

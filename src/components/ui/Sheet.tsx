@@ -54,19 +54,18 @@ export function Sheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div aria-hidden="true" className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div aria-hidden="true" className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={label ? undefined : titleId}
         aria-label={label}
-        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl border border-border bg-surface shadow-float sm:max-w-md sm:rounded-3xl"
+        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-surface shadow-float sm:max-w-md sm:rounded-xl"
       >
-        <span aria-hidden="true" className="mx-auto mt-3 h-1 w-10 rounded-full bg-border-strong sm:hidden" />
-        <div className="flex items-start gap-3 px-5 pt-4 pb-2 sm:pt-5">
+        <div className="flex items-start gap-3 px-5 pt-6 pb-2 sm:px-7 sm:pt-7">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h2 id={titleId} className="text-[22px] leading-tight font-bold">
+            <h2 id={titleId} className="text-xl leading-tight">
               {title}
             </h2>
             {subtitle && <p className="text-[13px] text-fg-subtle">{subtitle}</p>}
@@ -77,8 +76,8 @@ export function Sheet({
             </IconButton>
           )}
         </div>
-        {children && <div className="flex-1 overflow-y-auto px-5 py-2">{children}</div>}
-        {footer && <div className="flex flex-col gap-2 px-5 pt-3 pb-6 sm:pb-5">{footer}</div>}
+        {children && <div className="flex-1 overflow-y-auto px-5 py-2 sm:px-7">{children}</div>}
+        {footer && <div className="flex flex-col gap-2 px-5 pt-3 pb-6 sm:px-7">{footer}</div>}
       </div>
     </div>
   )

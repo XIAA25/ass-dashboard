@@ -33,7 +33,7 @@ export function PlayerAdminActions({
             ? `End ${name}'s play? Their seat goes to the next player.`
             : `Remove ${name} from the queue? They lose their place.`}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-x-6">
           <Button
             variant="danger"
             disabled={disabled}
@@ -58,7 +58,7 @@ export function PlayerAdminActions({
   const canPlay = place.kind === 'offered' || (place.kind === 'waiting' && hasFreeSeat(place.activity))
   return (
     <div key="actions" role="group" aria-label={`Admin actions for ${name}`} className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-6">
         {place.kind === 'waiting' && !place.player.prioritized && (
           <Button variant="secondary" disabled={disabled} onClick={() => onAction('prioritize')}>
             Put first

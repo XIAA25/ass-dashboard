@@ -55,17 +55,17 @@ export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
         {unseen.slice(0, NAMED).map((unlock) => (
           <li key={unlock.unlockId} className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 break-words">
-              <span className="block text-[15px] font-semibold text-fg">{unlock.name}</span>
+              <span className="block text-[15px] font-medium text-fg">{unlock.name}</span>
               <span className="block text-[13px] text-fg-muted">{reachedWords(unlock)}</span>
             </span>
-            <span className="text-[13px] font-semibold whitespace-nowrap text-secondary-ink">
+            <span className="text-[13px] font-medium whitespace-nowrap text-secondary-ink">
               +{unlock.reward.toLocaleString()} {currencyName}
             </span>
           </li>
         ))}
       </ul>
       {rest > 0 && (
-        <Link to="/achievements" className="text-[13px] font-semibold text-secondary-ink hover:underline">
+        <Link to="/achievements" className="text-[13px] font-medium text-secondary-ink hover:underline">
           And {counted(rest, 'more', 'more')}: see your achievements
         </Link>
       )}

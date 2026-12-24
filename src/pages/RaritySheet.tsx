@@ -95,7 +95,7 @@ export function RaritySheet({
               key={theme}
               data-theme={theme}
               style={brandVariables(branding.primaryColor, branding.secondaryColor) as CSSProperties}
-              className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-fg"
+              className="flex flex-col items-center gap-3 rounded-lg border border-border bg-surface p-3 text-fg"
             >
               <div className="w-16">
                 <RarityFrame rarity={{ ...rarity, name }}>

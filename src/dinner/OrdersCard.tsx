@@ -1,5 +1,5 @@
 import type { DinnerPoll } from '../api/types'
-import { Card } from '../components/ui'
+import { Section } from '../components/ui'
 import { MapLink } from './MapLink'
 import { wantsFood } from './words'
 
@@ -13,9 +13,9 @@ export function OrdersCard({ poll }: { poll: DinnerPoll }) {
   )
 
   return (
-    <Card className="flex flex-col gap-4">
+    <Section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Orders</h2>
+        <h2 className="text-lg font-medium">Orders</h2>
         <p className="text-[13px] text-fg-muted">
           {eating.length === 0 ? 'Nobody ordered.' : `${ordered.length} of ${eating.length} ordered.`}
           {missing.length > 0 &&
@@ -29,7 +29,7 @@ export function OrdersCard({ poll }: { poll: DinnerPoll }) {
         return (
           <section key={restaurant.restaurantId} aria-label={`Orders at ${restaurant.name}`}>
             <div className="flex items-center gap-2">
-              <h3 className="min-w-0 text-[15px] font-semibold break-words">{restaurant.name}</h3>
+              <h3 className="min-w-0 text-[15px] font-medium break-words">{restaurant.name}</h3>
               <span className="shrink-0 text-[13px] text-fg-subtle">
                 {orders.length === 1 ? '1 order' : `${orders.length} orders`}
               </span>
@@ -46,6 +46,6 @@ export function OrdersCard({ poll }: { poll: DinnerPoll }) {
           </section>
         )
       })}
-    </Card>
+    </Section>
   )
 }

@@ -6,7 +6,7 @@ import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { useMyGacha } from '../api/gacha'
 import { MetaGameSheet } from '../components/MetaGameSheet'
-import { Button, Card, ErrorMessage, Spinner, TabLinks } from '../components/ui'
+import { Button, ErrorMessage, Page, Section, Spinner, TabLinks } from '../components/ui'
 import { formatCoins } from '../lib/coins'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { MyItems } from './MyItems'
@@ -22,33 +22,21 @@ export function GachaPage() {
   const [metaGameOpen, setMetaGameOpen] = useState(false)
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-bold">Gacha</h1>
-        {optedIn && gacha.data && (
-          <p className="text-[15px] text-fg-muted">
-            You have{' '}
-            <span className="font-semibold text-fg">
-              {formatCoins(gacha.data.balance)} {currencyName}
-            </span>
-            {gacha.data.freePulls > 0 && (
-              <>
-                {' '}
-                and{' '}
-                <span className="font-semibold text-fg">
-                  {counted(gacha.data.freePulls, 'free pull', 'free pulls')}
-                </span>
-              </>
-            )}
-            .
-          </p>
-        )}
-      </div>
+    <Page
+      title="Gacha"
+      detail={
+        optedIn &&
+        gacha.data &&
+        `${formatCoins(gacha.data.balance)} ${currencyName}${
+          gacha.data.freePulls > 0 ? ` and ${counted(gacha.data.freePulls, 'free pull', 'free pulls')}` : ''
+        }`
+      }
+    >
       {!optedIn ? (
-        <Card className="flex flex-col items-start gap-4">
+        <Section className="flex flex-col items-start gap-4">
           <p className="text-[15px] text-fg-muted">The meta-game is off, so there is no gacha for now.</p>
           <Button onClick={() => setMetaGameOpen(true)}>Turn on the meta-game</Button>
-        </Card>
+        </Section>
       ) : (
         <>
           <TabLinks
@@ -72,6 +60,6 @@ export function GachaPage() {
         </>
       )}
       {metaGameOpen && <MetaGameSheet optedIn={optedIn} onClose={() => setMetaGameOpen(false)} />}
-    </div>
+    </Page>
   )
 }

@@ -62,12 +62,15 @@ follows the reference project's dashboards. Read versions from `package.json`.
 **[DESIGN.md](DESIGN.md) is the design reference**: principles, tokens, components, layout, words. A screen that
 needs something it does not describe extends DESIGN.md first, then the code.
 
-- Build screens from `src/components/ui/` only; do not restyle a component from the outside.
+- Build screens from `src/components/ui/` only; do not restyle a component from the outside. Every page starts with
+  `Page`, and its parts are `Section`s.
+- Light and flat: no boxes around content, at most one solid (`primary`) button per screen or sheet, font weights 400
+  and 500 only. Go through the checklist in DESIGN.md before adding something to a screen.
 - Colours only through the tokens of `src/index.css`: neutrals (`bg`, `surface`, `surface-2`, `border`,
   `border-strong`, `fg`, `fg-muted`, `fg-subtle`), brand (`primary`, `on-primary`, `primary-hover`,
   `primary-soft`, `primary-ink`, and the same for `secondary`), status (`success`, `warning`, `danger` and their
   `-soft`). **Never** a fixed colour (`bg-blue-600`, `#2563eb`, an inline `style` colour).
-- `primary` is for what a player acts on, `secondary` for information (DESIGN.md, principle 1).
+- `primary` is for what a player acts on, `secondary` for information (DESIGN.md, principle 6).
 - Text on a brand surface is `text-on-primary` / `text-on-secondary` (chosen for contrast). Brand colours used
   as text on a surface are `text-primary-ink` / `text-secondary-ink`.
 - New shades are derived in `index.css` with `color-mix()` from the raw variables, never added as fixed values.

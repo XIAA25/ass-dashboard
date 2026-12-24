@@ -5,7 +5,7 @@ import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { settingsKeys, updateQueueSettings, useQueueSettings } from '../api/settings'
 import type { QueueSettings } from '../api/types'
-import { Button, Card, ErrorMessage, NumberField, Spinner } from '../components/ui'
+import { Button, ErrorMessage, NumberField, Page, Section, Spinner } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { BackupCard } from './BackupCard'
 import { DinnerSettingsCard } from './DinnerSettingsCard'
@@ -34,11 +34,7 @@ function toDraft(settings: QueueSettings): Draft {
 export function AdminSettingsPage() {
   const settings = useQueueSettings()
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-bold">Settings</h1>
-        <p className="text-[15px] text-fg-muted">How the arcade works for everyone.</p>
-      </div>
+    <Page title="Settings" detail="How the arcade works for everyone." width="form">
       {settings.isPending ? (
         <Spinner />
       ) : settings.isError ? (
@@ -51,7 +47,7 @@ export function AdminSettingsPage() {
       <GachaSettingsCard />
       <PlayerAddressCard />
       <BackupCard />
-    </div>
+    </Page>
   )
 }
 
@@ -107,9 +103,9 @@ function QueueSettingsForm({ saved }: { saved: QueueSettings }) {
   }
 
   return (
-    <Card className="flex max-w-[560px] flex-col gap-5">
+    <Section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Queue</h2>
+        <h2 className="text-lg font-medium">Queue</h2>
         <p className="text-[13px] text-fg-muted">
           Changes apply from the next turn, cooldown or join. A turn already offered keeps its time.
         </p>
@@ -160,6 +156,6 @@ function QueueSettingsForm({ saved }: { saved: QueueSettings }) {
           </p>
         )}
       </form>
-    </Card>
+    </Section>
   )
 }

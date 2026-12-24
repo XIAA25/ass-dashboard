@@ -9,7 +9,7 @@ export function QrCode({ text, label }: { text: string; label: string }) {
   const { size, data } = useMemo(() => encode(text, { ecc: 'M', border: 4 }), [text])
   const squares = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join('')
   return (
-    <div data-theme="light" className="w-full overflow-hidden rounded-2xl bg-surface text-fg">
+    <div data-theme="light" className="w-full overflow-hidden rounded-lg bg-surface text-fg">
       <svg
         role="img"
         aria-label={label}

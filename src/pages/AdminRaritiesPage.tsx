@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { toUserMessage } from '../api/errors'
 import { gachaKeys, updateRarities, useRarities } from '../api/gacha'
 import type { Rarity } from '../api/types'
@@ -8,11 +7,12 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   Button,
-  Card,
   ErrorMessage,
   IconButton,
   ListRow,
+  Page,
   RarityLabel,
+  Section,
   Spinner,
   TextField,
 } from '../components/ui'
@@ -26,20 +26,15 @@ const WHOLE_NUMBER = /^\d+$/
 export function AdminRaritiesPage() {
   const rarities = useRarities()
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <Link to="/admin/items" className="text-[13px] font-semibold text-secondary-ink hover:underline">
-          All rarities
-        </Link>
-        <h1 className="text-[28px] font-bold">Change the rarities</h1>
-        <p className="text-[15px] text-fg-muted">
-          From the most common to the rarest. Nothing changes until you save.
-        </p>
-      </div>
+    <Page
+      title="Change the rarities"
+      detail="From the most common to the rarest. Nothing changes until you save."
+      back={{ to: '/admin/items', label: 'All rarities' }}
+    >
       {rarities.isPending && <Spinner label="Loading the rarities…" />}
       {rarities.error && <ErrorMessage>{toUserMessage(rarities.error)}</ErrorMessage>}
       {rarities.data && <RaritiesForm saved={rarities.data} />}
-    </div>
+    </Page>
   )
 }
 
@@ -118,7 +113,7 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
 
   return (
     <>
-      <Card className="flex flex-col gap-4">
+      <Section className="flex flex-col gap-4">
         <ol aria-label="Rarities" className="flex flex-col divide-y divide-border">
           {drafts.map((draft, index) => {
             const name = draft.name.trim() || 'New rarity'
@@ -172,7 +167,7 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
         )}
         <p
           role="status"
-          className={`text-[15px] font-semibold ${total === ALWAYS ? 'text-fg' : 'text-danger-ink'}`}
+          className={`text-[15px] font-medium ${total === ALWAYS ? 'text-fg' : 'text-danger-ink'}`}
         >
           The pull chances add up to {percentText(total)}%
           {total !== ALWAYS && `. ${difference(total)} to reach 100%.`}
@@ -193,7 +188,7 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
         {savedMessage && (
           <p className="text-[13px] font-medium text-fg-muted">Saved. It counts from now on.</p>
         )}
-      </Card>
+      </Section>
       {edited && (
         <RaritySheet
           rarity={edited}

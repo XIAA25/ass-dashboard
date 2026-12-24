@@ -161,7 +161,7 @@ try {
   const row = (name) => rows.filter({ hasText: name })
   check(
     'the page shows the balance',
-    await playerPage.getByText(`You have 150 ${currencyName}.`).isVisible(),
+    await playerPage.getByText(`150 ${currencyName}`, { exact: true }).isVisible(),
     await playerPage.locator('main').innerText(),
   )
   const regularText = await row(regular).innerText()
@@ -257,7 +257,7 @@ try {
   await list.waitFor()
   check(
     'turning it on from there brings everything back',
-    await playerPage.getByText(`You have 450 ${currencyName}.`).isVisible(),
+    await playerPage.getByText(`450 ${currencyName}`, { exact: true }).isVisible(),
     await playerPage.locator('main').innerText(),
   )
 } catch (error) {

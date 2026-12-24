@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toUserMessage } from '../api/errors'
 import { useRarities } from '../api/gacha'
-import { Button, Card, ErrorMessage, ListRow, RarityLabel, Spinner } from '../components/ui'
+import { Button, ErrorMessage, ListRow, Page, RarityLabel, Section, Spinner } from '../components/ui'
 import { percentText } from '../gacha/chances'
 import { ItemFormSheet } from './ItemFormSheet'
 
@@ -18,25 +18,24 @@ export function AdminItemsPage() {
   const total = list.reduce((sum, rarity) => sum + rarity.items, 0)
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold">Manage items</h1>
-          <p className="text-[15px] text-fg-muted">What players collect. Open a rarity to see its items.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => navigate('/admin/items/rarities')}>
+    <Page
+      title="Manage items"
+      detail="What players collect. Open a rarity to see its items."
+      action={
+        <>
+          <Button variant="ghost" onClick={() => navigate('/admin/items/rarities')}>
             Change the rarities
           </Button>
-          <Button disabled={list.length === 0} onClick={() => setAdding(true)}>
+          <Button variant="secondary" disabled={list.length === 0} onClick={() => setAdding(true)}>
             Add an item
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
       {rarities.isPending && <Spinner label="Loading the rarities…" />}
       {rarities.error && <ErrorMessage>{toUserMessage(rarities.error)}</ErrorMessage>}
       {list.length > 0 && (
-        <Card>
+        <Section>
           <ul aria-label="Rarities" className="flex flex-col divide-y divide-border">
             {list.map((rarity) => (
               <ListRow
@@ -47,15 +46,13 @@ export function AdminItemsPage() {
               />
             ))}
           </ul>
-          <p className="border-t border-border px-2 pt-3 text-[13px] text-fg-muted">
-            {countOf(total)} in total
-          </p>
-        </Card>
+          <p className="border-t border-border pt-3 text-[13px] text-fg-muted">{countOf(total)} in total</p>
+        </Section>
       )}
       {adding && (
         <ItemFormSheet item={null} rarities={list} rarityId={list[0].id} onClose={() => setAdding(false)} />
       )}
-    </div>
+    </Page>
   )
 }
 

@@ -59,7 +59,7 @@ function Achievements({ userId }: { userId: number }) {
         <UnlockedRow key={`${achievement.ruleId}-${achievement.activityId}`} achievement={achievement} />
       ))}
       {Array.from({ length: hiddenSecrets }, (_, index) => (
-        <li key={`secret-${index}`} className="py-3 text-[15px] font-semibold text-fg-subtle">
+        <li key={`secret-${index}`} className="py-3 text-[15px] font-medium text-fg-subtle">
           Secret achievement
         </li>
       ))}
@@ -71,7 +71,7 @@ function UnlockedRow({ achievement }: { achievement: UnlockedAchievement }) {
   return (
     <li className="flex flex-col gap-1 py-3">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 text-[15px] font-semibold text-fg">{achievement.name}</span>
+        <span className="min-w-0 text-[15px] font-medium text-fg">{achievement.name}</span>
         {achievement.secret && <span className="shrink-0 text-[13px] text-fg-subtle">Secret</span>}
       </div>
       <span className="text-[13px] text-fg-subtle">{progressSubject(achievement)}</span>
@@ -107,13 +107,13 @@ function Items({ userId }: { userId: number }) {
               <RarityFrame rarity={rarity}>
                 <img src={item.imageUrl} alt="" loading="lazy" className="size-full object-cover" />
               </RarityFrame>
-              <span className="line-clamp-2 px-1 text-[13px] font-semibold break-words">{item.name}</span>
+              <span className="line-clamp-2 px-1 text-[13px] font-medium break-words">{item.name}</span>
             </li>
           ))}
           {hidden > 0 && (
             <li className="flex flex-col gap-2">
               <RarityFrame rarity={rarity}>
-                <span className="text-xl font-semibold text-fg-muted">
+                <span className="text-xl font-medium text-fg-muted">
                   {shared.length > 0 && '+'}
                   {hidden.toLocaleString()}
                 </span>

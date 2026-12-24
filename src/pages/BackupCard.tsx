@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { fetchBackup } from '../api/backup'
 import { toUserMessage } from '../api/errors'
-import { Button, Card, ErrorMessage } from '../components/ui'
+import { Button, Section, ErrorMessage } from '../components/ui'
 import { fileDate, saveFile } from '../lib/download'
 
 /** Downloads the whole database (DESIGN.md, Admin pages). */
@@ -27,15 +27,15 @@ export function BackupCard() {
   }
 
   return (
-    <Card className="flex max-w-[560px] flex-col gap-5">
+    <Section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Backup</h2>
+        <h2 className="text-lg font-medium">Backup</h2>
         <p className="text-[13px] text-fg-muted">
           One file with everything: accounts, plays, achievements, the gacha with its images, and these
           settings. You can make one during an event.
         </p>
       </div>
-      <p className="rounded-xl bg-warning-soft px-3 py-2.5 text-[13px] text-fg">
+      <p className="rounded-lg bg-warning-soft px-3 py-2.5 text-[13px] text-fg">
         Keep it private: it holds every account, with passwords in scrambled form. The .env file is not in it,
         so keep a copy of that too.
       </p>
@@ -48,6 +48,6 @@ export function BackupCard() {
           Downloaded as {savedAs}. The README says how to restore it.
         </p>
       )}
-    </Card>
+    </Section>
   )
 }

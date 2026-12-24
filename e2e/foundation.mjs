@@ -101,7 +101,7 @@ try {
   check(
     'choosing Dark switches the page to the dark theme',
     (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark' &&
-      (await background(page.locator('body'))) === 'rgb(15, 15, 19)',
+      (await background(page.locator('body'))) === 'rgb(16, 16, 19)',
     await background(page.locator('body')),
   )
   await page.reload()
@@ -163,8 +163,8 @@ try {
   )
   check(
     'the dark preview is dark, the light one light',
-    (await background(darkPreview)) === 'rgb(15, 15, 19)' &&
-      (await background(lightPreview)) === 'rgb(247, 247, 248)',
+    (await background(darkPreview)) === 'rgb(16, 16, 19)' &&
+      (await background(lightPreview)) === 'rgb(255, 255, 255)',
     `${await background(darkPreview)} / ${await background(lightPreview)}`,
   )
   check(

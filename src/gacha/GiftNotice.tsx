@@ -49,7 +49,7 @@ export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
       onClose={() => void handleClose(newestId)}
     >
       {gifts.length > 1 && (
-        <ul className="flex flex-col gap-1 text-[15px] font-semibold text-fg">
+        <ul className="flex flex-col gap-1 text-[15px] font-medium text-fg">
           {gifts.map((gift) => (
             <li key={gift} className="break-words">
               {gift}
@@ -59,7 +59,7 @@ export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
       )}
       <p className="text-[13px] text-fg-muted">
         From the admin.{' '}
-        <Link to="/gacha" className="font-semibold text-secondary-ink hover:underline">
+        <Link to="/gacha" className="font-medium text-secondary-ink hover:underline">
           Go to the gacha
         </Link>
       </p>

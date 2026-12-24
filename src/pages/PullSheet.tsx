@@ -126,12 +126,12 @@ function Result({
           {pull.item ? (
             <img src={pull.item.imageUrl} alt="" className="size-full object-cover" />
           ) : (
-            <span className="font-display text-5xl font-bold text-fg-subtle">?</span>
+            <span className="text-5xl font-medium text-fg-subtle">?</span>
           )}
         </RarityFrame>
       </div>
       <RarityLabel rarity={rarity} />
-      <p className="max-w-full text-lg leading-tight font-semibold break-words">
+      <p className="max-w-full text-lg leading-tight font-medium break-words">
         {pull.item?.name ?? 'A creation'}
       </p>
       <p className="line-clamp-3 text-[13px] text-fg-muted">
@@ -141,7 +141,7 @@ function Result({
           `You already have it: sold for ${formatCoins(pull.coins)} ${currencyName}.`}
       </p>
       {pull.item?.author && <p className="text-[13px] text-fg-subtle">Created by {pull.item.author}</p>}
-      {pull.kind === 'NEW_ITEM' && <p className="text-[13px] font-semibold text-secondary-ink">New!</p>}
+      {pull.kind === 'NEW_ITEM' && <p className="text-[13px] font-medium text-secondary-ink">New!</p>}
     </div>
   )
 }

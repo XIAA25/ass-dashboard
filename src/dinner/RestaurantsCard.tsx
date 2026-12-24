@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { dinnerKeys, updateRestaurant, useRestaurants } from '../api/dinner'
 import { toUserMessage } from '../api/errors'
 import type { Restaurant } from '../api/types'
-import { Button, Card, ErrorMessage, ListRow, Spinner, Switch } from '../components/ui'
+import { Button, Section, ErrorMessage, ListRow, Spinner, Switch } from '../components/ui'
 import { RestaurantFormSheet } from './RestaurantFormSheet'
 
 /** The admin's restaurants. There is no delete: past dinners refer to them, so they are only switched off. */
@@ -30,10 +30,10 @@ export function RestaurantsCard() {
   }
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <h2 className="text-lg font-semibold">Restaurants</h2>
+          <h2 className="text-lg font-medium">Restaurants</h2>
           <p className="text-[13px] text-fg-muted">
             The next poll has the ones that are on. A poll that has started keeps its own.
           </p>
@@ -73,6 +73,6 @@ export function RestaurantsCard() {
       {(editing === 'new' || edited) && (
         <RestaurantFormSheet restaurant={edited} onClose={() => setEditing(null)} />
       )}
-    </Card>
+    </Section>
   )
 }
