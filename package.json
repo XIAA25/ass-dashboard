@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "api:types": "openapi-typescript http://localhost:8080/api-docs -o src/api/schema.d.ts",
-    "e2e": "node e2e/foundation.mjs && node e2e/activities.mjs && node e2e/achievements.mjs && node e2e/unlocks.mjs && node e2e/prestige.mjs && node e2e/leaderboard.mjs && node e2e/given.mjs && node e2e/unlock-notice.mjs && node e2e/coins.mjs && node e2e/items.mjs && node e2e/pulls.mjs && node e2e/creations.mjs && node e2e/gifts.mjs && node e2e/queue.mjs && node e2e/admin-queue.mjs && node e2e/activity-order.mjs && node e2e/discord.mjs && node e2e/meta-game.mjs && node e2e/join.mjs && node e2e/passwords.mjs && node e2e/ban.mjs && node e2e/dinner.mjs",
+    "e2e": "node e2e/foundation.mjs && node e2e/activities.mjs && node e2e/achievements.mjs && node e2e/unlocks.mjs && node e2e/prestige.mjs && node e2e/leaderboard.mjs && node e2e/given.mjs && node e2e/unlock-notice.mjs && node e2e/coins.mjs && node e2e/items.mjs && node e2e/pulls.mjs && node e2e/creations.mjs && node e2e/gifts.mjs && node e2e/queue.mjs && node e2e/admin-queue.mjs && node e2e/activity-order.mjs && node e2e/discord.mjs && node e2e/meta-game.mjs && node e2e/join.mjs && node e2e/backup.mjs && node e2e/passwords.mjs && node e2e/ban.mjs && node e2e/dinner.mjs",
     "e2e:foundation": "node e2e/foundation.mjs",
     "e2e:activities": "node e2e/activities.mjs",
     "e2e:achievements": "node e2e/achievements.mjs",
@@ -34,6 +34,7 @@
     "e2e:discord": "node e2e/discord.mjs",
     "e2e:meta-game": "node e2e/meta-game.mjs",
     "e2e:join": "node e2e/join.mjs",
+    "e2e:backup": "node e2e/backup.mjs",
     "e2e:passwords": "node e2e/passwords.mjs",
     "e2e:ban": "node e2e/ban.mjs",
     "e2e:dinner": "node e2e/dinner.mjs"
