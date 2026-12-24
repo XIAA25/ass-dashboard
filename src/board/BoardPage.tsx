@@ -5,32 +5,31 @@ import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { isAdmin } from '../api/types'
 import { useLoginLapsed } from '../auth/useLoginLapsed'
-import { Banner, Button, ErrorMessage, Sheet, Spinner } from '../components/ui'
-import { DinnerBanner } from '../dinner/DinnerBanner'
+import { Banner, Button, ErrorMessage, Page, Question, Spinner } from '../components/ui'
+import { DinnerLine } from '../dinner/DinnerLine'
 import { serverTime, useTick } from '../lib/time'
 import { DEFAULT_BRANDING } from '../theme/branding'
-import { ActivityCard } from './ActivityCard'
-import { ActivityOrderSheet } from './ActivityOrderSheet'
-import { AdminEventBar } from './AdminEventBar'
+import { ActivityOrderPopup } from './ActivityOrderPopup'
+import { ActivityRow } from './ActivityRow'
+import { AdminEventLine } from './AdminEventLine'
 import { playingActivityOf, queuesOpen } from './places'
-import { PlayerPickerSheet } from './PlayerPickerSheet'
-import { QueueSheet } from './QueueSheet'
+import { PlayerPickerPopup } from './PlayerPickerPopup'
+import { QueuePopup } from './QueuePopup'
 import { StatusBlock } from './StatusBlock'
-import { TurnSheet } from './TurnSheet'
+import { TurnPopup } from './TurnPopup'
 import { useQueueActions } from './useQueueActions'
 
-/** The home screen: the board, polled every 2 seconds (DESIGN.md, Layout). */
+/** The popup open on the board. One at a time: a next step takes the place of the one before (DESIGN.md, Popups). */
+type OpenPopup = { kind: 'order' } | { kind: 'queue' | 'picker' | 'done'; activityId: number }
+
+/** The home screen: the board, polled every 2 seconds (DESIGN.md, Board). */
 export function BoardPage() {
   const me = useMe().data
   const board = useBoard()
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const actions = useQueueActions()
   const tick = useTick()
-  const [detailsFor, setDetailsFor] = useState<number | null>(null)
-  // The admin's player picker takes the place of the queue sheet of `detailsFor`.
-  const [picking, setPicking] = useState(false)
-  const [arranging, setArranging] = useState(false)
-  const [confirmDoneFor, setConfirmDoneFor] = useState<number | null>(null)
+  const [popup, setPopup] = useState<OpenPopup | null>(null)
 
   useLoginLapsed(board.error)
 
@@ -41,141 +40,138 @@ export function BoardPage() {
   const now = serverTime(data.now, board.dataUpdatedAt, data.pausedSince, tick)
   const open = queuesOpen(data)
   const admin = isAdmin(me)
+  const close = () => setPopup(null)
 
   // Done ends a play and frees the seat: it asks first. Every other action runs at once.
   const act = (activityId: number, action: 'join' | 'leave' | 'accept' | 'done') => {
-    if (action === 'done') setConfirmDoneFor(activityId)
+    if (action === 'done') setPopup({ kind: 'done', activityId })
     else void actions.run(activityId, action)
   }
-  const detailsActivity = data.activities.find((activity) => activity.id === detailsFor)
-  const doneActivity = data.activities.find((activity) => activity.id === confirmDoneFor)
-  const offered = data.activities.find((activity) =>
-    activity.offered.some((player) => player.userId === me.id),
-  )
+  // Found again on every read: gone when the admin switched the activity off meanwhile.
+  const activity =
+    popup && popup.kind !== 'order' ? data.activities.find((one) => one.id === popup.activityId) : undefined
+  const offered = data.activities.find((one) => one.offered.some((player) => player.userId === me.id))
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      {admin && <AdminEventBar board={data} />}
-      {!admin && data.session === null && (
-        <Banner tone="info">The queues are closed. They open when the admin starts the event.</Banner>
-      )}
-      {!admin && data.pausedSince !== null && (
-        <Banner tone="warning">
-          The queues are paused: nothing moves and timers stand still until they resume.
-        </Banner>
-      )}
-      {board.isError && (
-        <ErrorMessage>{toUserMessage(board.error)} Showing the last known state.</ErrorMessage>
-      )}
-      <DinnerBanner me={me.id} />
-      <StatusBlock board={data} me={me.id} now={now} />
-      {data.activities.length === 0 ? (
-        <Banner tone="info">No activity is open yet.</Banner>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {data.activities.length > 1 && (
-            <button
-              type="button"
-              onClick={() => setArranging(true)}
-              className="flex h-11 items-center self-end rounded-md px-1 text-[13px] font-medium text-secondary-ink hover:underline"
-            >
-              Change the order
-            </button>
-          )}
-          <div className="grid items-stretch gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {data.activities.map((activity) => (
-              <ActivityCard
-                key={activity.id}
-                activity={activity}
-                me={me.id}
-                currencyName={me.metaGameOptIn ? currencyName : null}
-                now={now}
-                open={open}
-                busy={actions.busy}
-                error={detailsFor === activity.id ? null : actions.errorFor(activity.id)}
-                onAction={(action) => act(activity.id, action)}
-                onOpenDetails={() => {
-                  setPicking(false)
-                  setDetailsFor(activity.id)
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {arranging && <ActivityOrderSheet activities={data.activities} onClose={() => setArranging(false)} />}
-
-      {detailsActivity && picking && (
-        <PlayerPickerSheet
+    <Page width="board">
+      <div className="flex flex-col gap-7">
+        {admin && <AdminEventLine board={data} />}
+        {!admin && data.session === null && (
+          <Banner tone="info">The queues are closed. They open when the admin starts the event.</Banner>
+        )}
+        {data.pausedSince !== null && (
+          <Banner tone="warning">
+            The queues are paused: nothing moves and timers stand still until they resume.
+          </Banner>
+        )}
+        {board.isError && (
+          <ErrorMessage>{toUserMessage(board.error)} Showing the last known state.</ErrorMessage>
+        )}
+        <StatusBlock
           board={data}
-          activity={detailsActivity}
           me={me.id}
-          disabled={!open || actions.busy}
-          error={actions.errorFor(detailsActivity.id)}
-          onAction={(action, userId) =>
-            void actions.runAsAdmin(detailsActivity.id, action, userId).then((succeeded) => {
-              if (succeeded) setPicking(false)
-            })
-          }
-          onClose={() => {
-            actions.clearError()
-            setPicking(false)
-          }}
+          now={now}
+          open={open}
+          onDone={(activityId) => act(activityId, 'done')}
         />
-      )}
-      {detailsActivity && !picking && (
-        <QueueSheet
-          activity={detailsActivity}
+        <div className="flex flex-col gap-4">
+          <DinnerLine me={me.id} />
+          {data.activities.length === 0 ? (
+            <Banner tone="info">No activity is open yet.</Banner>
+          ) : (
+            <div>
+              {data.activities.map((one) => (
+                <ActivityRow
+                  key={one.id}
+                  activity={one}
+                  me={me.id}
+                  now={now}
+                  disabled={!open}
+                  error={activity?.id === one.id || offered?.id === one.id ? null : actions.errorFor(one.id)}
+                  onAction={(action) => act(one.id, action)}
+                  onOpen={() => setPopup({ kind: 'queue', activityId: one.id })}
+                />
+              ))}
+              {data.activities.length > 1 && (
+                <div className="mt-3">
+                  <Button variant="text" onClick={() => setPopup({ kind: 'order' })}>
+                    Change the order
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {popup?.kind === 'order' && <ActivityOrderPopup activities={data.activities} onClose={close} />}
+
+      {popup?.kind === 'queue' && activity && (
+        <QueuePopup
+          activity={activity}
           me={me.id}
           now={now}
           open={open}
           busy={actions.busy}
-          error={actions.errorFor(detailsActivity.id)}
+          error={actions.errorFor(activity.id)}
+          currencyName={me.metaGameOptIn ? currencyName : null}
           maxCatchUpCycles={data.queueSettings.maxCatchUpCycles}
-          onAction={(action) => act(detailsActivity.id, action)}
-          onClose={() => setDetailsFor(null)}
+          onAction={(action) => act(activity.id, action)}
+          onClose={close}
           admin={
             admin
               ? {
-                  onAction: (action, userId) => void actions.runAsAdmin(detailsActivity.id, action, userId),
+                  onAction: (action, userId) => void actions.runAsAdmin(activity.id, action, userId),
                   onAdd: () => {
+                    // What went wrong in the queue popup does not belong in the picker.
                     actions.clearError()
-                    setPicking(true)
+                    setPopup({ kind: 'picker', activityId: activity.id })
                   },
                   playsElsewhere: (userId) => {
                     const playing = playingActivityOf(data, userId)
-                    return playing && playing.id !== detailsActivity.id ? playing.name : null
+                    return playing && playing.id !== activity.id ? playing.name : null
                   },
                 }
               : null
           }
         />
       )}
-      {doneActivity && (
-        <Sheet
-          title={`End your play on ${doneActivity.name}?`}
-          onClose={() => setConfirmDoneFor(null)}
-          footer={
-            <>
-              <Button
-                onClick={() => {
-                  setConfirmDoneFor(null)
-                  void actions.run(doneActivity.id, 'done')
-                }}
-              >
-                End my play
-              </Button>
-              <Button variant="text" onClick={() => setConfirmDoneFor(null)}>
-                Keep playing
-              </Button>
-            </>
+
+      {popup?.kind === 'picker' && activity && (
+        <PlayerPickerPopup
+          board={data}
+          activity={activity}
+          disabled={!open || actions.busy}
+          error={actions.errorFor(activity.id)}
+          onAction={(action, userId) =>
+            void actions.runAsAdmin(activity.id, action, userId).then((added) => {
+              // Back to the queue, where the admin sees them arrive. A failure stays here, with the picker.
+              if (added) setPopup({ kind: 'queue', activityId: activity.id })
+            })
           }
-        >
-          <p className="pb-2 text-[15px] text-fg-muted">Your seat goes to the next player.</p>
-        </Sheet>
+          onClose={() => {
+            actions.clearError()
+            setPopup({ kind: 'queue', activityId: activity.id })
+          }}
+        />
       )}
-      <TurnSheet
+
+      {popup?.kind === 'done' && activity && (
+        <Question
+          title="End your play?"
+          confirm="End my play"
+          cancel="Keep playing"
+          onCancel={close}
+          onConfirm={() => {
+            close()
+            void actions.run(activity.id, 'done')
+          }}
+        >
+          <p>Your seat on {activity.name} goes to the next player.</p>
+        </Question>
+      )}
+
+      <TurnPopup
         board={data}
         me={me.id}
         now={now}
@@ -184,6 +180,6 @@ export function BoardPage() {
         onAccept={(activityId) => void actions.run(activityId, 'accept')}
         onSkip={(activityId) => void actions.run(activityId, 'skip')}
       />
-    </div>
+    </Page>
   )
 }
