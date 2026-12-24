@@ -126,7 +126,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 Settings and Branding: a page title (Display) with one line saying what the page changes, then cards. A form ends
 with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
-groups its fields by feature, one card each ("Queue", "Dinner", "Prestige", "Gacha"); each field's hint says what it does and its range.
+groups its fields by feature, one card each ("Queue", "Dinner", "Prestige", "Gacha", "Join by QR code"); each field's hint says what it does and its range.
 
 Activities is a list to manage, not a form: the title with "Add an activity" beside it, then one card with a
 `ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
@@ -289,6 +289,15 @@ grid. Those the viewer doesn't have are one empty `RarityFrame` with their numbe
 sends nothing else about either.
 
 In the form, "Secret" is a second `Switch`, only there while the achievement is permanent.
+
+### Join by QR code
+
+A page from the account menu, for everyone, so a player can show it to a friend and the arcade can leave it on a TV. The
+title with one line, then one centred card: the `QrCode`, as large as fits without scrolling, and the address under it in
+the display font. On an address that only works on this device (localhost) there is no code but a warning `Banner`, which
+links an admin to the settings.
+
+`QrCode` is dark on light in both themes, by setting the light theme on its own box: many phones can't read the reverse.
 
 ### Meta-game sheet
 

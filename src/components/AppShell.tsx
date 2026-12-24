@@ -131,6 +131,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <MenuItem
                   onSelect={() => {
                     close()
+                    navigate('/join')
+                  }}
+                >
+                  Join by QR code
+                </MenuItem>
+                <MenuItem
+                  onSelect={() => {
+                    close()
                     setMetaGameOpen(true)
                   }}
                 >

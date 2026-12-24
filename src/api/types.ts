@@ -24,8 +24,11 @@ export type DiscordSettings = AllRequired<Omit<Schemas['DiscordSettingsDto'], 'd
   discordUserId: string | null
 }
 
-/** `logoUrl` is null when the arcade has no logo. */
-export type Branding = AllRequired<Omit<Schemas['BrandingDto'], 'logoUrl'>> & { logoUrl: string | null }
+/** `logoUrl` is null when the arcade has no logo, `playerAddress` when the admin didn't set one. */
+export type Branding = AllRequired<Omit<Schemas['BrandingDto'], 'logoUrl' | 'playerAddress'>> & {
+  logoUrl: string | null
+  playerAddress: string | null
+}
 
 export function isAdmin(user: User): boolean {
   return user.role === 'ADMIN'
