@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import type { RarityEffect } from '../../api/types'
 import { textColorOn } from '../../theme/branding'
 
@@ -21,20 +21,39 @@ export function RarityLabel({ rarity }: { rarity: RarityLook }) {
   return (
     <span
       {...look(rarity)}
-      className="rarity inline-flex h-6 max-w-full items-center rounded-full px-2.5 text-xs font-semibold"
+      className="rarity inline-flex h-6 max-w-full items-center rounded-full px-2.5 align-middle text-xs font-medium"
     >
       <span className="truncate">{rarity.name}</span>
     </span>
   )
 }
 
-/** The border around an item's image, in its rarity's colour and effect. */
-export function RarityFrame({ rarity, children }: { rarity: RarityLook; children: ReactNode }) {
+/**
+ * An item's image: a square as wide as its container, cropped, without a border. Only the rarity's effect shows around it.
+ */
+export function ItemImage({
+  rarity,
+  src,
+  alt = '',
+  placeholder,
+}: {
+  rarity: RarityLook
+  /** Null while there is none: an empty square. */
+  src: string | null
+  /** Leave it out where the name stands beside it. */
+  alt?: string
+  /** What stands in an empty square. */
+  placeholder?: string
+}) {
   return (
-    <div {...look(rarity)} className="rarity aspect-square w-full rounded-2xl p-1">
-      <div className="flex size-full items-center justify-center overflow-hidden rounded-xl bg-surface-2">
-        {children}
-      </div>
-    </div>
+    <span {...look(rarity)} className="item-image block aspect-square w-full">
+      {src ? (
+        <img src={src} alt={alt} loading="lazy" className="size-full rounded-xl bg-surface-2 object-cover" />
+      ) : (
+        <span className="flex size-full items-center justify-center rounded-xl bg-surface-2 text-3xl text-fg-subtle">
+          {placeholder}
+        </span>
+      )}
+    </span>
   )
 }

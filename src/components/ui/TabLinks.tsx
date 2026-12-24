@@ -1,10 +1,11 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router'
 
-const TRACK = 'flex gap-1 rounded-xl bg-surface-2 p-1'
+const TRACK = 'flex gap-5 overflow-x-auto [scrollbar-width:none]'
 
 function tabStyle(current: boolean): string {
-  return `inline-flex h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
-    current ? 'bg-surface text-fg' : 'text-fg-muted hover:text-fg'
+  return `inline-flex h-11 shrink-0 items-center text-sm transition-colors ${
+    current ? 'text-fg' : 'text-fg-subtle hover:text-fg'
   }`
 }
 
@@ -17,8 +18,20 @@ export function TabLinks({
   label: string
   tabs: { to: string; label: string; current: boolean }[]
 }) {
+  const track = useRef<HTMLElement>(null)
+  const current = tabs.find((tab) => tab.current)?.to
+
+  // On a phone the current tab can be past the edge. Only the tabs scroll, never the page.
+  useLayoutEffect(() => {
+    const tab = track.current?.querySelector<HTMLElement>('[aria-current]')
+    if (!track.current || !tab) return
+    const middle = tab.offsetLeft - track.current.offsetLeft + tab.offsetWidth / 2
+    track.current.scrollLeft = middle - track.current.clientWidth / 2
+  }, [current])
+
   return (
-    <nav aria-label={label} className={TRACK}>
+    // Up to the edge of a phone: a word that is cut off there says that there is more.
+    <nav ref={track} aria-label={label} className={`${TRACK} -mr-5 pr-5 sm:mr-0 sm:pr-0`}>
       {tabs.map((tab) => (
         <Link
           key={tab.to}
@@ -33,7 +46,7 @@ export function TabLinks({
   )
 }
 
-/** The same inside a sheet, which has no address of its own. */
+/** The same inside a popup, which has no address of its own. */
 export function TabButtons<Value extends string>({
   label,
   tabs,

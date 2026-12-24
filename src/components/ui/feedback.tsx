@@ -5,22 +5,18 @@ import { CloseIcon } from './icons'
 /** A failure, worded for the user (see toUserMessage). */
 export function ErrorMessage({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2.5 text-[13px] font-medium text-danger-ink">
+    <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2.5 text-sm text-danger-ink">
       {children}
     </p>
   )
 }
 
-/** A full-width notice: queues closed (info) or paused (warning). */
+/** One line above the content: quiet text (info), or tinted when something is held up (warning). */
 export function Banner({ tone, children }: { tone: 'info' | 'warning'; children: ReactNode }) {
   return (
     <p
       role="status"
-      className={`rounded-2xl border px-4 py-3 text-[15px] font-medium ${
-        tone === 'warning'
-          ? 'border-transparent bg-warning-soft text-fg'
-          : 'border-border bg-surface text-fg-muted'
-      }`}
+      className={`text-sm ${tone === 'warning' ? 'rounded-lg bg-warning-soft px-3 py-2.5 text-fg' : 'text-fg-muted'}`}
     >
       {children}
     </p>
@@ -43,10 +39,10 @@ export function Notice({
     <section
       aria-label={title}
       aria-live="polite"
-      className="flex items-start gap-2 rounded-2xl bg-secondary-soft py-2 pr-2 pl-4"
+      className="flex items-start gap-2 rounded-lg bg-secondary-soft py-2 pr-2 pl-4"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2 py-2">
-        <h2 className="text-[15px] font-semibold text-secondary-ink">{title}</h2>
+        <h2 className="text-[15px] font-medium">{title}</h2>
         {children}
       </div>
       <IconButton label="Close" disabled={closing} onClick={onClose}>
@@ -59,7 +55,7 @@ export function Notice({
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3 p-10 text-fg-subtle" role="status">
-      <span className="size-5 animate-spin rounded-full border-2 border-border-strong border-t-primary" />
+      <span className="size-5 animate-spin rounded-full border-2 border-border-strong border-t-fg-subtle" />
       <span className="text-[13px]">{label}</span>
     </div>
   )

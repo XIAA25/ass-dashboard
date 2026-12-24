@@ -10,7 +10,7 @@ import { counted, reachedWords } from './words'
 
 const NAMED = 3
 
-/** On top of every page: what the player just unlocked, until they close it (DESIGN.md, Achievements). */
+/** On top of every page: what the player just unlocked, until they close it (DESIGN.md, Notices). */
 export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   const queryClient = useQueryClient()
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
@@ -45,7 +45,7 @@ export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
     <Notice
       title={
         unseen.length === 1
-          ? 'You unlocked an achievement'
+          ? `You unlocked ${unseen[0]?.name}`
           : `You unlocked ${unseen.length.toLocaleString()} achievements`
       }
       closing={closing}
@@ -55,17 +55,18 @@ export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
         {unseen.slice(0, NAMED).map((unlock) => (
           <li key={unlock.unlockId} className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 break-words">
-              <span className="block text-[15px] font-semibold text-fg">{unlock.name}</span>
+              {/* One alone is named in the title. */}
+              {unseen.length > 1 && <span className="block text-[15px]">{unlock.name}</span>}
               <span className="block text-[13px] text-fg-muted">{reachedWords(unlock)}</span>
             </span>
-            <span className="text-[13px] font-semibold whitespace-nowrap text-secondary-ink">
+            <span className="text-sm whitespace-nowrap">
               +{unlock.reward.toLocaleString()} {currencyName}
             </span>
           </li>
         ))}
       </ul>
       {rest > 0 && (
-        <Link to="/achievements" className="text-[13px] font-semibold text-secondary-ink hover:underline">
+        <Link to="/achievements" className="self-start text-[13px] text-fg underline underline-offset-3">
           And {counted(rest, 'more', 'more')}: see your achievements
         </Link>
       )}

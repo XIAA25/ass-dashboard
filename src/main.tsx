@@ -5,13 +5,13 @@ import { BrowserRouter } from 'react-router'
 import { queryClient } from './api/queryClient'
 import { App } from './App'
 import { applyBranding, rememberedBranding } from './theme/branding'
-import { applyTheme, storedThemePreference } from './theme/theme'
+import { startTheme } from './theme/theme'
 import './index.css'
 
 // The branding last seen on this device, applied before the first render: the arcade's colours show at once
 // instead of flashing the defaults while the backend answers. BrandingSync then applies the current one.
 applyBranding(rememberedBranding())
-applyTheme(storedThemePreference())
+startTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

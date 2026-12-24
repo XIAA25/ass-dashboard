@@ -47,9 +47,15 @@ async function player(suffix, viewport = { width: 1280, height: 900 }) {
 }
 
 const card = (page, activity) => page.getByRole('article', { name: activity.name })
+const joinButton = (page, activity) =>
+  card(page, activity).getByRole('button', { name: `Join ${activity.name}`, exact: true })
+/** The one line of a row that says who waits, or who plays. */
+const waiting = (page, activity) => card(page, activity).getByRole('group', { name: 'Waiting' })
+const playing = (page, activity) => card(page, activity).getByRole('group', { name: 'Playing' })
 const status = (page) => page.getByRole('region', { name: 'Your status' })
 const turnSheet = (page) => page.getByRole('dialog', { name: /^Your turn on/ })
 const waitText = (locator, text) => locator.filter({ hasText: text }).first().waitFor({ timeout: TIMEOUT })
+const done = (page) => status(page).getByRole('button', { name: 'Done playing' })
 const height = async (locator) => Math.round((await locator.boundingBox()).height)
 
 try {
@@ -74,34 +80,27 @@ try {
   // 1. No event running: the queues are closed.
   await waitText(ann.page.getByRole('status'), 'The queues are closed')
   check('without an event, players see that the queues are closed', true)
-  check(
-    'without an event, joining is disabled',
-    await card(ann.page, solo).getByRole('button', { name: 'Join the queue' }).isDisabled(),
-    'enabled',
-  )
+  check('without an event, joining is disabled', await joinButton(ann.page, solo).isDisabled(), 'enabled')
   await adminPage.reload()
   await waitText(adminPage.getByTestId('event-status'), 'No event running')
   await adminPage.getByRole('button', { name: 'Start the event' }).click()
   await waitText(adminPage.getByTestId('event-status'), 'Event running')
   check('the admin starts the event from the board', true)
-  await card(ann.page, solo)
-    .getByRole('button', { name: 'Join the queue' })
-    .and(ann.page.locator(':enabled'))
-    .waitFor({ timeout: TIMEOUT })
+  await joinButton(ann.page, solo).and(ann.page.locator(':enabled')).waitFor({ timeout: TIMEOUT })
   check('players can join once the event runs (next poll)', true)
 
-  // 2. Equal heights: the cards of a row line up, whatever their capacity.
+  // 2. Equal heights: the rows line up, whatever their capacity.
   const heights = await Promise.all([solo, duo, trio].map((activity) => height(card(adminPage, activity))))
-  check('cards in a row have the same height on a desktop', new Set(heights).size === 1, heights.join(', '))
+  check('rows have the same height, whatever their capacity', new Set(heights).size === 1, heights.join(', '))
 
   // 3. Joining a free activity: the turn sheet, the countdown and the tab title.
-  await card(ann.page, solo).getByRole('button', { name: 'Join the queue' }).click()
+  await joinButton(ann.page, solo).click()
   await turnSheet(ann.page).waitFor({ timeout: TIMEOUT })
   check('joining a free activity opens the "your turn" sheet', true)
   const sheetText = await turnSheet(ann.page).innerText()
   check(
     'the sheet counts down the time to accept',
-    /\d:\d\d/.test(sheetText) && sheetText.includes('to accept'),
+    /\d:\d\d/.test(sheetText) && sheetText.includes('left to accept'),
     sheetText,
   )
   await ann.page.waitForFunction(() => document.title.startsWith('Your turn!'), null, { timeout: 3000 })
@@ -109,7 +108,7 @@ try {
   await ann.page.screenshot({ path: join(OUT, 'phone-your-turn.png') })
   await turnSheet(ann.page).getByRole('button', { name: 'Accept my turn' }).click()
   await turnSheet(ann.page).waitFor({ state: 'hidden', timeout: TIMEOUT })
-  await waitText(status(ann.page), "You're playing")
+  await done(ann.page).waitFor({ timeout: TIMEOUT })
   check(
     'accepting starts the play, shown in the status block with its activity',
     (await status(ann.page).textContent()).includes(solo.name),
@@ -119,63 +118,65 @@ try {
   check('the tab title is restored after accepting', true)
   const soloCard = await card(ann.page, solo).innerText()
   check(
-    'the card shows the seat taken and the time played',
-    (await card(ann.page, solo).getByRole('img', { name: '1 of 1 seats taken' }).count()) === 1 &&
-      /0:0\d/.test(soloCard),
+    'the row says who plays and for how long, and no seat is free',
+    /You 0:0\d/.test(soloCard.replace(/\s+/g, ' ')) && !/free/i.test(soloCard),
     soloCard,
   )
 
-  // 4. A second player waits; the card keeps its height.
+  // 4. A second player waits; the row keeps its height.
   const soloHeightBefore = await height(card(bob.page, solo))
-  await card(bob.page, solo).getByRole('button', { name: 'Join the queue' }).click()
-  await waitText(status(bob.page), "You're #1 in line")
+  await joinButton(bob.page, solo).click()
+  await waitText(status(bob.page), 'You’re next')
   check('a second player waits, and sees their place in the status block', true)
   check(
-    'the card keeps its height when someone joins (three reserved rows)',
+    'the row keeps its height when someone joins',
     (await height(card(bob.page, solo))) === soloHeightBefore,
     `${soloHeightBefore} -> ${await height(card(bob.page, solo))}`,
   )
-  const bobRow = card(bob.page, solo).getByRole('listitem').filter({ hasText: bob.username })
-  check('their row says "(you)"', (await bobRow.innerText()).includes('(you)'), await bobRow.innerText())
+  check(
+    'the queue line shows them as "You", at their position',
+    /1\s*You/.test(await waiting(bob.page, solo).innerText()),
+    await waiting(bob.page, solo).innerText(),
+  )
 
   // 5. Done asks for confirmation.
-  await card(ann.page, solo).getByRole('button', { name: 'Done playing' }).click()
-  await ann.page.getByRole('dialog', { name: `End your play on ${solo.name}?` }).waitFor()
+  await done(ann.page).click()
+  await ann.page.getByRole('dialog', { name: 'End your play?' }).waitFor()
   await ann.page.getByRole('button', { name: 'Keep playing' }).click()
   check(
     '"Keep playing" closes the confirmation and the play goes on',
-    (await status(ann.page).innerText()).includes("You're playing"),
+    await done(ann.page).isVisible(),
     await status(ann.page).innerText(),
   )
-  await card(ann.page, solo).getByRole('button', { name: 'Done playing' }).click()
+  await done(ann.page).click()
   await ann.page.getByRole('button', { name: 'End my play' }).click()
-  await waitText(status(ann.page), "You're not in a queue yet")
+  await waitText(status(ann.page), 'You’re not in a queue yet')
   check('confirming Done ends the play', true)
   await turnSheet(bob.page).waitFor({ timeout: TIMEOUT })
   check('the next player gets the "your turn" sheet', true)
 
   // 6. Skipping with nobody else waiting leaves the queue.
   await turnSheet(bob.page).getByRole('button', { name: 'Skip this turn' }).click()
-  await waitText(status(bob.page), "You're not in a queue yet")
+  await waitText(status(bob.page), 'You’re not in a queue yet')
   check('skipping with nobody else waiting leaves the queue', true)
 
-  // 7. The courtesy cooldown is explained on the card.
-  await card(ann.page, solo).getByRole('button', { name: 'Join the queue' }).click()
+  // 7. The courtesy cooldown is explained in the row.
+  await joinButton(ann.page, solo).click()
   await turnSheet(ann.page).getByRole('button', { name: 'Accept my turn' }).click()
-  await waitText(status(ann.page), "You're playing")
-  await card(ann.page, solo).getByRole('button', { name: 'Done playing' }).click()
+  await done(ann.page).waitFor({ timeout: TIMEOUT })
+  await done(ann.page).click()
   await ann.page.getByRole('button', { name: 'End my play' }).click()
-  await waitText(status(ann.page), "You're not in a queue yet")
+  await waitText(status(ann.page), 'You’re not in a queue yet')
   const cooldownStartedAt = Date.now()
-  await card(ann.page, solo).getByRole('button', { name: 'Join the queue' }).click()
+  await joinButton(ann.page, solo).click()
   await waitText(card(ann.page, solo).getByRole('alert'), 'Courtesy cooldown')
   check('rejoining right after Done with nobody waiting explains the cooldown', true)
 
   // 8. Switching activity: the sheet warns that accepting ends the current play.
-  await card(bob.page, duo).getByRole('button', { name: 'Join the queue' }).click()
+  await joinButton(bob.page, duo).click()
   await turnSheet(bob.page).getByRole('button', { name: 'Accept my turn' }).click()
-  await waitText(status(bob.page), "You're playing")
-  await card(bob.page, solo).getByRole('button', { name: 'Join the queue' }).click()
+  await done(bob.page).waitFor({ timeout: TIMEOUT })
+  await joinButton(bob.page, solo).click()
   await turnSheet(bob.page).waitFor({ timeout: TIMEOUT })
   check(
     'an offer while playing elsewhere says that accepting ends that play',
@@ -188,40 +189,35 @@ try {
   // While the offer is open, the status block already names solo (the offer is the main place): wait for the
   // sheet to close and the play to show, not just for the name.
   await turnSheet(bob.page).waitFor({ state: 'hidden', timeout: TIMEOUT })
-  await waitText(status(bob.page), "You're playing")
+  await done(bob.page).waitFor({ timeout: TIMEOUT })
   check(
     'accepting switches activity: one play only, the other seat is freed',
     (await status(bob.page).textContent()).includes(solo.name) &&
       !(await status(bob.page).textContent()).includes(duo.name) &&
-      (await card(bob.page, duo).getByRole('img', { name: '0 of 2 seats taken' }).count()) === 1,
+      (await playing(bob.page, duo).innerText()) === '2 seats free',
     await status(bob.page).innerText(),
   )
 
   // 9. Fairness on screen: Ann (2 cycles) waits; Cid arrives with 0 and goes in front with a catch-up. The board
   // shows the chip only; cycles and forgiven cycles are in the player's details.
   await new Promise((resolve) => setTimeout(resolve, Math.max(0, 11_000 - (Date.now() - cooldownStartedAt))))
-  await card(ann.page, solo).getByRole('button', { name: 'Join the queue' }).click()
-  await waitText(status(ann.page), "You're #1 in line")
-  await card(cid.page, solo).getByRole('button', { name: 'Join the queue' }).click()
-  await waitText(status(cid.page), "You're #1 in line")
-  const upNext = card(bob.page, solo).getByRole('listitem')
-  await waitText(upNext.first(), cid.username)
-  const rows = await upNext.allInnerTexts()
+  await joinButton(ann.page, solo).click()
+  await waitText(status(ann.page), 'You’re next')
+  await joinButton(cid.page, solo).click()
+  await waitText(status(cid.page), 'You’re next')
+  const upNext = waiting(bob.page, solo)
+  await waitText(upNext, new RegExp(`1\\s*${cid.username}`))
+  const line = (await upNext.innerText()).replace(/\s+/g, ' ')
   check(
     'the late arrival goes in front of the player with more cycles, with a "Caught up" chip',
-    rows[0]?.includes(cid.username) && rows[0]?.includes('Caught up') && rows[1]?.includes(ann.username),
-    rows.join(' | '),
+    line === `1 ${cid.username} Caught up 2 ${ann.username}`,
+    line,
   )
-  check(
-    'the board shows no cycle counts',
-    // What a cycle pays is there, and is not a count.
-    !(await card(bob.page, solo).innerText()).replace(/^.* per cycle$/m, '').includes('cycle'),
-    rows.join(' | '),
-  )
+  check('the board shows no cycle counts', !(await card(bob.page, solo).innerText()).includes('cycle'), line)
   // Ann's screen learns of it on its next poll.
-  await waitText(status(ann.page), "You're #2 in line")
+  await waitText(status(ann.page), 'You’re #2')
   check("Ann's status block shows her new place", true)
-  await card(bob.page, solo).getByRole('button', { name: 'See all' }).click()
+  await card(bob.page, solo).getByRole('button', { name: solo.name, exact: true }).click()
   const sheet = bob.page.getByRole('dialog', { name: solo.name })
   await sheet.waitFor()
   await sheet.getByRole('button', { name: new RegExp(cid.username) }).click()
@@ -236,11 +232,11 @@ try {
     cidDetails,
   )
   await sheet.getByText('How is the order decided?').click()
-  const rules = await sheet.locator('details').innerText()
+  const rules = await sheet.getByRole('list').last().innerText()
   check(
     'the order explanation uses the maximum catch-up in use and says forgiven cycles are lost',
     rules.includes('You catch up, but one cycle at most') &&
-      rules.includes("those cycles count as played, so they're lost") &&
+      rules.includes('those cycles count as played, so they’re lost') &&
       !rules.includes('far behind'),
     rules,
   )
@@ -252,24 +248,20 @@ try {
   await sheet.waitFor({ state: 'hidden' })
   check('Escape closes the queue sheet', true)
   await adminApi.post(`${BASE}/api/admin/activities/${solo.id}/queue/prioritize/${ann.id}`)
-  await waitText(card(bob.page, solo).getByRole('listitem').first(), ann.username)
+  await waitText(waiting(bob.page, solo), new RegExp(`1\\s*${ann.username}`))
   check(
     'an admin priority shows as a chip, at the front',
-    (await card(bob.page, solo).getByRole('listitem').first().innerText()).includes('Priority'),
-    await card(bob.page, solo).getByRole('listitem').first().innerText(),
+    (await waiting(bob.page, solo).innerText()).replace(/\s+/g, ' ').startsWith(`1 ${ann.username} Priority`),
+    await waiting(bob.page, solo).innerText(),
   )
   await bob.page.screenshot({ path: join(OUT, 'desktop-board.png'), fullPage: true })
   await ann.page.screenshot({ path: join(OUT, 'phone-board.png'), fullPage: true })
 
   // 10. Pause: banner, actions disabled, timers stand still.
-  await adminPage.getByRole('button', { name: 'Pause the queues' }).click()
+  await adminPage.getByRole('button', { name: 'Pause' }).click()
   await waitText(bob.page.getByRole('status'), 'The queues are paused')
   check('players see the pause', true)
-  check(
-    'while paused, Done is disabled',
-    await card(bob.page, solo).getByRole('button', { name: 'Done playing' }).isDisabled(),
-    'enabled',
-  )
+  check('while paused, Done is disabled', await done(bob.page).isDisabled(), 'enabled')
   const frozenBefore = await status(bob.page).innerText()
   await bob.page.waitForTimeout(2500)
   check(
@@ -277,19 +269,19 @@ try {
     (await status(bob.page).innerText()) === frozenBefore,
     frozenBefore,
   )
-  await waitText(adminPage.getByTestId('event-status'), 'Event paused')
-  await adminPage.getByRole('button', { name: 'Resume the queues' }).click()
+  await waitText(adminPage.getByTestId('event-status'), 'Paused since')
+  await adminPage.getByRole('button', { name: 'Resume' }).click()
   await bob.page.getByText('The queues are paused').waitFor({ state: 'hidden', timeout: TIMEOUT })
   check('resuming removes the banner', true)
 
   // 11. Ending the event empties every queue.
-  await adminPage.getByRole('button', { name: 'End the event' }).click()
+  await adminPage.getByRole('button', { name: 'End event' }).click()
   await adminPage
     .getByRole('dialog', { name: 'End the event?' })
     .getByRole('button', { name: 'End the event' })
     .click()
   await waitText(bob.page.getByRole('status'), 'The queues are closed')
-  await waitText(status(bob.page), "You're not in a queue yet")
+  await waitText(status(bob.page), 'You’re not in a queue yet')
   check('ending the event closes the queues and empties them', true)
 } catch (error) {
   check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))

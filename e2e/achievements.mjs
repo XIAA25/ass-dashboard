@@ -7,7 +7,17 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import {
+  adminCredentials,
+  BASE,
+  check,
+  finish,
+  logIn,
+  openAccount,
+  openAdminPage,
+  outDir,
+  RUN,
+} from './lib.mjs'
 
 const OUT = outDir('achievements')
 const browser = await chromium.launch()
@@ -32,10 +42,8 @@ try {
     })
   ).json()
 
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Achievements' }).click()
-  await page.getByRole('heading', { name: 'Achievements', level: 1, exact: true }).waitFor()
-  await page.getByRole('button', { name: 'Manage' }).click()
-  await page.getByRole('heading', { name: 'Manage achievements', level: 1 }).waitFor()
+  await openAdminPage(page, 'Achievements')
+  await page.getByRole('button', { name: 'Add an achievement' }).waitFor()
   const list = page.getByRole('list', { name: 'Achievements' })
   const onOff = (name) => list.getByRole('switch', { name, exact: true })
   const row = (name) =>
@@ -69,7 +77,7 @@ try {
   const sentence = sheet.getByRole('status')
   check(
     'the form shows the sentence it makes',
-    (await sentence.innerText()).startsWith('Cycles on any activity reach 1 / 3 / 10.'),
+    (await sentence.innerText()).startsWith('1, 3, 10 cycles on any activity.'),
     await sentence.innerText(),
   )
   await sentence.scrollIntoViewIfNeeded()
@@ -77,11 +85,10 @@ try {
   await add.click()
   await sheet.waitFor({ state: 'hidden' })
   check(
-    'it shows in the list, on, with its sentence and rewards',
+    'it shows in the list, on, with its sentence, and its rewards are stored',
     (await onOff(regular).getAttribute('aria-checked')) === 'true' &&
-      (await row(regular).innerText()).includes(
-        'Cycles on any activity reach 1 / 3 / 10 · pays 100 / 200 / 500',
-      ),
+      (await row(regular).innerText()).includes('1, 3, 10 cycles on any activity') &&
+      (await stored(regular)).levels.map((level) => level.reward).join() === '100,200,500',
     await row(regular).innerText(),
   )
 
@@ -100,7 +107,7 @@ try {
     'the chosen activity is stored, and named in the list',
     storedVeteran.activityId === activity.id &&
       storedVeteran.scope === 'ONE_ACTIVITY' &&
-      (await row(veteran).innerText()).includes(`Hours played on ${activityName} reach 1000`),
+      (await row(veteran).innerText()).includes(`1,000 hours played on ${activityName}`),
     JSON.stringify(storedVeteran),
   )
 
@@ -130,33 +137,32 @@ try {
   )
 
   // 4. Editing, and all activities together.
-  await row(regular).getByRole('button').click()
-  const edit = page.getByRole('dialog', { name: `Edit ${regular}` })
+  await row(regular).getByRole('button').first().click()
+  const edit = page.getByRole('dialog', { name: regular })
   await edit.getByLabel('Where').selectOption({ label: 'All activities together' })
   await edit.getByRole('button', { name: 'Remove level 1' }).click()
-  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await edit.getByRole('button', { name: 'Save' }).click()
   await edit.waitFor({ state: 'hidden' })
   check(
     'editing changes where it counts and its levels',
-    (await row(regular).innerText()).includes(
-      'Cycles on all activities together reach 3 / 10 · pays 200 / 500',
-    ),
+    (await row(regular).innerText()).includes('3, 10 cycles on all activities together') &&
+      (await stored(regular)).levels.map((level) => level.reward).join() === '200,500',
     await row(regular).innerText(),
   )
 
   // 5. Off and on.
   await onOff(regular).click()
-  await row(regular).getByText('Off ·').waitFor()
+  await row(regular).getByText(', off').waitFor()
   check('switching off is stored and says so', !(await stored(regular)).enabled, 'still on')
   await onOff(regular).click()
-  await row(regular).getByText('Off ·').waitFor({ state: 'hidden' })
+  await row(regular).getByText(', off').waitFor({ state: 'hidden' })
   check('switching on again keeps its levels', (await stored(regular)).levels.length === 2, 'levels lost')
 
   // An activity that is off still shows its name, and stays chosen in the form.
   await api.put(`${BASE}/api/admin/activities/${activity.id}`, { data: { ...activity, enabled: false } })
   await page.reload()
-  await row(veteran).getByRole('button').click()
-  const chosen = page.getByRole('dialog', { name: `Edit ${veteran}` }).getByLabel('Activity', { exact: true })
+  await row(veteran).getByRole('button').first().click()
+  const chosen = page.getByRole('dialog', { name: veteran }).getByLabel('Activity', { exact: true })
   check(
     'an activity that is off stays chosen',
     (await chosen.inputValue()) === String(activity.id),
@@ -164,23 +170,26 @@ try {
   )
   await page.keyboard.press('Escape')
 
-  // 6. Fits, with every admin page in the header.
+  // 6. Fits, with every admin page in the sidebar.
   const overflows = () =>
     page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   await page.screenshot({ path: join(OUT, 'desktop.png') })
   await page.setViewportSize({ width: 1024, height: 800 })
-  check('the header fits at the width where its links appear', !(await overflows()), 'scrolls sideways')
+  check('the page fits at the width where the sidebar appears', !(await overflows()), 'scrolls sideways')
   await page.screenshot({ path: join(OUT, 'narrow-desktop.png') })
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto(`${BASE}/`)
-  await page.getByRole('button', { name: 'Account' }).click()
-  await page.getByRole('menuitem', { name: 'Manage achievements' }).click()
+  await openAccount(page)
+  await page
+    .getByRole('navigation', { name: 'Admin pages' })
+    .getByRole('link', { name: 'Achievements' })
+    .click()
   await row(regular).waitFor()
-  check('on a phone, the account menu opens the page, which fits', !(await overflows()), 'too wide')
+  check('on a phone, the Account page leads to it, and it fits', !(await overflows()), 'too wide')
   await page.screenshot({ path: join(OUT, 'phone-dark.png') })
-  await row(regular).getByRole('button').click()
+  await row(regular).getByRole('button').first().click()
   await edit.waitFor()
   await page.screenshot({ path: join(OUT, 'phone-form-dark.png') })
   await edit.getByRole('status').scrollIntoViewIfNeeded()

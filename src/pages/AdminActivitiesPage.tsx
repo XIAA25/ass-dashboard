@@ -5,12 +5,22 @@ import { boardKeys, useBoard } from '../api/board'
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import type { Activity } from '../api/types'
-import { Banner, Button, Card, ErrorMessage, ListRow, Sheet, Spinner, Switch } from '../components/ui'
+import {
+  Banner,
+  Button,
+  ErrorMessage,
+  List,
+  ListRow,
+  Page,
+  Question,
+  Spinner,
+  Switch,
+} from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
-import { ActivityFormSheet } from './ActivityFormSheet'
+import { ActivityPopup } from './ActivityPopup'
 
 /**
- * The admin's list of activities (DESIGN.md, Admin pages): add, edit, switch on and off. There is no delete: the
+ * The admin's list of activities (DESIGN.md, Lists to manage): add, edit, switch on and off. There is no delete: the
  * history refers to activities, so they are only switched off (queue spec Q-D5).
  */
 export function AdminActivitiesPage() {
@@ -61,19 +71,17 @@ export function AdminActivitiesPage() {
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold">Activities</h1>
-          <p className="text-[15px] text-fg-muted">
-            What people can queue for. Players see the ones that are on.
-          </p>
-        </div>
-        <Button onClick={() => setEditing('new')}>Add an activity</Button>
-      </div>
+    <Page
+      title="Activities"
+      action={
+        <Button variant="add" onClick={() => setEditing('new')}>
+          Add an activity
+        </Button>
+      }
+    >
       {paused && (
         <Banner tone="warning">
-          The queues are paused: activities can't be changed until they resume. You can still add one.
+          The queues are paused: activities can’t be changed until they resume. You can still add one.
         </Banner>
       )}
       {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
@@ -81,83 +89,66 @@ export function AdminActivitiesPage() {
         <Spinner />
       ) : activities.isError && !activities.data ? (
         <ErrorMessage>{toUserMessage(activities.error)}</ErrorMessage>
+      ) : list.length === 0 ? (
+        <p className="text-[15px] text-fg-subtle">No activities yet. Add the first one.</p>
       ) : (
-        <Card>
-          {list.length === 0 ? (
-            <p className="text-[15px] text-fg-subtle">No activities yet. Add the first one.</p>
-          ) : (
-            <ul aria-label="Activities" className="-my-2 flex flex-col divide-y divide-border">
-              {list.map((activity) => (
-                <ListRow
-                  key={activity.id}
-                  title={activity.name}
-                  detail={describe(activity, currencyName)}
-                  muted={!activity.enabled}
-                  disabled={paused}
-                  onSelect={() => setEditing(activity.id)}
-                  trailing={
-                    <Switch
-                      label={activity.name}
-                      checked={activity.enabled}
-                      disabled={paused || busy}
-                      onChange={(enabled) => handleSwitch(activity, enabled)}
-                    />
-                  }
+        <List label="Activities">
+          {list.map((activity) => (
+            <ListRow
+              key={activity.id}
+              title={activity.name}
+              detail={describe(activity, currencyName)}
+              muted={!activity.enabled}
+              disabled={paused}
+              onSelect={() => setEditing(activity.id)}
+              trailing={
+                <Switch
+                  label={activity.name}
+                  checked={activity.enabled}
+                  disabled={paused || busy}
+                  onChange={(enabled) => handleSwitch(activity, enabled)}
                 />
-              ))}
-            </ul>
-          )}
-        </Card>
+              }
+            />
+          ))}
+        </List>
       )}
 
       {(editing === 'new' || edited) && (
-        <ActivityFormSheet
+        <ActivityPopup
           activity={edited}
           takenSeats={edited ? usage(edited.id).playing + usage(edited.id).offered : 0}
           onClose={() => setEditing(null)}
         />
       )}
       {switchingOff && (
-        <Sheet
+        <Question
           title={`Switch off ${switchingOff.name}?`}
-          onClose={() => setConfirmingOff(null)}
-          footer={
-            <>
-              <Button
-                variant="danger"
-                size="lg"
-                onClick={() => {
-                  setConfirmingOff(null)
-                  void setEnabled(switchingOff, false)
-                }}
-              >
-                Switch it off
-              </Button>
-              <Button variant="ghost" onClick={() => setConfirmingOff(null)}>
-                Keep it on
-              </Button>
-            </>
-          }
+          danger
+          confirm="Switch it off"
+          cancel="Keep it on"
+          onConfirm={() => {
+            setConfirmingOff(null)
+            void setEnabled(switchingOff, false)
+          }}
+          onCancel={() => setConfirmingOff(null)}
         >
-          <p className="pb-2 text-[15px] text-fg-muted">{switchOffEffect(usage(switchingOff.id))}</p>
-        </Sheet>
+          {switchOffEffect(usage(switchingOff.id))}
+        </Question>
       )}
-    </div>
+    </Page>
   )
 }
 
-function describe(
-  { capacity, minimumCycleSeconds, coinsPerCycle, enabled }: Activity,
-  currencyName: string,
-): string {
-  const seats = capacity === 1 ? '1 seat' : `${capacity} seats`
-  const cycle =
-    minimumCycleSeconds === 0
-      ? 'every play counts as a cycle'
-      : `counts as a cycle after ${minimumCycleSeconds} s`
-  // Only an amount of its own: the default would be the same on every line.
-  const reward = coinsPerCycle === null ? '' : ` · pays ${coinsPerCycle.toLocaleString()} ${currencyName}`
-  return `${enabled ? '' : 'Off · '}${seats} · ${cycle}${reward}`
+function describe({ capacity, coinsPerCycle, enabled }: Activity, currencyName: string): string {
+  return [
+    capacity === 1 ? '1 seat' : `${capacity} seats`,
+    // Only an amount of its own: the default would be the same on every line.
+    coinsPerCycle !== null && `pays ${coinsPerCycle.toLocaleString()} ${currencyName}`,
+    !enabled && 'off',
+  ]
+    .filter(Boolean)
+    .join(', ')
 }
 
 /** What switching off does to the people on the activity now, for example "2 plays end and 1 player leaves...". */

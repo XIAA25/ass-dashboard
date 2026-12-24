@@ -18,7 +18,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   const page = await context.newPage()
   await logIn(page, admin.username, admin.password)
-  await page.goto(`${BASE}/admin/settings`)
+  await page.goto(`${BASE}/admin/settings/backup`)
   const button = page.getByRole('button', { name: 'Download a backup' })
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
   const name = download.suggestedFilename()

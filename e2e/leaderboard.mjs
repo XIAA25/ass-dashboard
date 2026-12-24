@@ -120,7 +120,7 @@ try {
     .filter({ hasText: hush })
   check(
     'the admin sees that it is secret',
-    (await line.innerText()).includes('· secret'),
+    (await line.innerText()).includes(', secret'),
     await line.innerText(),
   )
 
@@ -128,7 +128,7 @@ try {
   const phone = await newcomer.context.newPage()
   await phone.goto(`${BASE}/achievements`)
   const tabs = phone.getByRole('navigation', { name: 'Achievements' })
-  await phone.getByRole('list', { name: 'Your achievements' }).getByText(open).waitFor()
+  await phone.getByRole('list', { name: 'Permanent' }).getByText(open).waitFor()
   const own = await (await newcomer.api.get(`${BASE}/api/achievements`)).text()
   check('the server never names a secret to who lacks it, on their own page', !own.includes(hush), own)
   check(
@@ -140,10 +140,12 @@ try {
   const board = phone.getByRole('list', { name: 'Leaderboard' })
   await board.waitFor()
   const row = board.getByRole('listitem').filter({ hasText: veteran.name })
+  /** The whole line in words, as a screen reader says it: the first three only show a figure. */
+  const said = (line) => line.getByRole('button').getAttribute('aria-label')
   check(
     'the leaderboard counts permanent achievements, the secret one included',
-    (await row.innerText()).includes('2 achievements'),
-    await row.innerText(),
+    (await said(row)).endsWith(`, ${veteran.name}, 2 achievements`),
+    await said(row),
   )
   check(
     'who has nothing yet is not on it',
@@ -193,9 +195,13 @@ try {
   const boards = phone.getByRole('navigation', { name: 'Leaderboards' })
   await boards.getByRole('link', { name: 'Prestiges' }).click()
   await phone.waitForURL(/by=prestiges/)
-  // The one before can still be on screen for a moment, with the same line above it.
+  // The one before can still be on screen for a moment.
   await boards.locator('[aria-current=page]', { hasText: 'Prestiges' }).waitFor()
-  await phone.getByText(/Nobody has prestiged yet|whoever got there first/).waitFor()
+  await phone
+    .getByText('Nobody has prestiged yet.')
+    .or(board.getByRole('button', { name: /, \d+ prestiges?$/ }))
+    .first()
+    .waitFor()
   check(
     'who never prestiged is not on the leaderboard for prestiges',
     (await board.getByText(veteran.name).count()) === 0,
@@ -205,8 +211,8 @@ try {
   await row.waitFor()
   check(
     'the leaderboard for items counts them',
-    (await row.innerText()).includes('1 item'),
-    await row.innerText(),
+    (await said(row)).endsWith(`, ${veteran.name}, 1 item`),
+    await said(row),
   )
   check('three leaderboards fit a phone', !(await scrollsSideways(phone)), 'scrolls sideways')
   await phone.screenshot({ path: join(OUT, 'phone-leaderboard-items-dark.png') })
@@ -218,30 +224,33 @@ try {
   await tabs.getByRole('link', { name: 'Leaderboard' }).click()
   await board.waitFor()
   await phone.goBack()
-  await phone.getByRole('list', { name: 'Your achievements' }).waitFor()
+  await phone.getByRole('list', { name: 'Permanent' }).waitFor()
   check('"back" returns to one\'s own achievements', !phone.url().includes('leaderboard'), phone.url())
 
   // 3. The veteran, who has it.
   const desktop = await veteran.context.newPage()
   await desktop.goto(`${BASE}/achievements`)
   const mine = desktop
-    .getByRole('list', { name: 'Your achievements' })
+    .getByRole('list', { name: 'Permanent' })
     .getByRole('listitem')
     .filter({ hasText: hush })
   await mine.waitFor()
   const mineText = await mine.innerText()
+  await mine.getByRole('button').click()
+  const levels = await desktop.getByRole('dialog', { name: hush }).innerText()
+  await desktop.keyboard.press('Escape')
   check(
     'who has a secret sees all of it',
-    ['Secret', `Cycles on ${game}`, 'Unlocked: 1'].every((part) => mineText.includes(part)),
-    mineText,
+    mineText.includes('Secret') && levels.includes(`Cycles on ${game}`) && levels.includes('Unlocked '),
+    `${mineText} / ${levels}`,
   )
   await desktop.goto(`${BASE}/achievements?tab=leaderboard`)
   const me = desktop
     .getByRole('list', { name: 'Leaderboard' })
     .getByRole('listitem')
-    .filter({ hasText: veteran.name })
+    .filter({ has: desktop.getByRole('button', { name: /, You, / }) })
   await me.waitFor()
-  check("one's own row says so", (await me.innerText()).includes('(you)'), await me.innerText())
+  check("one's own row says so", (await me.innerText()).includes('You'), await me.innerText())
   await desktop.screenshot({ path: join(OUT, 'desktop-leaderboard-light.png') })
   await me.getByRole('button').click()
   const self = desktop.getByRole('dialog', { name: veteran.name })
@@ -249,17 +258,13 @@ try {
   await desktop.screenshot({ path: join(OUT, 'desktop-player-light.png') })
   await self.getByRole('button', { name: 'Items' }).click()
   await self.getByText(relic).waitFor()
-  // Past the colour transition of the buttons.
+  // Past the colour transition of the tabs.
   await desktop.waitForTimeout(300)
   const colors = await self
     .getByRole('group', { name: 'What to show' })
     .getByRole('button')
-    .evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).backgroundColor))
-  check(
-    'the chosen one is marked',
-    colors[1] === 'rgb(255, 255, 255)' && colors[0] !== colors[1],
-    colors.join(),
-  )
+    .evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).borderBottomColor))
+  check('the chosen one is marked', colors[1] === 'rgb(27, 27, 31)' && colors[0] !== colors[1], colors.join())
   check(
     'who has an item sees it',
     (await self.getByText('You don’t have').count()) === 0,

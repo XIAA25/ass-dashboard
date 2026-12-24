@@ -41,7 +41,7 @@ try {
   const [first, second] = original
 
   // 1. The overview gives nothing away.
-  await openAdminPage(page, 'Manage items')
+  await openAdminPage(page, 'Items')
   const overview = page.getByRole('list', { name: 'Rarities' })
   await overview.waitFor()
   check(
@@ -63,7 +63,7 @@ try {
     mimeType: 'image/png',
     buffer: picture,
   })
-  await form.getByRole('img', { name: "The item's image" }).waitFor()
+  await form.getByRole('img', { name: 'Your picture' }).waitFor()
   await page.screenshot({ path: join(OUT, 'item-form-light.png') })
   await add.click()
   await form.waitFor({ state: 'hidden' })
@@ -76,7 +76,7 @@ try {
   )
 
   // 3. Opening the rarity.
-  await row.getByRole('button').click()
+  await row.getByRole('link').click()
   const tile = page.getByRole('list', { name: 'Items' }).getByRole('button', { name: kirby })
   await tile.waitFor()
   await tile.scrollIntoViewIfNeeded()
@@ -102,9 +102,9 @@ try {
   await page.keyboard.press('Escape')
 
   // 5. The rarities: a new one, in both themes.
-  await page.getByRole('link', { name: 'All rarities' }).click()
-  await page.getByRole('button', { name: 'Change the rarities' }).click()
-  await page.getByRole('heading', { name: 'Change the rarities' }).waitFor()
+  await page.getByRole('main').getByRole('link', { name: 'Items', exact: true }).click()
+  await page.getByRole('link', { name: 'Change the rarities' }).click()
+  await page.getByRole('heading', { name: 'Rarities', level: 1 }).waitFor()
   await page.getByRole('button', { name: 'Add a rarity' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add a rarity' })
   await sheet.getByLabel('Name').fill(tier)
@@ -122,13 +122,13 @@ try {
   await page.screenshot({ path: join(OUT, 'rarity-sheet-light.png') })
   await sheet.getByRole('button', { name: 'Done' }).click()
 
-  const save = page.getByRole('button', { name: 'Save the rarities' })
+  const save = page.getByRole('button', { name: 'Save', exact: true })
   await page.getByLabel(`Pull chance of ${tier}`).fill('0,5')
-  await page.getByText('add up to 100.5%. Take away 0.5% to reach 100%.').waitFor()
+  await page.getByText('Adds up to 100.5%. Take away 0.5% to reach 100%.').waitFor()
   check('chances that do not add up cannot be saved', await save.isDisabled())
   await page.getByLabel(`Pull chance of ${first.name}`).fill(String((first.pullChance - 50) / 100))
   for (let place = original.length; place > 0; place--) {
-    await page.getByRole('button', { name: `Move ${tier} up` }).click()
+    await page.getByRole('button', { name: `Move ${tier}` }).press('ArrowUp')
   }
   await page.screenshot({ path: join(OUT, 'rarities-light.png'), fullPage: true })
   await save.click()
@@ -149,7 +149,7 @@ try {
   const phone = await phoneContext.newPage()
   await phone.goto(`${BASE}/admin/items/${second.id}`)
   await phone.getByRole('button', { name: kirby }).click()
-  const edit = phone.getByRole('dialog', { name: `Edit ${kirby}` })
+  const edit = phone.getByRole('dialog', { name: kirby })
   await edit.getByLabel('Rarity').selectOption(String(changed[0].id))
   // A large WebP, which the server stores smaller and as another type.
   const webp = await page.evaluate(() => {
@@ -167,7 +167,7 @@ try {
     buffer: Buffer.from(webp, 'base64'),
   })
   await phone.screenshot({ path: join(OUT, 'phone-item-dark.png') })
-  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await edit.getByRole('button', { name: 'Save' }).click()
   await edit.waitFor({ state: 'hidden' })
   const moved = (await itemsOf(changed[0].id)).find((item) => item.name === kirby)
   check(
@@ -208,7 +208,7 @@ try {
   // 7. Deleting the item, then the rarity.
   await phone.goto(`${BASE}/admin/items/${changed[0].id}`)
   await phone.getByRole('button', { name: kirby }).click()
-  await edit.getByRole('button', { name: 'Delete this item' }).click()
+  await edit.getByRole('button', { name: 'Delete', exact: true }).click()
   await phone
     .getByRole('dialog', { name: `Delete ${kirby}?` })
     .getByRole('button', { name: 'Delete it' })
@@ -219,7 +219,7 @@ try {
   await phoneLabel.click()
   await rarity.getByRole('button', { name: 'Remove this rarity' }).click()
   await phone.getByLabel(`Pull chance of ${first.name}`).fill(String(first.pullChance / 100))
-  await phone.getByRole('button', { name: 'Save the rarities' }).click()
+  await phone.getByRole('button', { name: 'Save', exact: true }).click()
   await phone.getByText('Saved. It counts from now on.').waitFor()
   check(
     'an empty rarity can be removed, and all is as before',

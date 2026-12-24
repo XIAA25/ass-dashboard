@@ -9,7 +9,7 @@ import { ErrorMessage, Notice } from '../components/ui'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { addedUp, giftWords } from './gifts'
 
-/** On top of every page: what the admin gave the player, until they close it (DESIGN.md, Gacha). */
+/** On top of every page: what the admin gave the player, until they close it (DESIGN.md, Notices). */
 export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   const queryClient = useQueryClient()
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
@@ -49,7 +49,7 @@ export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
       onClose={() => void handleClose(newestId)}
     >
       {gifts.length > 1 && (
-        <ul className="flex flex-col gap-1 text-[15px] font-semibold text-fg">
+        <ul className="flex flex-col gap-1 text-[15px]">
           {gifts.map((gift) => (
             <li key={gift} className="break-words">
               {gift}
@@ -59,7 +59,7 @@ export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
       )}
       <p className="text-[13px] text-fg-muted">
         From the admin.{' '}
-        <Link to="/gacha" className="font-semibold text-secondary-ink hover:underline">
+        <Link to="/gacha" className="text-fg underline underline-offset-3">
           Go to the gacha
         </Link>
       </p>

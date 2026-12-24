@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { authKeys, register, useMe } from '../api/auth'
 import { toUserMessage } from '../api/errors'
-import { Button, ErrorMessage, TextField } from '../components/ui'
+import { Button, ErrorMessage, QuietLink, TextField } from '../components/ui'
 import { AuthLayout } from './AuthLayout'
 
 export function RegisterPage() {
@@ -34,8 +34,8 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Create an account">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <AuthLayout title="Create an account" links={<QuietLink to="/login">I have an account</QuietLink>}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-[22px]">
         {/* The rules are the backend's (it checks them again): 3-32 letters, digits, _ . - */}
         <TextField
           id="username"
@@ -72,15 +72,9 @@ export function RegisterPage() {
           <span>Take part in the gacha and the achievements</span>
         </label>
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button type="submit" size="lg" disabled={submitting}>
+        <Button type="submit" disabled={submitting}>
           {submitting ? 'Creating your account…' : 'Create account'}
         </Button>
-        <p className="text-center text-[13px] text-fg-subtle">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-secondary-ink hover:underline">
-            Log in
-          </Link>
-        </p>
       </form>
     </AuthLayout>
   )

@@ -34,9 +34,13 @@ export function playingActivityOf(board: Board, userId: number): BoardActivity |
   return placesOf(board, userId).find((place) => place.kind === 'playing')?.activity ?? null
 }
 
-/** Whether a seat is neither played on nor offered to someone. */
+/** How many seats are neither played on nor offered to someone. Never below 0: the admin may have lowered the seats. */
+export function freeSeats(activity: BoardActivity): number {
+  return Math.max(0, activity.capacity - activity.playing.length - activity.offered.length)
+}
+
 export function hasFreeSeat(activity: BoardActivity): boolean {
-  return activity.playing.length + activity.offered.length < activity.capacity
+  return freeSeats(activity) > 0
 }
 
 /** Whether queue actions are possible: a session runs and the queues are not paused. */
@@ -46,7 +50,7 @@ export function queuesOpen(board: Board): boolean {
 
 /**
  * The one place the status block shows (DESIGN.md): a turn offer first, then the activity being played, then the
- * best place in line. The others are shown as small chips.
+ * best place in line. In the others, the player finds themself in the rows.
  */
 export function mainPlace(places: Place[]): Place | null {
   return (
@@ -59,15 +63,15 @@ export function mainPlace(places: Place[]): Place | null {
   )
 }
 
-/** The one action a card offers in the player's state on that activity. */
+/** The one action the queue popup offers in the player's state on that activity. */
 export function actionFor(place: Place | null): {
   action: 'join' | 'leave' | 'accept' | 'done'
   label: string
-  variant: 'primary' | 'secondary'
+  variant: 'primary' | 'text'
 } {
   switch (place?.kind) {
     case 'waiting':
-      return { action: 'leave', label: 'Leave the queue', variant: 'secondary' }
+      return { action: 'leave', label: 'Leave the queue', variant: 'text' }
     case 'offered':
       return { action: 'accept', label: 'Accept my turn', variant: 'primary' }
     case 'playing':

@@ -1,41 +1,79 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { ChevronRightIcon } from './icons'
+
+/** The rows of a list to manage, with a thin line above each (DESIGN.md). */
+export function List({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <ul aria-label={label} className="flex flex-col divide-y divide-border border-t border-border">
+      {children}
+    </ul>
+  )
+}
 
 /**
- * One item of a managed list (DESIGN.md): tapping the text opens it; a control such as a `Switch` sits beside it.
- * Goes inside a `ul` or `ol`.
+ * One row of a `List`: tapping its text opens it; a control such as a `Switch` sits beside it. Without a control, an
+ * arrow says that it opens.
  */
 export function ListRow({
   title,
   detail,
+  value,
   muted = false,
   disabled,
+  to,
   onSelect,
   trailing,
+  arrow = !trailing,
 }: {
   title: ReactNode
-  detail: string
+  detail?: string
+  /** What it is set to now, at the right. */
+  value?: ReactNode
   /** For an item that is off: it stays in place, quieter. */
   muted?: boolean
   disabled?: boolean
-  onSelect: () => void
+  /** It leads to a page, */
+  to?: string
+  /** or opens something here. */
+  onSelect?: () => void
   trailing?: ReactNode
+  /** Whether an arrow says that it opens. */
+  arrow?: boolean
 }) {
-  return (
-    <li className="flex items-center gap-2 py-1">
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onSelect}
-        className="flex min-h-14 min-w-0 flex-1 flex-col justify-center rounded-xl px-2 text-left transition-colors enabled:hover:bg-surface-2 disabled:cursor-not-allowed"
-      >
+  const content = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
         <span
           // Only text is cut off: a label may glow past its edges.
-          className={`w-full ${typeof title === 'string' ? 'truncate' : 'py-0.5'} text-[15px] font-semibold ${muted ? 'text-fg-subtle' : 'text-fg'}`}
+          className={`${typeof title === 'string' ? 'truncate' : 'py-0.5'} text-[15px] ${muted ? 'text-fg-subtle' : ''}`}
         >
           {title}
         </span>
-        <span className="w-full text-[13px] text-fg-subtle">{detail}</span>
-      </button>
+        {detail && <span className="text-[13px] text-fg-subtle">{detail}</span>}
+      </span>
+      {value && <span className="shrink-0 text-sm text-fg-subtle">{value}</span>}
+      {arrow && <ChevronRightIcon size={14} className="shrink-0 text-fg-subtle" />}
+    </>
+  )
+  const area =
+    'flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left transition-colors -mx-2 px-2 hover:bg-surface-2'
+  return (
+    <li className={`flex items-center gap-4 ${detail || trailing ? 'py-1.5' : ''}`}>
+      {to ? (
+        <Link to={to} className={area}>
+          {content}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onSelect}
+          className={`${area} disabled:cursor-not-allowed disabled:hover:bg-transparent`}
+        >
+          {content}
+        </button>
+      )}
       {trailing}
     </li>
   )

@@ -153,43 +153,61 @@ try {
   )
   await notice.getByRole('button', { name: 'Close' }).click()
   await notice.waitFor({ state: 'detached' })
-  await playerPage.getByRole('button', { name: 'Account' }).click()
-  await playerPage.getByRole('menuitem', { name: 'Achievements' }).click()
-  const list = playerPage.getByRole('list', { name: 'Your achievements' })
+  await playerPage
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Achievements' })
+    .click()
+  const list = playerPage.getByRole('list', { name: 'Permanent' })
   await list.waitFor()
   const rows = list.getByRole('listitem')
   const row = (name) => rows.filter({ hasText: name })
   check(
     'the page shows the balance',
-    await playerPage.getByText(`You have 150 ${currencyName}.`).isVisible(),
+    await playerPage.getByText(`150 ${currencyName}`, { exact: true }).isVisible(),
     await playerPage.locator('main').innerText(),
   )
   const regularText = await row(regular).innerText()
   check(
-    'a line shows the progress to the next level, its reward and what is unlocked',
-    ['2 of 3 cycles', `+300 ${currencyName}`, 'Unlocked: 1', `Cycles on ${games[0]}`].every((part) =>
-      regularText.includes(part),
-    ),
+    'a line shows the progress to the next level and its reward',
+    [`2 of 3 cycles on ${games[0]}`, `+300 ${currencyName}`].every((part) => regularText.includes(part)),
     regularText,
   )
+  await row(regular).getByRole('button').click()
+  const levels = playerPage.getByRole('dialog', { name: regular }).getByRole('listitem')
+  const levelTexts = (await levels.allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim())
   check(
-    'a player has no "Manage" button',
-    (await playerPage.getByRole('button', { name: 'Manage' }).count()) === 0,
+    'tapping it says what each level asks and pays, and which one they have',
+    levelTexts.length === 2 &&
+      levelTexts[0].startsWith('1 cycle Unlocked ') &&
+      levelTexts[0].endsWith(`+100 ${currencyName}`) &&
+      levelTexts[1] === `3 cycles +300 ${currencyName}`,
+    levelTexts.join(' | '),
+  )
+  await playerPage.screenshot({ path: join(OUT, 'phone-levels-dark.png') })
+  await playerPage.keyboard.press('Escape')
+  check(
+    'a player has no way to the admin pages',
+    (await playerPage.locator('a[href^="/admin"]').count()) === 0,
     'shown',
   )
+  const section = playerPage.getByRole('region', { name: 'Permanent' })
+  const sortBy = async (now, next) => {
+    await section.getByRole('button', { name: `Sort by: ${now}` }).click()
+    await playerPage.getByRole('dialog', { name: 'Sort by' }).getByRole('button', { name: next }).click()
+  }
   const position = async (name) => (await rows.allInnerTexts()).findIndex((text) => text.includes(name))
   check(
     'the closest to unlocking comes first',
     (await position(regular)) < (await position(together)),
     await rows.allInnerTexts(),
   )
-  await playerPage.getByLabel('Sort by').selectOption({ label: 'Biggest next reward' })
+  await sortBy('Closest first', 'Biggest reward')
   check(
     'sorting by reward puts the biggest first',
     (await position(together)) < (await position(regular)),
     await rows.allInnerTexts(),
   )
-  await playerPage.getByLabel('Sort by').selectOption({ label: 'Recently unlocked' })
+  await sortBy('Biggest reward', 'Recently unlocked')
   check(
     'sorting by date puts the latest unlock first',
     (await position(together)) < (await position(regular)),
@@ -206,7 +224,7 @@ try {
 
   // 4. Fixed once somebody has it.
   await page.getByRole('list', { name: 'Achievements' }).getByRole('button', { name: regular }).click()
-  const edit = page.getByRole('dialog', { name: `Edit ${regular}` })
+  const edit = page.getByRole('dialog', { name: regular })
   await edit.waitFor()
   const reach = (number) =>
     edit.getByRole('group', { name: `Level ${number}`, exact: true }).getByLabel('Reach')
@@ -221,7 +239,7 @@ try {
   )
   await page.screenshot({ path: join(OUT, 'desktop-fixed.png') })
   await fillLevel(edit, 2, 2, 300)
-  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await edit.getByRole('button', { name: 'Save' }).click()
   await edit.waitFor({ state: 'hidden' })
   check('lowering a free level unlocks it at once', (await mine()).balance === 450, (await mine()).balance)
 
@@ -231,8 +249,8 @@ try {
   await playerPage.reload()
   await list.waitFor()
   check(
-    'with every level unlocked, nothing is left to do',
-    (await row(regular).innerText()).includes('Nothing left to unlock'),
+    'with every level unlocked, it says so',
+    (await row(regular).innerText()).includes('All unlocked'),
     await row(regular).innerText(),
   )
   await playerPage.screenshot({ path: join(OUT, 'desktop-light.png') })
@@ -252,12 +270,13 @@ try {
   await playerPage.getByRole('button', { name: 'Turn on the meta-game' }).click()
   await playerPage
     .getByRole('dialog', { name: 'Meta-game' })
-    .getByRole('button', { name: 'Turn on', exact: true })
+    .getByRole('switch', { name: 'I take part' })
     .click()
+  await playerPage.keyboard.press('Escape')
   await list.waitFor()
   check(
     'turning it on from there brings everything back',
-    await playerPage.getByText(`You have 450 ${currencyName}.`).isVisible(),
+    await playerPage.getByText(`450 ${currencyName}`, { exact: true }).isVisible(),
     await playerPage.locator('main').innerText(),
   )
 } catch (error) {

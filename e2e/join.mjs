@@ -7,7 +7,7 @@
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, openAccount, outDir, RUN } from './lib.mjs'
 
 const OUT = outDir('join')
 const ADDRESS = `${BASE}/api/admin/branding/player-address`
@@ -58,8 +58,8 @@ try {
   const playerPage = await playerContext.newPage()
   const openFromMenu = async (somePage) => {
     await somePage.goto(`${BASE}/`)
-    await somePage.getByRole('button', { name: 'Account' }).click()
-    await somePage.getByRole('menuitem', { name: 'Join by QR code' }).click()
+    await openAccount(somePage)
+    await somePage.getByRole('link', { name: 'Join by QR code' }).click()
     await somePage.getByRole('heading', { name: 'Join by QR code' }).waitFor()
   }
   const code = (somePage) => somePage.getByRole('img', { name: /^QR code for/ })
@@ -78,14 +78,14 @@ try {
     await openFromMenu(page)
     await page.getByRole('main').getByRole('link', { name: 'settings' }).click()
     await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor()
-    check('the admin is led to the settings', page.url().endsWith('/admin/settings'), page.url())
+    check('the admin is led to the settings', page.url().endsWith('/admin/settings/qr-code'), page.url())
   } else {
-    await page.goto(`${BASE}/admin/settings`)
+    await page.goto(`${BASE}/admin/settings/qr-code`)
   }
 
   // 2. The setting.
   const field = page.getByLabel('Address for phones')
-  const save = page.getByRole('button', { name: 'Save the address' })
+  const save = page.getByRole('button', { name: 'Save' })
   await field.fill('localhost')
   await save.click()
   const refusal = page.getByText('is the phone itself')
@@ -111,8 +111,8 @@ try {
     await scan(phone),
   )
   check(
-    'the address is also written under it',
-    await playerPage.getByText('http://192.168.1.20:8081', { exact: true }).isVisible(),
+    'the address is also written under it, as people type it',
+    await playerPage.getByText('192.168.1.20:8081', { exact: true }).isVisible(),
     'not visible',
   )
   check('it fits a phone', await fitsWithoutScrolling(playerPage), 'scrolls')

@@ -1,7 +1,4 @@
-/**
- * The arcade's mark: its logo, or the first letter of its name on a primary tile when it has none. With the name
- * beside it in the header and on the login screen.
- */
+/** The arcade's name, with its logo when it has one: on top of the sidebar, and large on the login screen. */
 export function BrandMark({
   name,
   logoUrl,
@@ -13,26 +10,19 @@ export function BrandMark({
 }) {
   const large = size === 'lg'
   return (
-    <span className="flex max-w-full min-w-0 items-center gap-2.5">
-      {logoUrl ? (
+    <span className={`flex max-w-full min-w-0 ${large ? 'flex-col gap-5' : 'items-center gap-2.5'}`}>
+      {logoUrl && (
         <img
           src={logoUrl}
           alt=""
-          className={`${large ? 'h-14 max-w-40' : 'h-8 max-w-28'} shrink-0 object-contain`}
+          className={`shrink-0 object-contain object-left ${large ? 'h-14 max-w-40 self-start' : 'h-7 max-w-16'}`}
         />
-      ) : (
-        <span
-          aria-hidden="true"
-          className={`inline-flex shrink-0 items-center justify-center bg-primary font-display font-bold text-on-primary ${
-            large ? 'size-14 rounded-2xl text-2xl' : 'size-8 rounded-[9px] text-base'
-          }`}
-        >
-          {name.trim().charAt(0).toUpperCase() || 'A'}
-        </span>
       )}
-      {/* The header has one line; the login screen has room for a long name on two. */}
+      {/* The sidebar has one line; the login screen has room for a long name on two. */}
       <span
-        className={`min-w-0 font-display font-bold ${large ? 'text-[28px] leading-tight wrap-break-word' : 'truncate text-lg'}`}
+        className={`min-w-0 font-medium ${
+          large ? 'text-3xl leading-tight tracking-[-0.03em] wrap-break-word' : 'truncate text-[15px]'
+        }`}
       >
         {name}
       </span>

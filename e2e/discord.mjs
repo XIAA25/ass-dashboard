@@ -7,7 +7,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { BASE, check, finish, outDir, RUN } from './lib.mjs'
+import { accountLine, BASE, check, finish, openAccount, outDir, RUN } from './lib.mjs'
 
 const OUT = outDir('discord')
 const DISCORD_ID = '123456789012345678'
@@ -24,8 +24,8 @@ try {
   const sheet = page.getByRole('dialog', { name: 'Discord messages' })
   const field = sheet.getByLabel('Your Discord user ID')
   const openSheet = async () => {
-    await page.getByRole('button', { name: 'Account' }).click()
-    await page.getByRole('menuitem', { name: 'Discord messages' }).click()
+    await openAccount(page)
+    await accountLine(page, 'Discord messages').click()
     await sheet.waitFor()
   }
   const load = async () => {

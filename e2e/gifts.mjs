@@ -40,7 +40,7 @@ try {
   // The player has the Gacha page open all along.
   const page = await phone.newPage()
   await page.goto(`${BASE}/gacha`)
-  await page.getByText("can't afford a pull yet").waitFor()
+  await page.getByText('can’t afford a pull yet').waitFor()
 
   const open = async (button) => {
     await adminPage.goto(`${BASE}/admin/players`)
@@ -51,7 +51,11 @@ try {
 
   // 1. Free pulls.
   let sheet = await open('Give free pulls')
-  check('nothing to give yet', await sheet.getByRole('button', { name: 'Give', exact: true }).isDisabled())
+  await sheet.getByLabel('Amount').fill('')
+  check(
+    'without an amount nothing can be given',
+    await sheet.getByRole('button', { name: 'Give', exact: true }).isDisabled(),
+  )
   await sheet.getByLabel('Amount').fill('1001')
   check(
     'more than allowed is refused',
@@ -59,34 +63,35 @@ try {
   )
   await sheet.getByLabel('Amount').fill('3')
   await sheet.getByRole('button', { name: 'Give 3 free pulls' }).click()
-  await sheet.getByText(`${player} got 3 free pulls.`).waitFor()
+  await adminPage.getByRole('dialog', { name: `${player} got 3 free pulls` }).waitFor()
   await page.getByRole('region', { name: 'You got 3 free pulls' }).waitFor({ timeout: 10_000 })
-  await page.getByText('You have 3 free pulls. They are used first.').waitFor()
+  await page.getByText('You have 3 free pulls, used first.').waitFor()
   check('the open page announces them and has them', true)
-  await page.getByLabel('Or a number of times').fill('3')
-  check(
-    'pulls they cover are free',
-    (await page.getByRole('button', { name: 'Pull once for free' }).isEnabled()) &&
-      (await page.getByRole('button', { name: 'Pull 3 for free' }).isEnabled()),
-  )
+  const number = page.getByLabel('Number of pulls')
+  const pullForFree = page.getByRole('button', { name: 'Pull for free' })
+  await number.fill('1')
+  const one = await pullForFree.isEnabled()
+  await number.fill('3')
+  check('pulls they cover are free', one && (await pullForFree.isEnabled()))
 
   // 2. The currency, and what a mix costs.
   sheet = await open(`Give ${currencyName}`)
   await sheet.getByLabel('Amount').fill(String(pullPrice * 2))
   await sheet.getByRole('button', { name: /^Give \d/ }).click()
-  await sheet.getByText('They see a notice about it.').waitFor()
+  await adminPage.getByRole('dialog').getByText('They see a notice about it.').waitFor()
   await page.getByRole('region', { name: 'You got gifts' }).waitFor({ timeout: 10_000 })
-  await page.getByLabel('Or a number of times').fill('4')
+  await number.fill('4')
   check(
     'only what the free pulls do not cover is paid',
     await page
-      .getByRole('button', { name: `Pull 4 for ${pullPrice.toLocaleString('en-US')} ${currencyName}` })
+      .getByRole('button', { name: `Pull for ${pullPrice.toLocaleString('en-US')} ${currencyName}` })
       .isEnabled(),
     await page.locator('main').innerText(),
   )
-  await page.getByRole('button', { name: 'Pull once for free' }).click()
+  await number.fill('1')
+  await pullForFree.click()
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
-  await page.getByText('You have 2 free pulls. They are used first.').waitFor()
+  await page.getByText('You have 2 free pulls, used first.').waitFor()
   check('a free pull is used first', true)
 
   // 3. Creations of a chosen rarity, past the limit.
@@ -96,7 +101,7 @@ try {
   await sheet.getByLabel('Amount').fill(String(many))
   await adminPage.screenshot({ path: join(OUT, 'give-creations-light.png') })
   await sheet.getByRole('button', { name: `Give ${many} ${rarity.name} creations` }).click()
-  await sheet.getByText(`${player} got ${many} ${rarity.name} creations.`).waitFor()
+  await adminPage.getByRole('dialog', { name: `${player} got ${many} ${rarity.name} creations` }).waitFor()
   const notice = noticeOn(page)
   await notice.getByText(`${many} ${rarity.name} creations`).waitFor({ timeout: 10_000 })
   const all = await notice.innerText()
@@ -108,8 +113,11 @@ try {
   await page.getByText('You can pull again when you have fewer than').waitFor()
   check(
     'past the limit the player cannot pull, but can create',
-    (await page.getByRole('button', { name: 'Pull once for free' }).isDisabled()) &&
-      (await page.getByRole('button', { name: `Create a new ${rarity.name} item` }).isEnabled()),
+    (await pullForFree.isDisabled()) &&
+      (await page
+        .getByRole('region', { name: 'Waiting creations' })
+        .getByText('Make your own item')
+        .isVisible()),
   )
   check('the notice fits a phone', await fits(page))
   await page.screenshot({ path: join(OUT, 'phone-gacha-dark.png'), fullPage: true })
@@ -137,7 +145,7 @@ try {
   await phone.request.put(`${BASE}/api/users/me/meta-game`, { data: { metaGameOptIn: false } })
   await adminPage.goto(`${BASE}/admin/players`)
   await adminPage.getByRole('button', { name: player }).click()
-  await adminPage.getByRole('button', { name: 'Create a reset code' }).waitFor()
+  await adminPage.getByRole('button', { name: 'Create a password reset code' }).waitFor()
   check(
     'with the meta-game off there is no way to give anything',
     (await adminPage.getByRole('button', { name: /^Give / }).count()) === 0,

@@ -3,6 +3,7 @@ import { AdminRoute, AuthGate } from './auth/AuthGate'
 import { BoardPage } from './board/BoardPage'
 import { AppShell } from './components/AppShell'
 import { DinnerPage } from './dinner/DinnerPage'
+import { AccountPage } from './pages/AccountPage'
 import { AchievementsPage } from './pages/AchievementsPage'
 import { AdminAchievementsPage } from './pages/AdminAchievementsPage'
 import { AdminActivitiesPage } from './pages/AdminActivitiesPage'
@@ -12,6 +13,7 @@ import { AdminRarityItemsPage } from './pages/AdminRarityItemsPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminBrandingPage } from './pages/AdminBrandingPage'
 import { AdminPlayersPage } from './pages/AdminPlayersPage'
+import { CreateItemPage } from './pages/CreateItemPage'
 import { GachaPage } from './pages/GachaPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { JoinPage } from './pages/JoinPage'
@@ -33,8 +35,10 @@ export function App() {
           <Route path="/" element={<BoardPage />} />
           <Route path="/dinner" element={<DinnerPage />} />
           <Route path="/achievements" element={<AchievementsPage />} />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/join" element={<JoinPage />} />
           <Route path="/gacha" element={<GachaPage />} />
+          <Route path="/gacha/create/:rarityId" element={<CreateItemPage />} />
           <Route
             path="/admin/activities"
             element={
@@ -84,7 +88,7 @@ export function App() {
             }
           />
           <Route
-            path="/admin/settings"
+            path="/admin/settings/:tab?"
             element={
               <AdminRoute>
                 <AdminSettingsPage />

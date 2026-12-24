@@ -7,7 +7,19 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, openAdminPage, RUN } from './lib.mjs'
+import {
+  accountLine,
+  adminCredentials,
+  BASE,
+  check,
+  finish,
+  logIn,
+  logOut,
+  openAccount,
+  openAdminPage,
+  outDir,
+  RUN,
+} from './lib.mjs'
 
 const OUT = outDir('passwords')
 const USERNAME = `p${RUN}`
@@ -35,10 +47,10 @@ try {
   await page.getByRole('region', { name: 'Your status' }).waitFor()
 
   // 1. Changing it.
-  await page.getByRole('button', { name: 'Account' }).click()
-  await page.getByRole('menuitem', { name: 'Change my password' }).click()
+  await openAccount(page)
+  await accountLine(page, 'Change my password').click()
   const sheet = page.getByRole('dialog', { name: 'Change my password' })
-  const submit = sheet.getByRole('button', { name: 'Change my password' })
+  const submit = sheet.getByRole('button', { name: 'Change it' })
   await sheet.getByLabel('Current password').fill('not-my-password')
   await sheet.getByLabel('New password', { exact: true }).fill(SECOND)
   await sheet.getByLabel('New password again').fill('second-passwort')
@@ -60,28 +72,25 @@ try {
     (await loginStatus(FIRST)) === 401 && (await loginStatus(SECOND)) === 200,
     `${await loginStatus(FIRST)}, ${await loginStatus(SECOND)}`,
   )
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click()
-  await page.getByRole('button', { name: 'Account' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   check(
     'a player is not offered the Players page',
-    (await page.getByRole('menuitem', { name: 'Players' }).count()) === 0,
+    (await page.getByRole('link', { name: 'Players' }).count()) === 0,
     'offered',
   )
-  await page.getByRole('menuitem', { name: 'Log out' }).click()
+  await logOut(page)
 
   // 2. The admin creates a code.
   const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   const adminPage = await desktop.newPage()
   const admin = adminCredentials()
   await logIn(adminPage, admin.username, admin.password)
-  await adminPage.getByRole('button', { name: 'Account' }).click()
-  await adminPage.getByRole('menuitem', { name: 'Log out' }).waitFor()
+  await openAccount(adminPage)
   check(
     'the admin is not offered to change their password',
-    (await adminPage.getByRole('menuitem', { name: 'Change my password' }).count()) === 0,
+    (await accountLine(adminPage, 'Change my password').count()) === 0,
     'offered',
   )
-  await adminPage.keyboard.press('Escape')
   await openAdminPage(adminPage, 'Players')
   await adminPage.getByLabel('Find a player').fill(admin.username)
   await adminPage
@@ -95,7 +104,7 @@ try {
   await adminSheet.getByText('.env').waitFor()
   check(
     'the admin’s own sheet offers no reset code',
-    (await adminSheet.getByRole('button', { name: 'Create a reset code' }).count()) === 0,
+    (await adminSheet.getByRole('button', { name: 'Create a password reset code' }).count()) === 0,
     await adminSheet.innerText(),
   )
   await adminPage.screenshot({ path: join(OUT, 'desktop-admin.png') })
@@ -113,7 +122,7 @@ try {
   check('the admin finds the player by name', (await rows.count()) === 1, await rows.count())
   await adminPage.screenshot({ path: join(OUT, 'desktop-players.png') })
   await rows.getByRole('button').click()
-  await adminPage.getByRole('button', { name: 'Create a reset code' }).click()
+  await adminPage.getByRole('button', { name: 'Create a password reset code' }).click()
   const codeSheet = adminPage.getByRole('dialog', { name: `Reset code for ${USERNAME}` })
   await codeSheet.waitFor()
   const code = (await codeSheet.innerText()).match(/[A-Z2-9]{4}-[A-Z2-9]{4}/)?.[0] ?? ''
@@ -157,8 +166,7 @@ try {
     (await loginStatus(SECOND)) === 401 && (await loginStatus(THIRD)) === 200,
     `${await loginStatus(SECOND)}, ${await loginStatus(THIRD)}`,
   )
-  await page.getByRole('button', { name: 'Account' }).click()
-  await page.getByRole('menuitem', { name: 'Log out' }).click()
+  await logOut(page)
   await useCode(code, 'fourth-password')
   await page.getByRole('button', { name: 'Save and log in' }).click()
   const used = await page.getByRole('alert').innerText()

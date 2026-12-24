@@ -66,25 +66,29 @@ try {
   const ann = await register('ann', phone)
   const bob = await register('bob', { viewport: { width: 1280, height: 900 } })
   const { page } = ann
+  const grip = (onPage, letter) =>
+    onPage.getByTestId(`grip-${activities.find((activity) => activity.name.endsWith(`-${letter}`)).id}`)
   const sheet = page.getByRole('dialog', { name: 'Your order' })
   const openSheet = async () => {
     await page.getByRole('button', { name: 'Change the order' }).click()
     await sheet.waitFor()
   }
-  const move = (letter, direction) =>
-    sheet.getByRole('button', { name: `Move order-${RUN}-${letter} ${direction}` }).click()
+  /** Without dragging: the arrow keys on a grip. */
+  const move = (letter, key) => grip(page, letter).press(key)
 
   check('without a choice, the board is sorted by name', await waitForCards(page, 'abc'), await cards(page))
 
   await openSheet()
   const rows = sheet.getByRole('listitem')
+  const namesBefore = await rows.allInnerTexts()
+  await rows.first().getByRole('button').press('ArrowUp')
+  await rows.last().getByRole('button').press('ArrowDown')
   check(
     'the first activity cannot go up, the last cannot go down',
-    (await rows.first().getByRole('button', { name: /up$/ }).isDisabled()) &&
-      (await rows.last().getByRole('button', { name: /down$/ }).isDisabled()),
-    'enabled',
+    (await rows.allInnerTexts()).join() === namesBefore.join(),
+    (await rows.allInnerTexts()).join(),
   )
-  await move('c', 'up')
+  await move('c', 'ArrowUp')
   await page.screenshot({ path: join(OUT, 'phone-sheet-dark.png') })
   await page.keyboard.press('Escape')
   await sheet.waitFor({ state: 'hidden' })
@@ -92,16 +96,14 @@ try {
   check('closing without saving changes nothing', (await cards(page)) === 'abc', await cards(page))
 
   await openSheet()
-  await move('c', 'up')
-  await move('c', 'up')
+  await move('c', 'ArrowUp')
+  await move('c', 'ArrowUp')
   await sheet.getByRole('button', { name: 'Save my order' }).click()
   await sheet.waitFor({ state: 'hidden' })
   check('saving shows the new order at once', (await cards(page)) === 'cab', await cards(page))
   await page.screenshot({ path: join(OUT, 'phone-board-dark.png') })
 
   // Dragging by the grip: with a finger on the phone, with the mouse on the desktop below.
-  const grip = (onPage, letter) =>
-    onPage.getByTestId(`grip-${activities.find((activity) => activity.name.endsWith(`-${letter}`)).id}`)
   const centre = async (locator) => {
     const box = await locator.boundingBox()
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 }

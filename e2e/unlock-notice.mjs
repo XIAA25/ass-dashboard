@@ -59,7 +59,7 @@ try {
   // 1. It appears by itself, on the page that is open.
   const page = await phone.newPage()
   await page.goto(`${BASE}/achievements`)
-  await page.getByText(`You have 0 ${currencyName}.`).waitFor()
+  await page.getByText(`0 ${currencyName}`, { exact: true }).waitFor()
   check('without a new unlock there is no notice', (await noticeOn(page).count()) === 0)
   await give('Champion', 500, playerId)
   const notice = noticeOn(page)
@@ -67,12 +67,10 @@ try {
   const one = await notice.innerText()
   check(
     'an unlock is announced by itself, with what it paid',
-    ['You unlocked an achievement', `Champion ${RUN}`, `+500 ${currencyName}`].every((part) =>
-      one.includes(part),
-    ),
+    [`You unlocked Champion ${RUN}`, `+500 ${currencyName}`].every((part) => one.includes(part)),
     one,
   )
-  await page.getByText(`You have 500 ${currencyName}.`).waitFor({ timeout: 5000 })
+  await page.getByText(`500 ${currencyName}`, { exact: true }).waitFor({ timeout: 5000 })
   check('the balance on the page follows', true)
 
   // 2. More than three.
@@ -98,7 +96,7 @@ try {
   await notice.waitFor()
   await page.screenshot({ path: join(OUT, 'phone-board-dark.png') })
   await notice.getByRole('link', { name: 'And 2 more: see your achievements' }).click()
-  await page.getByRole('list', { name: 'Your achievements' }).waitFor()
+  await page.getByRole('list', { name: 'Permanent' }).waitFor()
   check('its link opens the achievements, and it stays', await notice.isVisible())
 
   // 3. Off and on again.
@@ -121,7 +119,7 @@ try {
   await noticeOn(other).waitFor({ state: 'detached', timeout: 10_000 })
   check('closing it on the phone closes it on the laptop', true)
   await page.reload()
-  await page.getByRole('list', { name: 'Your achievements' }).waitFor()
+  await page.getByRole('list', { name: 'Permanent' }).waitFor()
   await page.waitForLoadState('networkidle')
   check('it stays closed after a reload', (await notice.count()) === 0)
 
@@ -131,7 +129,7 @@ try {
   const next = await notice.innerText()
   check(
     'the next unlock is announced alone',
-    next.includes('You unlocked an achievement') && next.includes('Sixth'),
+    next.includes(`You unlocked Sixth ${RUN}`) && !next.includes('Fifth'),
     next,
   )
 } catch (error) {

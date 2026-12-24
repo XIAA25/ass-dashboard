@@ -80,13 +80,19 @@ try {
   // 1. Two creations wait.
   const page = await authorContext.newPage()
   await page.goto(`${BASE}/gacha`)
-  await page.getByLabel('Or a number of times').fill('2')
-  await page.getByRole('button', { name: /^Pull 2 for / }).click()
+  await page.getByLabel('Number of pulls').fill('2')
+  await page.getByRole('button', { name: /^Pull for 200 / }).click()
   await page.getByRole('button', { name: 'Skip all' }).click()
-  await page.getByRole('button', { name: 'Done' }).click()
-  const create = page.getByRole('button', { name: `Create a new ${rarest.name} item` })
+  await page.getByRole('dialog', { name: 'You pulled 2' }).getByRole('button', { name: 'Close' }).click()
+  const waiting = page.getByRole('region', { name: 'Waiting creations' })
+  const create = waiting.getByRole('link', { name: 'Make your own item' })
+  check(
+    'the waiting creations are a sentence with their rarity',
+    (await waiting.innerText()).replace(/\s+/g, ' ').startsWith(`You found 2 ${rarest.name} creations.`),
+    await waiting.innerText(),
+  )
   await create.click()
-  const form = page.getByRole('dialog', { name: 'Create an item' })
+  const form = page.getByRole('form', { name: 'Create an item' })
 
   // 2. A name that exists is told while typing, without saying anything about that item.
   await form.getByLabel('Name').fill(`  ${existing.toUpperCase()} `)
@@ -97,7 +103,7 @@ try {
     mimeType: 'image/png',
     buffer: picture,
   })
-  await form.getByRole('img', { name: "The item's image" }).waitFor()
+  await form.getByRole('img', { name: 'Your picture' }).waitFor()
   const add = form.getByRole('button', { name: 'Add it to the gacha' })
   check(
     'a name in use is told while typing, and cannot be saved',
@@ -105,13 +111,12 @@ try {
     await form.innerText(),
   )
 
-  // 3. Closing keeps the creation.
-  await page.keyboard.press('Escape')
-  await form.waitFor({ state: 'hidden' })
-  const waiting = page.getByRole('list', { name: 'Waiting creations' })
+  // 3. Leaving keeps the creation.
+  await page.getByRole('main').getByRole('link', { name: 'Gacha', exact: true }).click()
+  await waiting.waitFor()
   check(
-    'closing the form keeps the creation',
-    /\n2\n/.test(await waiting.innerText()),
+    'leaving the page keeps the creation',
+    /^You found 2 /.test(await waiting.innerText()),
     await waiting.innerText(),
   )
 
@@ -126,16 +131,20 @@ try {
     mimeType: 'image/png',
     buffer: picture,
   })
-  await form.getByRole('img', { name: "The item's image" }).waitFor()
+  await form.getByRole('img', { name: 'Your picture' }).waitFor()
   check(
-    'the preview shows the name and the rarity',
-    (await form.getByRole('region', { name: 'Preview' }).innerText()).includes(mine) &&
-      (await form.getByRole('region', { name: 'Preview' }).innerText()).includes(rarest.name),
+    'the item is shown as it will be: its name where it is typed, and its rarity',
+    (await form.getByLabel('Name').inputValue()) === mine &&
+      (await form.getByText(rarest.name, { exact: true }).isVisible()),
   )
   await page.screenshot({ path: join(OUT, 'form-light.png') })
   await add.click()
   await page.getByText(`${mine} is in the gacha now, and in your items.`).waitFor()
-  check('creating uses one creation', /\n1\n/.test(await waiting.innerText()), await waiting.innerText())
+  check(
+    'creating uses one creation',
+    /^You found a /.test(await waiting.innerText()),
+    await waiting.innerText(),
+  )
   await page.screenshot({ path: join(OUT, 'created-light.png') })
 
   // 5. The author owns it.
@@ -150,7 +159,7 @@ try {
   await register(finderContext, finder, 100)
   const phone = await finderContext.newPage()
   await phone.goto(`${BASE}/gacha`)
-  await phone.getByRole('button', { name: /^Pull once for / }).click()
+  await phone.getByRole('button', { name: /^Pull for / }).click()
   const result = phone.getByRole('dialog', { name: 'Your pulls' })
   await result.getByRole('status').waitFor()
   check(
@@ -163,13 +172,13 @@ try {
   // 7. The admin sees the author; an item the admin added has none.
   await adminPage.goto(`${BASE}/admin/items/${rarest.id}`)
   await adminPage.getByRole('button', { name: mine }).click()
-  const edit = adminPage.getByRole('dialog', { name: `Edit ${mine}` })
+  const edit = adminPage.getByRole('dialog', { name: mine })
   check('the admin sees who made it', (await edit.innerText()).includes(`Created by ${author}`))
   await adminPage.goto(`${BASE}/admin/items/${original[0].id}`)
   await adminPage.getByRole('button', { name: existing }).click()
   check(
     'an item the admin added has no author',
-    !(await adminPage.getByRole('dialog', { name: `Edit ${existing}` }).innerText()).includes('Created by'),
+    !(await adminPage.getByRole('dialog', { name: existing }).innerText()).includes('Created by'),
   )
 
   // 8. The form on a phone.
@@ -179,8 +188,8 @@ try {
     }),
   )
   await phone.goto(`${BASE}/gacha`)
-  await phone.getByRole('button', { name: `Create a new ${rarest.name} item` }).click()
-  await phone.getByRole('dialog', { name: 'Create an item' }).waitFor()
+  await phone.getByRole('link', { name: 'Make your own item' }).click()
+  await phone.getByRole('form', { name: 'Create an item' }).waitFor()
   check(
     'the form fits a phone',
     await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),

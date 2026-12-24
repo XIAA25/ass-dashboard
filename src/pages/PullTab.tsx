@@ -1,39 +1,30 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { counted } from '../achievements/words'
 import { achievementKeys } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
 import { gachaKeys, pull } from '../api/gacha'
-import type { PlayerGacha, PullOutcome } from '../api/types'
-import { Button, Card, ErrorMessage, NumberField, RarityLabel } from '../components/ui'
+import type { PlayerGacha, PullOutcome, RarityProgress } from '../api/types'
+import { BigNumber, Button, ChoiceRow, ErrorMessage, Popup, RarityLabel } from '../components/ui'
 import { affordablePulls, costOf, PULLS_MAX } from '../gacha/pulls'
-import { CreateItemSheet } from './CreateItemSheet'
-import { PullSheet } from './PullSheet'
+import { PullReveal } from './PullReveal'
 
 const WHOLE_NUMBER = /^\d+$/
 
-/** Pulling: once, a number of times, or as often as the player can afford. */
+/** Pulling is one thing on one screen (DESIGN.md, Pull): how many, and the button that says the price. */
 export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyName: string }) {
   const queryClient = useQueryClient()
-  const [typedCount, setTypedCount] = useState('10')
+  const affordable = affordablePulls(gacha)
+  const [typedCount, setTypedCount] = useState(() => String(Math.max(1, Math.min(10, affordable))))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const [creatingRarityId, setCreatingRarityId] = useState<number | null>(null)
-  const [createdName, setCreatedName] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<PullOutcome | null>(null)
 
-  const { freePulls, bonusPercent, pullPrice, maxWaitingCreations, rarities } = gacha
-  const affordable = affordablePulls(gacha)
-  const creatingRarity = rarities.find((rarity) => rarity.id === creatingRarityId)
-  const waiting = rarities.reduce((sum, rarity) => sum + rarity.waitingCreations, 0)
-  const bankFull = waiting >= maxWaitingCreations
+  const waiting = gacha.rarities.reduce((sum, rarity) => sum + rarity.waitingCreations, 0)
+  const bankFull = waiting >= gacha.maxWaitingCreations
   const count = WHOLE_NUMBER.test(typedCount) ? Number(typedCount) : 0
-  const money = (amount: number) => `${amount.toLocaleString()} ${currencyName}`
-  // "for 700 coins", or "for free" when free pulls cover them all.
-  const forPrice = (pulls: number) => {
-    const cost = costOf(pulls, gacha)
-    return cost === 0 ? 'for free' : `for ${money(cost)}`
-  }
+  const cost = costOf(count, gacha)
   const possible = (pulls: number) => !busy && !bankFull && pulls >= 1 && pulls <= affordable
 
   async function handlePull(pulls: number) {
@@ -60,123 +51,168 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
   }
 
   return (
-    <>
-      <Card className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Pull</h2>
-          <p className="text-[13px] text-fg-muted">
-            A pull costs {money(pullPrice)}. It gives an item, or a creation: the right to add an item of your
-            own.
-          </p>
-          {freePulls > 0 && (
-            <p className="text-[13px] font-medium text-secondary-ink">
-              You have {counted(freePulls, 'free pull', 'free pulls')}.{' '}
-              {freePulls === 1 ? 'It is' : 'They are'} used first.
-            </p>
-          )}
-          {bonusPercent > 0 && (
-            <p className="text-[13px] font-medium text-secondary-ink">
-              Your duplicates pay {bonusPercent.toLocaleString()}% more, thanks to your prestiges.
-            </p>
-          )}
-        </div>
-        {bankFull ? (
-          <p className="rounded-xl bg-warning-soft px-3 py-2.5 text-[13px] text-fg">
-            You have {waiting} creations waiting. You can pull again when you have fewer than{' '}
-            {maxWaitingCreations}.
-          </p>
-        ) : (
-          affordable === 0 && (
-            <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-[13px] text-fg-muted">
-              You can&apos;t afford a pull yet. Playing earns you {currencyName}.
-            </p>
-          )
-        )}
-        <Button size="lg" disabled={!possible(1)} onClick={() => void handlePull(1)}>
-          Pull once {forPrice(1)}
-        </Button>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <NumberField
-            id="pull-count"
-            label="Or a number of times"
-            unit={count === 1 ? 'pull' : 'pulls'}
-            hint={`1 to ${PULLS_MAX.toLocaleString()} at once.`}
-            min={1}
-            max={PULLS_MAX}
-            value={typedCount}
-            onChange={(event) => setTypedCount(event.target.value)}
-          />
-          {!bankFull && count > affordable && count <= PULLS_MAX && affordable > 0 && (
-            <p className="text-[13px] text-danger-ink">
-              That costs {money(costOf(count, gacha))}. You can afford {affordable.toLocaleString()}.
-            </p>
-          )}
-          <Button type="submit" variant="secondary" disabled={!possible(count)}>
-            {count >= 1 && count <= PULLS_MAX ? `Pull ${count.toLocaleString()} ${forPrice(count)}` : 'Pull'}
-          </Button>
-        </form>
-        <Button
-          variant="secondary"
-          disabled={!possible(affordable)}
-          onClick={() => void handlePull(affordable)}
-        >
-          {affordable === 0
-            ? 'Pull as many as I can'
-            : `Pull as many as I can: ${affordable.toLocaleString()} ${forPrice(affordable)}`}
-        </Button>
-        {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-      </Card>
-
-      <Card className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Waiting creations</h2>
-          <p className="text-[13px] text-fg-muted">
-            {waiting} waiting. With {maxWaitingCreations} or more you can&apos;t pull. Each one lets you add
-            an item of your own.
-          </p>
-        </div>
-        {waiting > 0 && (
-          <ul aria-label="Waiting creations" className="flex flex-col divide-y divide-border">
-            {rarities
-              .filter((rarity) => rarity.waitingCreations > 0)
-              .reverse()
-              .map((rarity) => (
-                <li key={rarity.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <RarityLabel rarity={rarity} />
-                  <span className="flex-1 text-[15px] font-semibold">{rarity.waitingCreations}</span>
-                  <Button
-                    variant="secondary"
-                    aria-label={`Create a new ${rarity.name} item`}
-                    onClick={() => {
-                      setCreatedName(null)
-                      setCreatingRarityId(rarity.id)
-                    }}
-                  >
-                    Create an item
-                  </Button>
-                </li>
-              ))}
-          </ul>
-        )}
-        {createdName !== null && (
-          <p role="status" className="text-[13px] font-medium text-fg-muted">
-            {createdName} is in the gacha now, and in your items.
-          </p>
-        )}
-      </Card>
-      {creatingRarity && (
-        <CreateItemSheet
-          rarity={creatingRarity}
-          onCreated={(name) => {
-            setCreatingRarityId(null)
-            setCreatedName(name)
-          }}
-          onClose={() => setCreatingRarityId(null)}
+    <div className="flex flex-col items-center pt-10 text-center sm:pt-[72px]">
+      <form onSubmit={handleSubmit} noValidate className="flex max-w-full flex-col items-center">
+        <BigNumber
+          label="Number of pulls"
+          value={typedCount}
+          max={PULLS_MAX}
+          onChange={setTypedCount}
+          steps={{ less: 'One pull less', more: 'One pull more' }}
         />
+        <div className="mt-[30px]">
+          <Button type="submit" disabled={!possible(count)}>
+            {count < 1
+              ? 'Pull'
+              : cost === 0
+                ? 'Pull for free'
+                : `Pull for ${cost.toLocaleString()} ${currencyName}`}
+          </Button>
+        </div>
+      </form>
+      <div className="mt-2">
+        <Button variant="text" disabled={!possible(affordable)} onClick={() => void handlePull(affordable)}>
+          {affordable === PULLS_MAX
+            ? `or the most at once, ${counted(affordable, 'pull', 'pulls')}`
+            : affordable > 0
+              ? `or use everything, ${counted(affordable, 'pull', 'pulls')}`
+              : 'or use everything'}
+        </Button>
+      </div>
+      <PullHint
+        gacha={gacha}
+        currencyName={currencyName}
+        count={count}
+        affordable={affordable}
+        waiting={waiting}
+        bankFull={bankFull}
+      />
+      {error !== null && (
+        <div className="mt-4">
+          <ErrorMessage>{toUserMessage(error)}</ErrorMessage>
+        </div>
       )}
+      <WaitingCreations rarities={gacha.rarities} waiting={waiting} />
       {outcome && (
-        <PullSheet outcome={outcome} currencyName={currencyName} onClose={() => setOutcome(null)} />
+        <PullReveal outcome={outcome} currencyName={currencyName} onClose={() => setOutcome(null)} />
       )}
-    </>
+    </div>
+  )
+}
+
+/** The one quiet line under the buttons: why they are disabled, or else what helps the player here. */
+function PullHint({
+  gacha: { freePulls, bonusPercent, maxWaitingCreations },
+  currencyName,
+  count,
+  affordable,
+  waiting,
+  bankFull,
+}: {
+  gacha: PlayerGacha
+  currencyName: string
+  count: number
+  affordable: number
+  waiting: number
+  bankFull: boolean
+}) {
+  const style = 'mt-2 max-w-md text-[13px] leading-normal text-balance'
+  if (bankFull) {
+    return (
+      <p role="status" className={`${style} text-danger-ink`}>
+        You have {waiting} creations waiting. You can pull again when you have fewer than{' '}
+        {maxWaitingCreations}.
+      </p>
+    )
+  }
+  let text = ''
+  if (count > PULLS_MAX) text = `At most ${PULLS_MAX.toLocaleString()} pulls at once.`
+  else if (affordable === 0) text = `You can’t afford a pull yet. Playing earns you ${currencyName}.`
+  else if (count > affordable) text = `You can afford ${counted(affordable, 'pull', 'pulls')}.`
+  else {
+    const helps = []
+    if (freePulls > 0) {
+      helps.push(`You have ${counted(freePulls, 'free pull', 'free pulls')}, used first.`)
+    }
+    if (bonusPercent > 0) {
+      helps.push(`Your duplicates pay ${bonusPercent.toLocaleString()}% more, thanks to your prestiges.`)
+    }
+    text = helps.join(' ')
+  }
+  // Always there, so nothing below it moves while typing a number.
+  return (
+    <p role="status" className={`${style} min-h-5 text-fg-subtle`}>
+      {text}
+    </p>
+  )
+}
+
+/** The creations the player may still use, as a sentence (DESIGN.md, Pull). */
+function WaitingCreations({ rarities, waiting }: { rarities: RarityProgress[]; waiting: number }) {
+  const created: unknown = useLocation().state?.created
+  const navigate = useNavigate()
+  const [choosing, setChoosing] = useState(false)
+  // The rarest first.
+  const withCreations = rarities.filter((rarity) => rarity.waitingCreations > 0).reverse()
+  const [first] = withCreations
+  const link =
+    'inline-flex h-11 items-center rounded-md text-[15px] text-fg underline underline-offset-4 decoration-1'
+
+  return (
+    <div className="mt-12 text-[15px] text-fg-muted sm:mt-[72px]">
+      {typeof created === 'string' && (
+        <p role="status" className="mb-3">
+          {created} is in the gacha now, and in your items.
+        </p>
+      )}
+      {first && (
+        <section aria-label="Waiting creations">
+          <p className="leading-8">
+            {withCreations.length > 1 ? (
+              <>
+                You found {waiting} creations:{' '}
+                {withCreations.map((rarity, index) => (
+                  <span key={rarity.id} className="whitespace-nowrap">
+                    {rarity.waitingCreations} <RarityLabel rarity={rarity} />
+                    {index < withCreations.length - 1 ? ', ' : '.'}
+                  </span>
+                ))}
+              </>
+            ) : (
+              <>
+                You found {waiting === 1 ? 'a' : waiting} <RarityLabel rarity={first} />{' '}
+                {waiting === 1 ? 'creation' : 'creations'}.
+              </>
+            )}
+          </p>
+          {withCreations.length > 1 ? (
+            <button type="button" onClick={() => setChoosing(true)} className={link}>
+              Make your own item
+            </button>
+          ) : (
+            <Link to={`/gacha/create/${first.id}`} className={link}>
+              Make your own item
+            </Link>
+          )}
+        </section>
+      )}
+      {choosing && (
+        <Popup title="Which one first?" onClose={() => setChoosing(false)}>
+          <ul className="mt-3">
+            {withCreations.map((rarity) => (
+              <li key={rarity.id}>
+                <ChoiceRow
+                  further
+                  value={`${rarity.waitingCreations} waiting`}
+                  onSelect={() => navigate(`/gacha/create/${rarity.id}`)}
+                >
+                  <RarityLabel rarity={rarity} />
+                </ChoiceRow>
+              </li>
+            ))}
+          </ul>
+        </Popup>
+      )}
+    </div>
   )
 }

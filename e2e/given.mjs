@@ -60,7 +60,7 @@ try {
   const desktop = await playerContext.newPage()
   await desktop.goto(`${BASE}/achievements`)
   const line = desktop
-    .getByRole('list', { name: 'Your achievements' })
+    .getByRole('list', { name: 'Permanent' })
     .getByRole('listitem')
     .filter({ hasText: champion })
   await line.waitFor()

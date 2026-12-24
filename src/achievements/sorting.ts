@@ -3,9 +3,9 @@ import type { AchievementProgress, LevelProgress } from '../api/types'
 export type AchievementSort = 'closest' | 'recent' | 'reward' | 'name'
 
 export const SORT_WORDS: Record<AchievementSort, string> = {
-  closest: 'Closest to unlocking',
+  closest: 'Closest first',
   recent: 'Recently unlocked',
-  reward: 'Biggest next reward',
+  reward: 'Biggest reward',
   name: 'Name',
 }
 
