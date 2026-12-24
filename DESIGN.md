@@ -267,7 +267,8 @@ meta-game off, there are no tabs: one line says so, with one button that opens t
 Above the list, a **Prestige** card, once there is a repeatable achievement or the player ever prestiged:
 how often they did, the achievements of this run with a `ProgressBar` to the threshold, what a prestige pays, and one
 primary button, disabled until it is possible. It asks first, in a sheet that says what starts over and what stays: a
-prestige can't be undone. In Settings, its card says how many repeatable achievements a run offers, and warns
+prestige can't be undone. It also says, in `secondary-ink`, how much more duplicates pay afterwards, unless that no longer
+grows. In Settings, its card says how many repeatable achievements a run offers, and warns
 (`warning-soft`) when that is below the threshold, because nobody can prestige then.
 
 One the admin gives shows no progress: only its reward, and "Unlocked" once the player has it.

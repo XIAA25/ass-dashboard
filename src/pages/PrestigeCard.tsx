@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { achievementKeys, prestige } from '../api/achievements'
 import { toUserMessage } from '../api/errors'
+import { useMyGacha } from '../api/gacha'
 import type { PrestigeProgress } from '../api/types'
 import { Button, Card, ErrorMessage, ProgressBar, Sheet } from '../components/ui'
 
@@ -19,6 +20,8 @@ export function PrestigeCard({
   const [error, setError] = useState<unknown>(null)
   const { timesPrestiged, unlocksThisRun, threshold } = progress
   const possible = unlocksThisRun >= threshold
+  // Fetched as soon as the button works, so the sheet opens with the bonus.
+  const { data: gacha } = useMyGacha(possible)
   const reward = `${progress.reward.toLocaleString()} ${currencyName}`
   const words = possible
     ? `${unlocksThisRun} unlocked this run: you can prestige`
@@ -84,6 +87,12 @@ export function PrestigeCard({
               The achievements marked “this run” start over at zero. You can unlock them, and get paid for
               them, again.
             </p>
+            {gacha && gacha.nextBonusPercent > gacha.bonusPercent && (
+              <p className="font-medium text-secondary-ink">
+                From then on, your duplicates in the gacha pay {gacha.nextBonusPercent.toLocaleString()}% more
+                {gacha.bonusPercent > 0 && ` instead of ${gacha.bonusPercent.toLocaleString()}%`}.
+              </p>
+            )}
             <p>Your permanent achievements and your {currencyName} stay. This can’t be undone.</p>
           </div>
         </Sheet>

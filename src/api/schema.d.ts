@@ -1917,6 +1917,8 @@ export interface components {
             /** Format: int32 */
             bonusPercent?: number;
             /** Format: int32 */
+            nextBonusPercent?: number;
+            /** Format: int32 */
             pullPrice?: number;
             /** Format: int32 */
             maxWaitingCreations?: number;

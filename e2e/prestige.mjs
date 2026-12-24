@@ -29,6 +29,8 @@ let startedSession = false
 let settingsBefore = null
 let raritiesBefore = null
 let itemId = null
+let gachaSettingsBefore = null
+const GACHA_SETTINGS = `${BASE}/api/admin/settings/gacha`
 const RARITIES = `${BASE}/api/admin/gacha/rarities`
 
 async function saveRarities(rarities) {
@@ -204,6 +206,12 @@ try {
   await button.click()
   const confirm = playerPage.getByRole('dialog', { name: 'Prestige now?' })
   await confirm.waitFor()
+  await playerPage.waitForLoadState('networkidle')
+  check(
+    'the confirmation says what duplicates pay from then on',
+    (await confirm.innerText()).includes('your duplicates in the gacha pay 1% more.'),
+    await confirm.innerText(),
+  )
   await playerPage.screenshot({ path: join(OUT, 'phone-confirm-dark.png') })
   await confirm.getByRole('button', { name: 'Not yet' }).click()
   await confirm.waitFor({ state: 'hidden' })
@@ -277,7 +285,30 @@ try {
   check('the balance shows its decimals', /You have [\d,]+\.05 /.test(wallet), wallet)
   await playerPage.screenshot({ path: join(OUT, 'phone-gacha-bonus-light.png') })
 
-  // 7. Fixed once somebody has it.
+  // 7. The next confirmation, and one after which the bonus no longer grows.
+  await adminApi.put(SETTINGS, { data: { prestigeThreshold: 1, prestigeReward: 500 } })
+  gachaSettingsBefore = await (await adminApi.get(GACHA_SETTINGS)).json()
+  const nextConfirmation = async () => {
+    await playerPage.goto(`${BASE}/achievements`)
+    await button.click()
+    await playerPage.waitForLoadState('networkidle')
+    return confirm.innerText()
+  }
+  const second = await nextConfirmation()
+  check(
+    'the next confirmation compares with the bonus they have',
+    second.includes('your duplicates in the gacha pay 2% more instead of 1%.'),
+    second,
+  )
+  await playerPage.screenshot({ path: join(OUT, 'phone-confirm-second-light.png') })
+  const capped = await adminApi.put(GACHA_SETTINGS, {
+    data: { ...gachaSettingsBefore, maxBonusPrestiges: 1 },
+  })
+  if (!capped.ok()) throw new Error(`saving the gacha settings: ${capped.status()} ${await capped.text()}`)
+  const last = await nextConfirmation()
+  check('it promises nothing when the bonus no longer grows', !last.includes('duplicates'), last)
+
+  // 8. Fixed once somebody has it.
   await page.goto(`${BASE}/admin/achievements`)
   await line.getByRole('button').click()
   const edit = page.getByRole('dialog', { name: `Edit ${regular}` })
@@ -298,6 +329,7 @@ try {
   if (startedSession) await adminApi.post(`${BASE}/api/admin/sessions/end`)
   if (itemId) await adminApi.delete(`${BASE}/api/admin/gacha/items/${itemId}`)
   if (raritiesBefore) await saveRarities(raritiesBefore)
+  if (gachaSettingsBefore) await adminApi.put(GACHA_SETTINGS, { data: gachaSettingsBefore })
   if (settingsBefore) await adminApi.put(SETTINGS, { data: settingsBefore })
   for (const name of [regular, reborn]) {
     const rule = await stored(name).catch(() => undefined)
