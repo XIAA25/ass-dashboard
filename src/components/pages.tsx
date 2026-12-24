@@ -35,3 +35,6 @@ export const ADMIN_PAGES: NavPage[] = [
   { path: '/admin/settings', label: 'Settings', icon: SettingsIcon },
   { path: '/admin/branding', label: 'Branding', icon: BrandingIcon },
 ]
+
+/** Where people leave feedback: a new issue in the stack repository. It needs a GitHub account, and is public. */
+export const FEEDBACK_URL = 'https://github.com/XIAA25/arcade-scheduling-system/issues/new'

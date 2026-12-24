@@ -111,7 +111,8 @@ make the difference. It is bundled with the app (`@fontsource`): an arcade's net
 - Shadows only lift what floats: large and faint (`0 24px 64px` at 14% black for a popup). Behind a popup, the page is
   dimmed with 24% black in light, 60% in dark.
 - A tint (`warning-soft`, `danger-soft`) is for a message someone must not miss. Not for decoration.
-- Icons are strokes of 1.5 px in the text's colour.
+- Icons are strokes of 1.5 px in the text's colour. The one exception is GitHub's mark, which is a logo. A link that leaves
+  the app opens a new tab and ends in an arrow pointing up and out where a row has an arrow.
 
 ## Components
 
@@ -160,7 +161,8 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
 - **From `lg`: a sidebar**, 208 px, with a thin line at its right: the arcade's logo and name, then Board, Dinner,
   Achievements and Gacha, each with an icon. For an admin, "Admin" follows with Activities, Achievements, Items, Players,
-  Settings and Branding, always visible. The player's name at the bottom leads to Account. The current page is in `fg` and
+  Settings and Branding, always visible. At the bottom: "Give feedback" with GitHub's mark, which opens a new issue
+  in a new tab, and the player's name, which leads to Account. The current page is in `fg` and
   500, the rest in `fg-subtle`. No background.
 - **Below `lg`: a bar at the bottom**, 64 px plus the phone's safe area: Board, Dinner, Achievements, Gacha, Account, an icon with an
   11 px word (the one text below 12 px). There is no header.
@@ -170,7 +172,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 ### Account
 
 A page (`/account`) with the player's name as title and a row each for: Theme, Meta-game, Discord messages (only with a
-bot), Join by QR code, Change my password (players only), with the present value at the right ("Same as device", "On").
+bot), Join by QR code, Change my password (players only) and Give feedback, with the present value at the right ("Same as device", "On").
 Below `lg` an admin finds the admin pages here, under "Admin". "Log out" is quiet text at the end.
 
 ## Popups

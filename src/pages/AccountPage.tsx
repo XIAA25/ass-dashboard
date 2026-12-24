@@ -8,8 +8,8 @@ import { isAdmin } from '../api/types'
 import { ChangePasswordPopup } from '../components/ChangePasswordPopup'
 import { DiscordPopup } from '../components/DiscordPopup'
 import { MetaGamePopup } from '../components/MetaGamePopup'
-import { ADMIN_PAGES } from '../components/pages'
-import { Button, ChoiceRow, List, ListRow, Page, Popup } from '../components/ui'
+import { ADMIN_PAGES, FEEDBACK_URL } from '../components/pages'
+import { Button, ChoiceRow, GitHubIcon, List, ListRow, Page, Popup } from '../components/ui'
 import { useThemePreference, type ThemePreference } from '../theme/theme'
 
 const THEMES: { value: ThemePreference; label: string }[] = [
@@ -66,6 +66,15 @@ export function AccountPage() {
           <ListRow title="Join by QR code" to="/join" />
           {/* Not for an admin: their password is the one in the installation's .env file. */}
           {!admin && <ListRow title="Change my password" onSelect={() => setOpen('password')} />}
+          <ListRow
+            title={
+              <span className="flex items-center gap-2.5">
+                <GitHubIcon size={18} />
+                Give feedback
+              </span>
+            }
+            href={FEEDBACK_URL}
+          />
         </List>
         {/* From `lg` these are in the sidebar. */}
         {admin && (

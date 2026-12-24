@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ChevronRightIcon } from './icons'
+import { ChevronRightIcon, LeavesAppIcon } from './icons'
 
 /** The rows of a list to manage, with a thin line above each (DESIGN.md). */
 export function List({ label, children }: { label?: string; children: ReactNode }) {
@@ -22,6 +22,7 @@ export function ListRow({
   muted = false,
   disabled,
   to,
+  href,
   onSelect,
   trailing,
   arrow = !trailing,
@@ -35,12 +36,15 @@ export function ListRow({
   disabled?: boolean
   /** It leads to a page, */
   to?: string
+  /** to another website, in a new tab, */
+  href?: string
   /** or opens something here. */
   onSelect?: () => void
   trailing?: ReactNode
   /** Whether an arrow says that it opens. */
   arrow?: boolean
 }) {
+  const Arrow = href ? LeavesAppIcon : ChevronRightIcon
   const content = (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -53,7 +57,7 @@ export function ListRow({
         {detail && <span className="text-[13px] text-fg-subtle">{detail}</span>}
       </span>
       {value && <span className="shrink-0 text-sm text-fg-subtle">{value}</span>}
-      {arrow && <ChevronRightIcon size={14} className="shrink-0 text-fg-subtle" />}
+      {arrow && <Arrow size={14} className="shrink-0 text-fg-subtle" />}
     </>
   )
   const area =
@@ -64,6 +68,10 @@ export function ListRow({
         <Link to={to} className={area}>
           {content}
         </Link>
+      ) : href ? (
+        <a href={href} target="_blank" rel="noreferrer" className={area}>
+          {content}
+        </a>
       ) : (
         <button
           type="button"
