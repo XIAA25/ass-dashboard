@@ -195,9 +195,13 @@ try {
   const boards = phone.getByRole('navigation', { name: 'Leaderboards' })
   await boards.getByRole('link', { name: 'Prestiges' }).click()
   await phone.waitForURL(/by=prestiges/)
-  // The one before can still be on screen for a moment, with the same line above it.
+  // The one before can still be on screen for a moment.
   await boards.locator('[aria-current=page]', { hasText: 'Prestiges' }).waitFor()
-  await phone.getByText(/Nobody has prestiged yet|whoever got there first/).waitFor()
+  await phone
+    .getByText('Nobody has prestiged yet.')
+    .or(board.getByRole('button', { name: /, \d+ prestiges?$/ }))
+    .first()
+    .waitFor()
   check(
     'who never prestiged is not on the leaderboard for prestiges',
     (await board.getByText(veteran.name).count()) === 0,
