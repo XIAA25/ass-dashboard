@@ -5,11 +5,12 @@ import { achievementKeys } from '../api/achievements'
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
 import { gachaKeys, markGiftsSeen, useUnseenGifts } from '../api/gacha'
-import { ErrorMessage, Notice } from '../components/ui'
+import { ErrorMessage, Notice, Popup } from '../components/ui'
+import type { Gift } from '../api/types'
 import { DEFAULT_BRANDING } from '../theme/branding'
 import { addedUp, giftWords } from './gifts'
 
-/** On top of every page: what the admin gave the player, until they close it (DESIGN.md, Notices). */
+/** On top of every page: what the admin gave the player, until they open or close it (DESIGN.md, Notices). */
 export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   const queryClient = useQueryClient()
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
@@ -17,6 +18,8 @@ export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   const newestId = unseen.at(0)?.id
   const [closing, setClosing] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  // Its own copy: opening it marks them as seen, which empties `unseen`.
+  const [opened, setOpened] = useState<Gift[] | null>(null)
 
   // An open page would otherwise still show what the player had before this gift.
   useEffect(() => {
@@ -26,9 +29,9 @@ export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   }, [newestId, queryClient])
 
   // Switching the meta-game off leaves the last answer in the cache.
-  if (!metaGameOptIn || newestId === undefined) return null
+  if (!metaGameOptIn) return null
 
-  async function handleClose(lastGiftId: number) {
+  async function markSeen(lastGiftId: number) {
     setClosing(true)
     setError(null)
     try {
@@ -41,29 +44,47 @@ export function GiftNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
     }
   }
 
-  const gifts = addedUp(unseen).map((gift) => giftWords(gift, currencyName))
+  const wordsOf = (gifts: Gift[]) => addedUp(gifts).map((gift) => giftWords(gift, currencyName))
+  const titleOf = (gifts: Gift[]) => {
+    const [first, ...others] = wordsOf(gifts)
+    return others.length === 0 ? `You got ${first}` : 'You got gifts'
+  }
+
   return (
-    <Notice
-      title={gifts.length === 1 ? `You got ${gifts[0]}` : 'You got gifts'}
-      closing={closing}
-      onClose={() => void handleClose(newestId)}
-    >
-      {gifts.length > 1 && (
-        <ul className="flex flex-col gap-1 text-[15px]">
-          {gifts.map((gift) => (
-            <li key={gift} className="break-words">
-              {gift}
-            </li>
-          ))}
-        </ul>
+    <>
+      {newestId !== undefined && (
+        <Notice
+          title={titleOf(unseen)}
+          closing={closing}
+          onOpen={() => {
+            setOpened(unseen)
+            void markSeen(newestId)
+          }}
+          onClose={() => void markSeen(newestId)}
+        />
       )}
-      <p className="text-[13px] text-fg-muted">
-        From the admin.{' '}
-        <Link to="/gacha" className="text-fg underline underline-offset-3">
-          Go to the gacha
-        </Link>
-      </p>
-      {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-    </Notice>
+      {newestId !== undefined && error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+      {opened && (
+        <Popup title={titleOf(opened)} detail="From the admin" onClose={() => setOpened(null)}>
+          {/* One kind alone is named in the title. */}
+          {wordsOf(opened).length > 1 && (
+            <ul className="mt-4 flex flex-col text-[15px]">
+              {wordsOf(opened).map((gift) => (
+                <li key={gift} className="py-2 wrap-break-word">
+                  {gift}
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link
+            to="/gacha"
+            onClick={() => setOpened(null)}
+            className="mt-2 inline-flex h-11 items-center text-sm text-fg-subtle underline underline-offset-3 hover:text-fg"
+          >
+            Go to the gacha
+          </Link>
+        </Popup>
+      )}
+    </>
   )
 }

@@ -149,7 +149,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `ItemImage`                                          | An item's image: a square, cropped, 12 px corners, no border                                                                                                                                                                                                         | Only the rarity's effect shows around it (glow, shine, rainbow)                                                                                                                               |
 | `PullBuildUp`                                        | The build-up before a pull is shown, in five stages                                                                                                                                                                                                                  | Brand colours until the last stage: only its length says how rare the pull is                                                                                                                 |
 | `Banner`                                             | One line above the content: `info` is quiet text, `warning` is tinted                                                                                                                                                                                                | For closed and paused queues                                                                                                                                                                  |
-| `Notice`                                             | News at the top of a page: a title, its content, a cross                                                                                                                                                                                                             | Stays until it is closed; never covers the page                                                                                                                                               |
+| `Notice`                                             | News on one line at the top of a page, in `secondary-ink`: what it is, an arrow, one detail, a cross. No box                                                                                                                                                         | Tapping it opens a popup with the rest, and the line is gone; the cross removes it unread. Never covers the page                                                                              |
 | `ErrorMessage`                                       | A line on `danger-soft`                                                                                                                                                                                                                                              | Text from `toUserMessage`                                                                                                                                                                     |
 | `Spinner`                                            | A ring in `fg-subtle`                                                                                                                                                                                                                                                | With a label                                                                                                                                                                                  |
 
@@ -334,10 +334,14 @@ them". The server sends nothing else about either.
 
 ### Notices
 
-At the top of every page, above its content, one per kind. **Unlocks**: "You unlocked Night owl" (or "You unlocked 3 achievements"), what
-they did for it and what it paid; the newest three are named, "And 5 more" links to the page. **Gifts**: "You got 5 Rare
-creations", or "You got gifts" with a list where gifts of a kind are added up; from the admin, with a link to the gacha. Closing one closes it on the
-player's other devices too.
+At the top of every page, above its content, one line per kind, without a box. **Unlocks**: "You unlocked Night owl" (or "You
+unlocked 6 achievements") with what it paid in all. **Gifts**: "You got 5 Rare creations", or "You got gifts" for several
+kinds.
+
+Tapping the line opens the details in a popup (something to look at): each achievement with what they did for it and what it
+paid, or each gift with those of a kind added up, and a link to the achievements or the gacha. **Opening it also removes the
+line**: they have seen it then. The cross is for who doesn't want to look. Either way it is gone on the player's other
+devices too.
 
 ### Dinner
 

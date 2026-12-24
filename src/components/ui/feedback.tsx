@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { IconButton } from './Button'
-import { CloseIcon } from './icons'
+import { ChevronRightIcon, CloseIcon } from './icons'
 
 /** A failure, worded for the user (see toUserMessage). */
 export function ErrorMessage({ children }: { children: ReactNode }) {
@@ -23,30 +23,33 @@ export function Banner({ tone, children }: { tone: 'info' | 'warning'; children:
   )
 }
 
-/** Good news that stays until it is closed. */
+/** Good news on one line, until it is opened or closed. What it is about opens in a popup. */
 export function Notice({
   title,
+  detail,
   closing,
+  onOpen,
   onClose,
-  children,
 }: {
   title: string
+  detail?: string
   closing: boolean
+  onOpen: () => void
   onClose: () => void
-  children: ReactNode
 }) {
   return (
-    <section
-      aria-label={title}
-      aria-live="polite"
-      className="flex items-start gap-2 rounded-lg bg-secondary-soft py-2 pr-2 pl-4"
-    >
-      <div className="flex min-w-0 flex-1 flex-col gap-2 py-2">
-        <h2 className="text-[15px] font-medium">{title}</h2>
-        {children}
-      </div>
-      <IconButton label="Close" disabled={closing} onClick={onClose}>
-        <CloseIcon />
+    <section aria-label={title} aria-live="polite" className="flex h-11 items-center">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex h-full min-w-0 flex-1 items-center gap-1 text-left text-sm text-secondary-ink"
+      >
+        <span className="truncate">{title}</span>
+        <ChevronRightIcon size={14} className="shrink-0" />
+      </button>
+      {detail && <span className="ml-3 text-sm whitespace-nowrap text-fg-subtle">{detail}</span>}
+      <IconButton label="Close" disabled={closing} onClick={onClose} className="-mr-3.5">
+        <CloseIcon size={14} />
       </IconButton>
     </section>
   )

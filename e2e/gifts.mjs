@@ -29,6 +29,7 @@ try {
     data: { username: player, password: 'player-password', metaGameOptIn: true },
   })
   if (!registration.ok()) throw new Error(`registering: ${registration.status()}`)
+  const { id: playerId } = await registration.json()
   const adminPage = await adminContext.newPage()
   await logIn(adminPage, admin.username, admin.password)
   const { currencyName } = await (await adminContext.request.get(`${BASE}/api/branding`)).json()
@@ -103,13 +104,6 @@ try {
   await sheet.getByRole('button', { name: `Give ${many} ${rarity.name} creations` }).click()
   await adminPage.getByRole('dialog', { name: `${player} got ${many} ${rarity.name} creations` }).waitFor()
   const notice = noticeOn(page)
-  await notice.getByText(`${many} ${rarity.name} creations`).waitFor({ timeout: 10_000 })
-  const all = await notice.innerText()
-  check(
-    'every gift is listed until the notice is closed',
-    all.includes('3 free pulls') && all.includes(currencyName) && all.includes('From the admin.'),
-    all,
-  )
   await page.getByText('You can pull again when you have fewer than').waitFor()
   check(
     'past the limit the player cannot pull, but can create',
@@ -122,11 +116,41 @@ try {
   check('the notice fits a phone', await fits(page))
   await page.screenshot({ path: join(OUT, 'phone-gacha-dark.png'), fullPage: true })
 
-  // 4. Closed once, closed everywhere.
+  // 4. Opened once: everything is listed, and the line is gone everywhere.
   const other = await laptop.newPage()
   await logIn(other, player, 'player-password')
   await noticeOn(other).waitFor()
   await other.screenshot({ path: join(OUT, 'desktop-board-light.png') })
+  await notice.getByRole('button', { name: 'You got gifts' }).click()
+  const details = page.getByRole('dialog', { name: 'You got gifts' })
+  await details.waitFor()
+  await notice.waitFor({ state: 'detached' })
+  await noticeOn(other).waitFor({ state: 'detached', timeout: 10_000 })
+  const all = await details.innerText()
+  check(
+    'opening the notice lists every gift, and removes it on the laptop too',
+    [
+      'From the admin',
+      '3 free pulls',
+      `${(pullPrice * 2).toLocaleString('en-US')} ${currencyName}`,
+      `${many} ${rarity.name} creations`,
+    ].every((part) => all.includes(part)),
+    all,
+  )
+  await page.screenshot({ path: join(OUT, 'phone-details-dark.png') })
+  await details.getByRole('link', { name: 'Go to the gacha' }).click()
+  await details.waitFor({ state: 'detached' })
+
+  // Closed without opening it. Two gifts of a kind are added up.
+  for (const amount of [1, 3]) {
+    const given = await adminContext.request.post(`${BASE}/api/admin/users/${playerId}/free-pulls`, {
+      data: { amount },
+    })
+    if (!given.ok()) throw new Error(`giving free pulls: ${given.status()}`)
+  }
+  for (const open of [page, other]) {
+    await open.getByRole('region', { name: 'You got 4 free pulls' }).waitFor({ timeout: 10_000 })
+  }
   await notice.getByRole('button', { name: 'Close' }).click()
   await notice.waitFor({ state: 'detached' })
   await noticeOn(other).waitFor({ state: 'detached', timeout: 10_000 })

@@ -4,13 +4,12 @@ import { Link } from 'react-router'
 import { achievementKeys, markUnlocksSeen, useUnseenUnlocks } from '../api/achievements'
 import { useBranding } from '../api/branding'
 import { toUserMessage } from '../api/errors'
-import { ErrorMessage, Notice } from '../components/ui'
+import { ErrorMessage, Notice, Popup } from '../components/ui'
+import type { UnseenUnlock } from '../api/types'
 import { DEFAULT_BRANDING } from '../theme/branding'
-import { counted, reachedWords } from './words'
+import { reachedWords } from './words'
 
-const NAMED = 3
-
-/** On top of every page: what the player just unlocked, until they close it (DESIGN.md, Notices). */
+/** On top of every page: what the player just unlocked, until they open or close it (DESIGN.md, Notices). */
 export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   const queryClient = useQueryClient()
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
@@ -18,6 +17,8 @@ export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   const newestId = unseen.at(0)?.unlockId
   const [closing, setClosing] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  // Its own copy: opening it marks them as seen, which empties `unseen`.
+  const [opened, setOpened] = useState<UnseenUnlock[] | null>(null)
 
   // The balance and the list on the achievements page would otherwise still be from before this unlock.
   useEffect(() => {
@@ -25,9 +26,9 @@ export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
   }, [newestId, queryClient])
 
   // Switching the meta-game off leaves the last answer in the cache.
-  if (!metaGameOptIn || newestId === undefined) return null
+  if (!metaGameOptIn) return null
 
-  async function handleClose(lastUnlockId: number) {
+  async function markSeen(lastUnlockId: number) {
     setClosing(true)
     setError(null)
     try {
@@ -40,37 +41,57 @@ export function UnlockNotice({ metaGameOptIn }: { metaGameOptIn: boolean }) {
     }
   }
 
-  const rest = unseen.length - NAMED
+  const paid = (unlocks: UnseenUnlock[]) =>
+    `${unlocks.reduce((sum, { reward }) => sum + reward, 0).toLocaleString()} ${currencyName}`
+
   return (
-    <Notice
-      title={
-        unseen.length === 1
-          ? `You unlocked ${unseen[0]?.name}`
-          : `You unlocked ${unseen.length.toLocaleString()} achievements`
-      }
-      closing={closing}
-      onClose={() => void handleClose(newestId)}
-    >
-      <ul className="flex flex-col gap-2">
-        {unseen.slice(0, NAMED).map((unlock) => (
-          <li key={unlock.unlockId} className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 break-words">
-              {/* One alone is named in the title. */}
-              {unseen.length > 1 && <span className="block text-[15px]">{unlock.name}</span>}
-              <span className="block text-[13px] text-fg-muted">{reachedWords(unlock)}</span>
-            </span>
-            <span className="text-sm whitespace-nowrap">
-              +{unlock.reward.toLocaleString()} {currencyName}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {rest > 0 && (
-        <Link to="/achievements" className="self-start text-[13px] text-fg underline underline-offset-3">
-          And {counted(rest, 'more', 'more')}: see your achievements
-        </Link>
+    <>
+      {newestId !== undefined && (
+        <Notice
+          title={titleOf(unseen)}
+          detail={`+${paid(unseen)}`}
+          closing={closing}
+          onOpen={() => {
+            setOpened(unseen)
+            void markSeen(newestId)
+          }}
+          onClose={() => void markSeen(newestId)}
+        />
       )}
-      {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-    </Notice>
+      {newestId !== undefined && error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
+      {opened && (
+        <Popup
+          title={titleOf(opened)}
+          detail={opened.length > 1 ? `${paid(opened)} together` : undefined}
+          onClose={() => setOpened(null)}
+        >
+          <ul className="mt-4 flex flex-col">
+            {opened.map((unlock) => (
+              <li key={unlock.unlockId} className="flex items-center justify-between gap-3.5 py-2">
+                <span className="min-w-0 wrap-break-word">
+                  {/* One alone is named in the title. */}
+                  {opened.length > 1 && <span className="block text-[15px]">{unlock.name}</span>}
+                  <span className="block text-[13px] text-fg-subtle">{reachedWords(unlock)}</span>
+                </span>
+                <span className="text-sm whitespace-nowrap text-fg-subtle">+{paid([unlock])}</span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to="/achievements"
+            onClick={() => setOpened(null)}
+            className="mt-2 inline-flex h-11 items-center text-sm text-fg-subtle underline underline-offset-3 hover:text-fg"
+          >
+            See your achievements
+          </Link>
+        </Popup>
+      )}
+    </>
   )
+}
+
+function titleOf(unlocks: UnseenUnlock[]): string {
+  return unlocks.length === 1
+    ? `You unlocked ${unlocks[0]?.name}`
+    : `You unlocked ${unlocks.length.toLocaleString()} achievements`
 }

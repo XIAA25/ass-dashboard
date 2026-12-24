@@ -2,8 +2,8 @@
 //
 //   BASE_URL=http://localhost:8081 npm run e2e:unlock-notice      (a test stack)
 //
-// It appears by itself on an open page, stays until it is closed, is then closed on the player's other device too, and is
-// gone with the meta-game off. It uses achievements the admin gives, so it needs no event, and switches them off at the
+// It appears by itself on an open page, stays until it is opened or closed, is then gone on the player's other device
+// too, and with the meta-game off. It uses achievements the admin gives, so it needs no event, and switches them off at the
 // end; the player keeps them.
 
 import { chromium } from 'playwright'
@@ -73,7 +73,7 @@ try {
   await page.getByText(`500 ${currencyName}`, { exact: true }).waitFor({ timeout: 5000 })
   check('the balance on the page follows', true)
 
-  // 2. More than three.
+  // 2. Several.
   for (const [name, reward] of [
     ['Second', 10],
     ['Third', 20],
@@ -84,10 +84,11 @@ try {
   }
   await page.getByRole('region', { name: 'You unlocked 5 achievements' }).waitFor({ timeout: 10_000 })
   const five = await notice.innerText()
+  check('five are one line, with what they paid together', five.includes(`+600 ${currencyName}`), five)
   check(
-    'of five, the newest three are named',
-    (await notice.getByRole('listitem').count()) === 3 && five.includes('Fifth') && !five.includes('Second'),
-    five,
+    'the line is no higher than one to tap',
+    (await notice.boundingBox()).height <= 44,
+    (await notice.boundingBox()).height,
   )
   await page.goto(`${BASE}/dinner`)
   await notice.waitFor()
@@ -95,15 +96,12 @@ try {
   await page.goto(`${BASE}/`)
   await notice.waitFor()
   await page.screenshot({ path: join(OUT, 'phone-board-dark.png') })
-  await notice.getByRole('link', { name: 'And 2 more: see your achievements' }).click()
-  await page.getByRole('list', { name: 'Permanent' }).waitFor()
-  check('its link opens the achievements, and it stays', await notice.isVisible())
 
   // 3. Off and on again.
   const metaGame = (metaGameOptIn) =>
     phone.request.put(`${BASE}/api/users/me/meta-game`, { data: { metaGameOptIn } })
   await metaGame(false)
-  await page.reload()
+  await page.goto(`${BASE}/achievements`)
   await page.getByText('The meta-game is off').waitFor()
   check('with the meta-game off there is no notice', (await notice.count()) === 0)
   await metaGame(true)
@@ -123,7 +121,39 @@ try {
   await page.waitForLoadState('networkidle')
   check('it stays closed after a reload', (await notice.count()) === 0)
 
-  // 5. Only what is new.
+  // 5. Opening it shows everything, and closes it everywhere too.
+  for (const [name, reward] of [
+    ['Seventh', 70],
+    ['Eighth', 80],
+  ]) {
+    await give(name, reward, playerId)
+  }
+  await page.getByRole('region', { name: 'You unlocked 2 achievements' }).waitFor({ timeout: 10_000 })
+  await noticeOn(other).waitFor({ timeout: 10_000 })
+  await notice.getByRole('button', { name: 'You unlocked 2 achievements' }).click()
+  const details = page.getByRole('dialog', { name: 'You unlocked 2 achievements' })
+  await details.waitFor()
+  await notice.waitFor({ state: 'detached' })
+  await noticeOn(other).waitFor({ state: 'detached', timeout: 10_000 })
+  check('opening it removes the line, on the laptop too', true)
+  // Longer than the page takes to ask again: the details have to survive that.
+  await page.waitForTimeout(6000)
+  const both = await details.innerText()
+  check(
+    'the details stay open, with each one and what it paid',
+    [
+      `150 ${currencyName} together`,
+      `Seventh ${RUN}`,
+      `+70 ${currencyName}`,
+      `Eighth ${RUN}`,
+      `+80 ${currencyName}`,
+    ].every((part) => both.includes(part)),
+    both,
+  )
+  await page.screenshot({ path: join(OUT, 'phone-details-dark.png') })
+  await page.goto(`${BASE}/`)
+
+  // 6. Only what is new.
   await give('Sixth', 60, playerId)
   await notice.waitFor({ timeout: 10_000 })
   const next = await notice.innerText()
@@ -132,6 +162,12 @@ try {
     next.includes(`You unlocked Sixth ${RUN}`) && !next.includes('Fifth'),
     next,
   )
+  await notice.getByRole('button', { name: `You unlocked Sixth ${RUN}` }).click()
+  const alone = page.getByRole('dialog', { name: `You unlocked Sixth ${RUN}` })
+  await alone.getByText('Given by the admin').waitFor()
+  await alone.getByRole('link', { name: 'See your achievements' }).click()
+  await page.getByRole('list', { name: 'Permanent' }).waitFor()
+  check('its link opens the achievements and closes the details', (await alone.count()) === 0)
 } catch (error) {
   check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))
   let index = 0
