@@ -27,6 +27,10 @@ const admin = adminCredentials()
 
 const texts = async (locator) => (await locator.allInnerTexts()).map((text) => text.trim()).join()
 const main = (page) => page.getByRole('navigation', { name: 'Main' })
+// Only where it leads: a test doesn't open GitHub.
+const FEEDBACK = 'https://github.com/XIAA25/arcade-scheduling-system/issues/new'
+const leadsToFeedback = async (link) =>
+  (await link.getAttribute('href')) === FEEDBACK && (await link.getAttribute('target')) === '_blank'
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
 try {
@@ -86,6 +90,12 @@ try {
     await account.innerText(),
   )
   check('a long name fits', await fits(page), 'scrolls sideways')
+  const feedbackLine = account.getByRole('link', { name: 'Give feedback' })
+  check(
+    'it has the link for feedback, high enough to tap',
+    (await leadsToFeedback(feedbackLine)) && (await feedbackLine.boundingBox()).height >= 44,
+    await feedbackLine.getAttribute('href'),
+  )
   check(
     'a player finds no admin page there',
     (await page.locator('a[href^="/admin"]').count()) === 0,
@@ -143,6 +153,14 @@ try {
         admin.username,
     await texts(main(adminPage).getByRole('link')),
   )
+  // The one in the sidebar; the Account page that is open has its own.
+  const feedback = adminPage.getByRole('link', { name: 'Give feedback' }).first()
+  check(
+    'and the link for feedback',
+    (await feedback.isVisible()) && (await leadsToFeedback(feedback)),
+    await feedback.getAttribute('href'),
+  )
+  await adminPage.screenshot({ path: join(OUT, 'desktop-account.png') })
   for (const name of ADMIN_PAGES.split(',')) {
     await sidebar.getByRole('link', { name }).click()
     await adminPage.getByRole('heading', { name, level: 1 }).waitFor()

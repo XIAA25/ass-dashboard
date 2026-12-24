@@ -6,8 +6,8 @@ import { useBranding } from '../api/branding'
 import { isAdmin, type User } from '../api/types'
 import { GiftNotice } from '../gacha/GiftNotice'
 import { DEFAULT_BRANDING } from '../theme/branding'
-import { ADMIN_PAGES, PLAYER_PAGES, type NavPage } from './pages'
-import { AccountIcon, BrandMark } from './ui'
+import { ADMIN_PAGES, FEEDBACK_URL, PLAYER_PAGES, type NavPage } from './pages'
+import { AccountIcon, BrandMark, GitHubIcon } from './ui'
 
 /**
  * The frame of every logged-in screen (DESIGN.md, Navigation): a sidebar from `lg`, a bar at the bottom below it. The
@@ -58,31 +58,35 @@ function Sidebar({ me, pages }: { me: User; pages: NavPage[] }) {
           ))}
         </nav>
       )}
-      <nav aria-label="Account" className="mt-auto flex flex-col pt-6">
-        <SideLink to="/account" icon={<AccountIcon size={18} />}>
-          {me.username}
-        </SideLink>
-      </nav>
+      <div className="mt-auto flex flex-col pt-6">
+        <a href={FEEDBACK_URL} target="_blank" rel="noreferrer" className={sideItem(false)}>
+          <GitHubIcon size={18} />
+          Give feedback
+        </a>
+        <nav aria-label="Account" className="flex flex-col">
+          <SideLink to="/account" icon={<AccountIcon size={18} />}>
+            {me.username}
+          </SideLink>
+        </nav>
+      </div>
     </div>
   )
 }
 
 function SideLink({ to, icon, children }: { to: string; icon: ReactNode; children: string }) {
   return (
-    <NavLink
-      to={to}
-      end={to === '/'}
-      // Slim for a mouse, 44 px on a tablet that is wide enough for the sidebar.
-      className={({ isActive }) =>
-        `flex h-[38px] shrink-0 items-center gap-3 rounded-lg px-3 text-sm transition-colors pointer-coarse:h-11 ${
-          isActive ? 'font-medium text-fg' : 'text-fg-subtle hover:text-fg'
-        }`
-      }
-    >
+    <NavLink to={to} end={to === '/'} className={({ isActive }) => sideItem(isActive)}>
       <span className="shrink-0">{icon}</span>
       <span className="truncate">{children}</span>
     </NavLink>
   )
+}
+
+/** Slim for a mouse, 44 px on a tablet that is wide enough for the sidebar. */
+function sideItem(current: boolean): string {
+  return `flex h-[38px] shrink-0 items-center gap-3 rounded-lg px-3 text-sm transition-colors pointer-coarse:h-11 ${
+    current ? 'font-medium text-fg' : 'text-fg-subtle hover:text-fg'
+  }`
 }
 
 function BottomBar({ pages }: { pages: NavPage[] }) {
