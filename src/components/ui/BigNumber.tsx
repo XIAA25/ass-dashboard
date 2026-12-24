@@ -2,7 +2,7 @@ import { IconButton } from './Button'
 
 /** Longer numbers are smaller, so seven digits still fit a phone. */
 function figureSize(digits: number): string {
-  if (digits <= 3) return 'text-[80px] sm:text-[104px]'
+  if (digits <= 3) return 'text-[104px]'
   if (digits === 4) return 'text-[68px] sm:text-[88px]'
   return 'text-[48px] sm:text-[60px]'
 }
@@ -49,7 +49,7 @@ export function BigNumber({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         style={{ width: `${Math.max(2, value.length) + 0.3}ch` }}
-        className={`bare-number min-w-0 rounded-lg border-0 bg-transparent p-0 text-center leading-none tracking-[-0.05em] tabular-nums ${figureSize(value.length)}`}
+        className={`bare-number min-w-0 rounded-none border-0 bg-transparent p-0 outline-none focus-visible:shadow-[0_2px_0_var(--brand-secondary)] text-center leading-none tracking-[-0.05em] tabular-nums ${figureSize(value.length)}`}
       />
       {steps && (
         <IconButton label={steps.more} type="button" disabled={number >= max} onClick={() => step(1)}>

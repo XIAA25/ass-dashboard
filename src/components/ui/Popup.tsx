@@ -1,9 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { Button, IconButton } from './Button'
 import { CloseIcon } from './icons'
-
-const FIRST_FOCUS =
-  '[data-autofocus], input, textarea, select, button:not([data-popup-close], :disabled), a[href]'
+import { useModal } from './useModal'
 
 /**
  * A bottom sheet on phones, a centred dialog from `sm` up (DESIGN.md, Popups). It is the browser's own modal `dialog`:
@@ -30,48 +28,15 @@ export function Popup({
   actions?: ReactNode
   children?: ReactNode
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const modal = useModal(onClose)
   const pressedBackdrop = useRef(false)
-  const [opener] = useState(() => document.activeElement)
   const titleId = useId()
-
-  useLayoutEffect(() => {
-    const element = dialog.current
-    if (!element) return
-    if (!element.open) element.showModal()
-    const first =
-      element.querySelector<HTMLElement>('[data-autofocus]') ??
-      element.querySelector<HTMLElement>(FIRST_FOCUS)
-    ;(first ?? element.querySelector<HTMLElement>('[data-popup-close]'))?.focus()
-  }, [])
-
-  // Back to what opened it, unless that is gone or the focus already moved on.
-  useEffect(
-    () => () => {
-      if (opener instanceof HTMLElement && opener.isConnected && document.activeElement === document.body) {
-        opener.focus()
-      }
-    },
-    [opener],
-  )
 
   return (
     <dialog
-      ref={dialog}
+      {...modal}
       aria-labelledby={label ? undefined : titleId}
       aria-label={label}
-      onCancel={(event) => {
-        // A file picker inside also says "cancel" when it is closed; that isn't about the popup.
-        if (event.target !== event.currentTarget) return
-        event.preventDefault()
-        onClose?.()
-      }}
-      // Some browsers close it themselves on a second Escape. "Your turn" opens again.
-      onClose={(event) => {
-        if (event.target !== event.currentTarget) return
-        if (onClose) onClose()
-        else dialog.current?.showModal()
-      }}
       // Only a press that also started on the backdrop: selecting text may end there.
       onPointerDown={(event) => {
         pressedBackdrop.current = event.target === event.currentTarget
@@ -81,7 +46,7 @@ export function Popup({
       }}
       className="fixed inset-0 m-0 hidden size-full max-h-none max-w-none items-end justify-center overflow-hidden bg-transparent p-0 text-fg backdrop:bg-backdrop open:flex sm:items-center sm:p-6"
     >
-      <div className="flex max-h-[92dvh] w-full flex-col rounded-t-[20px] bg-surface shadow-float sm:max-h-full sm:max-w-[420px] sm:rounded-[18px]">
+      <div className="flex max-h-[92dvh] w-full flex-col text-left rounded-t-[20px] bg-surface shadow-float sm:max-h-full sm:max-w-[420px] sm:rounded-[18px]">
         <div className="flex items-start gap-3 px-6 pt-6 sm:px-8 sm:pt-8">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <h2 id={titleId} className="text-xl leading-[1.3] wrap-break-word">

@@ -13,6 +13,7 @@ import { AdminRarityItemsPage } from './pages/AdminRarityItemsPage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
 import { AdminBrandingPage } from './pages/AdminBrandingPage'
 import { AdminPlayersPage } from './pages/AdminPlayersPage'
+import { CreateItemPage } from './pages/CreateItemPage'
 import { GachaPage } from './pages/GachaPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { JoinPage } from './pages/JoinPage'
@@ -37,6 +38,7 @@ export function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/join" element={<JoinPage />} />
           <Route path="/gacha" element={<GachaPage />} />
+          <Route path="/gacha/create/:rarityId" element={<CreateItemPage />} />
           <Route
             path="/admin/activities"
             element={

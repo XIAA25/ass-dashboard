@@ -35,19 +35,24 @@ export function ItemImage({
   rarity,
   src,
   alt = '',
+  placeholder,
 }: {
   rarity: RarityLook
   /** Null while there is none: an empty square. */
   src: string | null
   /** Leave it out where the name stands beside it. */
   alt?: string
+  /** What stands in an empty square. */
+  placeholder?: string
 }) {
   return (
     <span {...look(rarity)} className="item-image block aspect-square w-full">
       {src ? (
         <img src={src} alt={alt} loading="lazy" className="size-full rounded-xl bg-surface-2 object-cover" />
       ) : (
-        <span className="block size-full rounded-xl bg-surface-2" />
+        <span className="flex size-full items-center justify-center rounded-xl bg-surface-2 text-5xl text-fg-subtle">
+          {placeholder}
+        </span>
       )}
     </span>
   )
