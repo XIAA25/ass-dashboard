@@ -3,52 +3,44 @@
 The dashboard has one look, used the same way on every screen: **light, flat and quiet**. This document is the
 reference: a screen that needs something not described here extends this document first, then the code.
 
+The look was agreed with the owner on mockups on 2026-12-24, screen by screen. It replaces the first one (cards, two
+fonts, solid buttons). "Never" at the end lists what was tried and turned down.
+
 Rules for the code: [AGENTS.md](AGENTS.md).
-
-## Status of the redesign
-
-The look described here replaced the first one (cards, two fonts, outlined buttons) from 2026-12-24, in steps:
-
-| Step                                                       | State |
-| ---------------------------------------------------------- | ----- |
-| 1. Colours, font, shared components, the page frame        | Done  |
-| 2. Navigation: a sidebar on computers, a tab bar on phones | To do |
-| 3. The board and its sheets: one row per activity          | To do |
-| 4. Gacha, achievements, dinner                             | To do |
-| 5. Admin pages (settings in tabs), login                   | To do |
-
-Until its step is done, a screen's section below describes how it is now; its step rewrites that section.
 
 ## Principles
 
-1. **Take away first.** Space and thin lines organise a page, never boxes, fills or bold text. Before adding something,
-   ask what a player loses without it.
-2. **One solid button.** A screen or a sheet has at most one `primary` button: what most people came to do. Every other
-   action is text.
-3. **Details are one tap away.** A screen answers its one question at a glance ("who plays, who is next, what can I
+1. **Take away first.** Before adding something, ask what a player loses without it.
+2. **Space separates, not lines.** Sections of a page are set apart by space alone: little inside a section, clearly
+   more before the next one. A thin line is only for the rows of a list people scan or manage (the board, the admin's
+   lists, a vote). Player pages about rewards (gacha, achievements, leaderboard) and popups have none.
+3. **One outlined button.** A screen or a popup has at most one `Button` with an outline: what most people came to do. Every
+   other action is plain text. No button is ever filled.
+4. **Details are one tap away.** A screen answers its one question at a glance ("who plays, who is next, what can I
    do"). Numbers, explanations and rare actions open on demand.
-4. **Labels keep their words.** What changes a player's place ("Caught up", "Priority") and rarities are shown as
+5. **Labels keep their words.** What changes a player's place ("Caught up", "Priority") and rarities are shown as
    coloured labels with their name. Never as an icon or a dot alone: nobody can tell eleven rarities apart by a dot.
-5. **Nothing jumps.** A row or a section keeps its height when people join or leave. Long content is cut off or counted
-   ("+9"), and opens in full.
-6. **Colour means something.** **Primary** marks what a player acts on, **secondary** marks information (a catch-up,
-   progress, focus). Everything else is neutral.
-7. **Any brand works.** Colours come from the admin's branding; shades and text colours are derived, so a bright yellow
+6. **Say it once.** A label stands above its group, not on each thing in it.
+7. **Nothing jumps.** A row keeps its height when people join or leave. Long content is cut off or counted ("+9"), and
+   opens in full.
+8. **Colour means something, and is rare.** **Primary** marks what a player can add, join or choose, **secondary** marks
+   information (a catch-up, progress, focus). Everything else is neutral.
+9. **Any brand works.** Colours come from the admin's branding; shades and text colours are derived, so a bright yellow
    and a dark navy both stay readable.
-8. **Phone first.** Most players hold a phone. Everything tappable is at least 44 px high, also when it looks like plain
-   text; sheets come up from the bottom.
+10. **Phone first.** Most players hold a phone. Everything tappable is at least 44 px high, also when it looks like plain
+    text; popups come up from the bottom.
 
 ### Before adding something: a checklist
 
 - Can it be left out, or be one tap away?
 - Does a component below already do it? Use it as it is.
-- Is there still at most one solid button on this screen?
-- Is it set apart with space or a line, not with a box?
+- Is there still at most one outlined button on this screen?
+- Is it set apart with space? If with a line: is it really a row in a list?
 - Is it still right with 12 people, a 30-character name and a 360 px wide phone, in both themes?
 
 ## Themes
 
-Each player chooses **Light**, **Dark** or **Same as my device** (the default) from the theme menu in the header.
+Each player chooses **Light**, **Dark** or **Same as my device** (the default) on the Account page.
 The choice is kept on their device (`localStorage`, key `ass.theme`) and applied before the first render. The
 admin's brand colours are the same in both themes; neutrals and derived shades change.
 
@@ -61,10 +53,11 @@ Tokens are CSS variables (`src/index.css`), exposed as Tailwind colours. Compone
 | Token           | Use                                                           | Light     | Dark      |
 | --------------- | ------------------------------------------------------------- | --------- | --------- |
 | `bg`            | Page background                                               | `#FFFFFF` | `#101013` |
-| `surface`       | What floats: sheets, menus                                    | `#FFFFFF` | `#17171B` |
+| `surface`       | What floats: popups, menus                                    | `#FFFFFF` | `#17171B` |
 | `surface-2`     | Hovered rows, behind an image, a note that must stand out     | `#F5F5F7` | `#212126` |
-| `border`        | The lines between rows and sections                           | `#EDEDF0` | `#26262C` |
+| `border`        | The lines between rows, a ring's track                        | `#EDEDF0` | `#26262C` |
 | `border-strong` | The line under a field, a switch that is off                  | `#D3D3DA` | `#42424C` |
+| `outline`       | The thin outline of a button                                  | `#C9C9D1` | `#4A4A55` |
 | `fg`            | Text                                                          | `#1B1B1F` | `#EDEDF0` |
 | `fg-muted`      | Running text next to it                                       | `#4F4F59` | `#B9B9C2` |
 | `fg-subtle`     | Details, field labels, quiet actions (4.5:1 on every surface) | `#6B6B76` | `#9494A0` |
@@ -73,7 +66,7 @@ Tokens are CSS variables (`src/index.css`), exposed as Tailwind colours. Compone
 
 | Token                                             | Derived from                                            | Use                                             |
 | ------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
-| `primary`                                         | the admin's main colour                                 | The one solid button, a switch that is on       |
+| `primary`                                         | the admin's main colour                                 | A switch that is on, the countdown line         |
 | `on-primary`                                      | black or white, whichever contrasts more with `primary` | Text and icons on `primary`                     |
 | `primary-hover`                                   | `primary` mixed toward `fg`                             | Hover and pressed states                        |
 | `primary-soft`                                    | `primary` mixed into `surface`                          | The Priority label                              |
@@ -93,275 +86,132 @@ a `-soft` background.
 One font, **Geist**, in **two weights**: 400, and 500 for what must be found first. Never 600 or 700: size and colour
 make the difference. It is bundled with the app (`@fontsource`): an arcade's network may have no internet.
 
-| Style   | Size | Weight | Use                                                    |
-| ------- | ---- | ------ | ------------------------------------------------------ |
-| Page    | 24   | 500    | The page's title (`Page`)                              |
-| Sheet   | 20   | 500    | A sheet's title (`Sheet`)                              |
-| Section | 18   | 500    | The title of a part of a page                          |
-| Body    | 15   | 400    | What people read; 500 for a name to find               |
-| Action  | 14   | 500    | Buttons, tabs, one line under a title (400)            |
-| Small   | 13   | 400    | Details, hints, field labels, `.label`, in `fg-subtle` |
+| Style  | Size     | Weight | Use                                                                          |
+| ------ | -------- | ------ | ---------------------------------------------------------------------------- |
+| Figure | 60 - 104 | 400    | The one number a screen is about: pulls, the countdown, the top three scores |
+| Status | 30       | 500    | The player's own status on the board                                         |
+| Page   | 24       | 500    | The page's title, or its `TitleTabs`                                         |
+| Popup  | 20       | 500    | A popup's title, the line beside the prestige ring                           |
+| Body   | 15       | 400    | What people read; 500 for a name to find                                     |
+| Action | 14       | 400    | Buttons, text actions, a section's title (in `fg-subtle`), a queue line      |
+| Small  | 13       | 400    | Details, hints, field labels, in `fg-subtle`                                 |
+| Label  | 12       | 500    | Inside the coloured labels                                                   |
 
-- Titles have a tracking of -0.02em. No capitals-only text.
-- Text in a field is 16 px: below that, iPhones zoom in.
+- Tracking: -0.025em for titles, up to -0.05em for figures. No capitals-only text.
+- Text in a field is 16 px on phones: below that, iPhones zoom in.
 - Times and counts that change use `.timer` (figures of equal width).
 
 ### Space, shape, depth
 
-- Spacing steps: 4, 8, 12, 16, 20, 24, 32, 48 px. When in doubt, the larger one.
-- Lines are 1 px, in `border`. They separate; they never go all the way around something.
-- Radius: 8 px for buttons, hovered rows and tinted notes, 12 px for item images, dialogs and menus, 16 px for the top of
-  a bottom sheet, full for labels.
-- Shadows only lift what floats (sheets, menus, a dragged row).
-- A tint (`warning-soft`, `danger-soft`, `secondary-soft`) is for a message someone must not miss. Not for decoration.
+- Spacing steps: 4, 8, 12, 16, 20, 24, 32, 40, 52 px. When in doubt, the larger one. Between two sections: 40 to 52 px on
+  a computer, 30 to 40 on a phone; inside one, at most half of that.
+- Lines are 1 px, in `border`. They separate rows; they never go all the way around something.
+- Radius: full for buttons and labels, 12 px for item images, 14 px for menus, 18 px for popups, 20 px for the top of a
+  bottom sheet.
+- Shadows only lift what floats: large and faint (`0 24px 64px` at 14% black for a popup). Behind a popup, the page is
+  dimmed with 24% black in light, 60% in dark.
+- A tint (`warning-soft`, `danger-soft`) is for a message someone must not miss. Not for decoration.
 - Icons are strokes of 1.5 px in the text's colour.
 
 ## Components
 
 All in `src/components/ui/`. A screen composes them; it does not restyle them.
 
-| Component                      | What it is                                                                                      | Rules                                                                                                                                                                                                                             |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Page`                         | The frame of every page: a centred column, the title, one line, the action at the right         | `width`: `form` 560 px, `list` 680 px, `wide` 880 px. The action is a text button                                                                                                                                                 |
-| `Section`                      | A part of a page, with a thin line above it                                                     | Content is a vertical stack; no background, no border around it                                                                                                                                                                   |
-| `Button`                       | `primary` (solid), `secondary` (text, `primary-ink`), `ghost` (quiet text), `danger` (red text) | One `primary` per screen or sheet. Text buttons in a row: `gap-6`. 40 px high on phones, 36 px from `sm`, with an invisible edge that keeps 44 px to tap; as wide as its text from `sm`, unless `wide` (login, your turn, a pull) |
-| `IconButton`                   | A 44 px square button with an icon                                                              | Always an `aria-label`                                                                                                                                                                                                            |
-| `CaughtUpChip`, `PriorityChip` | Labels on `secondary-soft` and `primary-soft`                                                   | Only for what changes a player's place; always with their word                                                                                                                                                                    |
-| `Avatar`                       | Initials in a circle                                                                            | Being phased out: a name is enough. Not on new screens                                                                                                                                                                            |
-| `SeatDots`                     | One dot per seat: filled = taken, ring = free                                                   | Only on the current board; words ("1 seat free") replace it                                                                                                                                                                       |
-| `Sheet`                        | A bottom sheet on phones, a centred dialog from `sm` up                                         | Title, body, actions at the bottom; Escape and the backdrop close it (Escape: the top sheet only)                                                                                                                                 |
-| `Menu`                         | A small popover list (theme, account)                                                           | Closes on choice, Escape and outside click                                                                                                                                                                                        |
-| `TextField`, `ColorField`      | Label above, the value on a line                                                                | The line turns `secondary` with the focus. Errors below, in `danger-ink`                                                                                                                                                          |
-| `TextArea`                     | Like `TextField`, for a few lines of text                                                       | The hint says what to write                                                                                                                                                                                                       |
-| `NumberField`                  | A row: label and hint at the left, the number and its unit at the right                         | The hint gives the allowed range, in as few words as possible                                                                                                                                                                     |
-| `SelectField`                  | Like `TextField`, for a choice from a fixed list: the device's own picker                       | The hint says what the choice means                                                                                                                                                                                               |
-| `Switch`                       | On or off, applied at once: `primary` when on, a grey track when off                            | 44 px target; the label names what is switched                                                                                                                                                                                    |
-| `RarityLabel`                  | A rarity's name on the admin's colour, with its effect                                          | Wherever a rarity is named, in lists too. Dark or white text, whichever reads best                                                                                                                                                |
-| `RarityFrame`                  | The border of an item's image, in the same colour and effect                                    | The image is a square, cropped                                                                                                                                                                                                    |
-| `PullBuildUp`                  | The build-up before a pull is shown, in five stages                                             | Brand colours until the last stage: only its length says how rare the pull is                                                                                                                                                     |
-| `ImageFileButton`              | Picks an item's image from the device                                                           | Looks like a `secondary` button; says what is allowed under it                                                                                                                                                                    |
-| `ListRow`                      | One item of a managed list: title, one detail line, an optional control at the end              | Tapping the text opens the item; `muted` when it is off. Lines between rows (`divide-y`)                                                                                                                                          |
-| `ProgressBar`                  | A 2 px line in `secondary` on `border`                                                          | The numbers are written next to it; `text` says them to a screen reader                                                                                                                                                           |
-| `TabLinks`                     | Two or more views of one page, as links; the current one is underlined                          | Each has its own address, so "back" works. They scroll sideways when they don't fit                                                                                                                                               |
-| `TabButtons`                   | The same inside a sheet, which has no address of its own                                        | Buttons that say which one is chosen (`aria-pressed`)                                                                                                                                                                             |
-| `Banner`                       | One line above the content: `info` is quiet text, `warning` is tinted                           | For closed and paused queues                                                                                                                                                                                                      |
-| `Notice`                       | Good news on `secondary-soft`: a title in `secondary-ink`, its content, a close button          | Stays until it is closed; never covers the page                                                                                                                                                                                   |
-| `ErrorMessage`                 | A line on `danger-soft`                                                                         | Text from `toUserMessage`                                                                                                                                                                                                         |
-| `Spinner`                      | Ring in `primary`                                                                               | With a label                                                                                                                                                                                                                      |
+| Component                                            | What it is                                                                                                                                                                                                                                                           | Rules                                                                                                                                                                                         |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Page`                                               | The frame of every page: a centred column, the title, one detail at the right, the action                                                                                                                                                                            | `width`: `form` 560, `list` 640, `wide` 840 px. The action is a text button                                                                                                                   |
+| `TitleTabs`                                          | Two views of one page **are its title**: "Pull My items", 24 px, the other one in grey                                                                                                                                                                               | Links, each with its own address, so "back" works. Both views have the same width, so the title doesn't move                                                                                  |
+| `TabLinks`                                           | More than two views (Settings), or a second level (the leaderboard's kinds): 14 px, the current one in `fg`                                                                                                                                                          | Links with their own address. They scroll sideways when they don't fit                                                                                                                        |
+| `TabButtons`                                         | The same inside a popup, which has no address                                                                                                                                                                                                                        | `aria-pressed`                                                                                                                                                                                |
+| `Section`                                            | A part of a page: an optional title in small `fg-subtle` text, an optional control at the right of that line                                                                                                                                                         | Space above it, no line, no background                                                                                                                                                        |
+| `Button`                                             | `primary`: a 1 px outline (`outline`) around plain text, a pill, transparent. `text`: quiet, `fg-subtle`. `add`: text in `primary-ink`, 500, to join or add. `danger`: like `text`, in `danger-ink`; as the button of a question, the outline with `danger-ink` text | At most one outline per screen or popup. 40 px high on phones, 36 from `sm`, with an invisible edge that keeps 44 px to tap; as wide as its words, always. Disabled: `border` and `fg-subtle` |
+| `IconButton`                                         | A 44 px square button with an icon                                                                                                                                                                                                                                   | Always an `aria-label`                                                                                                                                                                        |
+| `CaughtUpChip`, `PriorityChip`                       | Labels on `secondary-soft` and `primary-soft`                                                                                                                                                                                                                        | Only for what changes a player's place; always with their word                                                                                                                                |
+| `Popup`                                              | A bottom sheet on phones, a centred 420 px dialog from `sm` up. See [Popups](#popups)                                                                                                                                                                                | Escape and the backdrop close it (Escape: the top one only)                                                                                                                                   |
+| `SortMenu`                                           | One quiet word with a small arrow ("Closest first"), on the line of what it sorts                                                                                                                                                                                    | Opens a small menu under it on a computer, a popup "Sort by" on a phone; the chosen one has a check mark                                                                                      |
+| `TextField`, `TextArea`, `ColorField`, `SelectField` | Label above, the value on a line                                                                                                                                                                                                                                     | The line turns `secondary` with the focus. Errors below, in `danger-ink`                                                                                                                      |
+| `NumberField`                                        | A row: label and range at the left, the number and its unit at the right                                                                                                                                                                                             | The hint is the range, in as few words as possible; a longer explanation opens on demand                                                                                                      |
+| `BigNumber`                                          | One large number to type, without a line, with an optional minus and plus                                                                                                                                                                                            | When the number is what the screen is about: pulls, giving coins                                                                                                                              |
+| `Switch`                                             | On or off, applied at once: `primary` when on, a grey track when off                                                                                                                                                                                                 | 44 px target; the label names what is switched                                                                                                                                                |
+| `ListRow`                                            | One row of a managed list: title, one detail line, an optional control or arrow at the end                                                                                                                                                                           | Tapping the text opens it; `muted` when it is off. Lines between rows                                                                                                                         |
+| `ProgressRing`                                       | A thin ring in `secondary` on `border`: 32 px in a row, 88 to 100 px with a number in it                                                                                                                                                                             | Never a horizontal bar: it reads as one more line. A full ring has a check mark. The numbers are written beside it                                                                            |
+| `RarityLabel`                                        | A rarity's name on the admin's colour, with its effect                                                                                                                                                                                                               | Wherever a rarity is named, once per group. Dark or white text, whichever reads best                                                                                                          |
+| `ItemImage`                                          | An item's image: a square, cropped, 12 px corners, no border                                                                                                                                                                                                         | Only the rarity's effect shows around it (glow, shine, rainbow)                                                                                                                               |
+| `PullBuildUp`                                        | The build-up before a pull is shown, in five stages                                                                                                                                                                                                                  | Brand colours until the last stage: only its length says how rare the pull is                                                                                                                 |
+| `Banner`                                             | One line above the content: `info` is quiet text, `warning` is tinted                                                                                                                                                                                                | For closed and paused queues                                                                                                                                                                  |
+| `Notice`                                             | News at the top of a page: a title, its content, a cross                                                                                                                                                                                                             | Stays until it is closed; never covers the page                                                                                                                                               |
+| `ErrorMessage`                                       | A line on `danger-soft`                                                                                                                                                                                                                                              | Text from `toUserMessage`                                                                                                                                                                     |
+| `Spinner`                                            | A ring in `fg-subtle`                                                                                                                                                                                                                                                | With a label                                                                                                                                                                                  |
 
-## Layout
+`Avatar`, `SeatDots` and `ProgressBar` are gone: a name, words ("1 seat free") and a ring replace them.
 
-- Every page uses `Page`: one centred column, 16 px side padding on phones, 24 px from `sm`. The board is the exception,
-  up to 1120 px wide.
-- Header: 56 px on phones, 64 px from `sm`, `surface` with a line under it: logo and name, then navigation
-  (from `lg`: Board, Dinner, Achievements and Gacha with the meta-game on, and for admins one "Admin" menu with their pages), then the theme and account menus. Below `lg` all pages are
-  in the account menu, and the logo leads to the board.
-- Board: one column on phones, two from `sm`, three from `lg`. Activities in a row are the **same height**
-  (grid `stretch`); "Up next" and the button sit at the bottom (`margin-top: auto`), so they line up across the row.
+## Navigation
 
-### Admin pages
+- **From `lg`: a sidebar**, 208 px, with a thin line at its right: the arcade's name (and logo), then Board, Dinner,
+  Achievements and Gacha, each with an icon. For an admin, "Admin" follows with Activities, Achievements, Items, Players,
+  Settings and Branding, always visible. The player's name at the bottom leads to Account. The current page is in `fg` and
+  500, the rest in `fg-subtle`. No background.
+- **Below `lg`: a bar at the bottom**, 64 px plus the phone's safe area: Board, Dinner, Achievements, Gacha, Account, an icon with an
+  11 px word (the one text below 12 px). There is no header.
+- With the meta-game off, Achievements and Gacha are not in either.
+- The page's column is centred in the room beside the sidebar.
 
-Settings and Branding: a page title with one line saying what the page changes, then sections. A form ends
-with its one primary button; after saving, a short confirmation below it says when the change shows. Settings
-groups its fields by feature, one section each ("Queue", "Dinner", "Prestige", "Gacha", "Join by QR code"); each field's hint says what it does and its range. The last section,
-"Backup", has no fields: what is in the file, a `warning-soft` box saying to keep it private, and one button.
+### Account
 
-Activities is a list to manage, not a form: the title with "Add an activity" beside it, then a
-`ListRow` per activity, sorted by name, each with a `Switch`. An activity that is off stays in its place, muted, with
-"Off" in its detail line. Adding and editing open a sheet with the fields; on/off is only in the list. Switching off
-asks first **only when someone is on the activity**, and says what happens to them ("2 plays end and 3 players leave
-the queue."). While the queues are paused, a `warning` banner says why the rows and switches are disabled. An activity
-with its own reward per cycle ends its detail line with it ("pays 500 coins"); an empty field in the sheet means the
-default from Settings, which the hint names.
+A page (`/account`) with the player's name as title and a row each for: Theme, Meta-game, Discord messages (only with a
+bot), Join by QR code, Change my password (players only), with the present value at the right ("Same as device", "On").
+Below `lg` an admin finds the admin pages here, under "Admin". "Log out" is quiet text at the end.
 
-Manage achievements is the same kind of list; the detail line is the achievement as a sentence, with what it pays
-("Cycles on any activity reach 1 / 3 / 10 · pays 100 / 200 / 500"). Its sheet asks for the parts of that sentence: what
-counts, where (one activity, any activity, all activities together, with a hint on what that means), and one row per
-level with what to reach, its reward and a button to remove it. "Resets after prestige" is a `Switch` beside its label and
-a hint; it isn't there for "Times prestiged" and "Given by the admin", which never reset. "Given by the admin" has only a
-reward instead of levels, and its row in the list has a "Give" button before the `Switch` while it is on: a
-sheet to find a player, then one that asks "Give Champion to alice?" with what it pays, because it can't be undone. In the list, the detail line ends with "resets after
-prestige". Once complete, the sentence they make shows at the end
-on `secondary-soft`, and under it what saving unlocks and pays at once, asked from the server; the button waits for that
-answer. Once somebody has the achievement, a note says so, and what it counts and the levels they have are disabled. The
-page is reached from "Manage" on the Achievements page and from the Admin menu. Numbers in a row of two use `TextField`, sharing the width, instead of `NumberField`. Switching one off
-doesn't ask first: nobody loses anything.
+## Popups
 
-Players lists every account, sorted by name, under a search field. A `ListRow` opens the account's sheet, which holds
-what the admin can do for that person: a reset code, "Give coins" (named after the currency), "Give free pulls" and
-"Give creations" (not with the meta-game off), whose button says exactly what, because it can't be undone, and
-"Ban this player", which asks first and says what happens.
-Banned players are in a second section, "Banned", with the date; it is only there when someone is. Their sheet has one
-action, "Unban". They are left out of the player picker.
+One shape: a title of 20 px, one thing, one button. No lines inside; space separates. Padding 32 px on a computer, 24 on
+a phone. It closes with a cross **or** with a quiet answer beside its button, never both. There are four kinds:
 
-### Manage items
+| Kind                     | Rules                                                                                                                                                                                                                             | Used for                                                                                                                             |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **A question**           | The title asks it, one or two sentences say what happens. The button repeats the verb, and the quiet answer beside it changes nothing ("Keep playing", "Cancel") and has the focus. No cross. Harmful ones have a red button text | End your play, end the event, prestige, switch off an activity in use, start or end a dinner phase, ban, delete, remove from a queue |
+| **A choice**             | Rows of 44 px without lines; an arrow when one goes a step further. A button only when something still has to be confirmed                                                                                                        | A player (admin), add a player, your order, sort by, theme, which creation to use                                                    |
+| **Something to fill in** | Only the needed fields. The button says what will happen ("Give 500 coins"); "This can't be undone." beside it when true                                                                                                          | Give, change my password, edit or add an activity, restaurant, achievement, item, rarity; Discord                                    |
+| **Something to look at** | The content is the popup, closing it is all there is to do                                                                                                                                                                        | An item, what a pull gave, a queue, a player's profile, an achievement's levels, a reset code                                        |
 
-A list of the rarities, each a `ListRow` with its `RarityLabel`, how many items it has and its share of the pulls. **No item
-is on this page**: the admin plays too, and only opening a rarity shows its items. That page is a grid of images in a
-`RarityFrame` with the name below; one opens the sheet to edit or delete it. Deleting asks first, in place.
+A next step replaces the popup, never a popup on a popup. **News is not a popup**: a `Notice` at the top of the page, so it
+never covers "Your turn".
 
-"Change the rarities" is a page of its own, saved as a whole with one button: a row per rarity with its label, its pull
-chance as a field in the row (so all of them can be balanced side by side) and up and down buttons. A line under the
-list says what the chances add up to and what is missing; the button waits for exactly 100%. Tapping a label opens a
-sheet with the rest: name, colour, effect, maximum creation chance, what a duplicate pays, and a live preview in both
-themes. "Remove this rarity" is disabled while it has items, and says how many. Without items, but with creations waiting, a line in
-`danger-ink` says how many of those are lost.
+## Screens
 
-### Rarities
+### Board
 
-The admin picks each rarity's colour and one **effect**: none, shine (a streak of light now and then), glow (a soft
-pulse in its colour) or rainbow (shifting colours instead of its own). The rainbow's colours are fixed: it stands for
-every colour. With reduced motion, nothing moves: the glow and the rainbow stay, standing still.
+A column of at most 800 px. From top to bottom:
 
-### Gacha
+1. **For the admin**, one quiet line: a green dot, "Event running since 17:05", then "Pause" and "End event" as text.
+   Without an event, "Start the event" is the outlined button.
+2. **The player's status**, always one place: the turn offer if there is one, else the activity being played, else the
+   best place in line. The activity in small text, the status in 30 px ("You're next", "You're #4", the time played), one line of
+   detail ("sam has been playing for 12:40", "jonas is next"). While playing, "Done playing" is the outlined button.
+   Not in a queue: "You're not in a queue yet" and one quiet line. No background, no chips for the other queues: the
+   player finds themself in bold in the rows.
+3. **One line about dinner** while a poll runs, with a link ("Dinner vote closes at 19:30. Vote"). Not for someone who
+   wants no food.
+4. **One row per activity**, with a line between rows, in the player's own order. Always the same height:
+   - its name with a small arrow, and who plays with the time ("dario 8:12, lotte 3:05"), who holds an offer ("elif is up")
+     or the free seats in words ("4 seats free", "noor 6:51, 1 seat free", "Free"). On a computer under the name, on a phone beside it;
+   - the queue **on one line**: position, name, label. "Nobody waiting" when empty;
+   - one text action at the end: "Join" (`add`) or "Leave". Nothing while playing it.
+5. "Change the order", quiet, under the list (not with one activity).
 
-The title with the player's balance under it, then `TabLinks`: "Pull" and "My items". With the meta-game off, there are no
-tabs, like on Achievements.
+**A long queue never wraps.** The line shows who fits from the front, **always the player themself with their real
+position** (`1 mira  2 jonas  …  7 You  +9`), and `+N` for everyone not shown. Names are cut with "…" when they must;
+positions, labels and the count never are. The same for players: "dario 8:12, lotte 3:05, +2".
 
-**Pull**: the price and three ways to pull: once (primary), a number the player types, and "Pull as many as I
-can". Every button says what it costs ("for free" when free pulls cover it), and is disabled when the player can't afford it, with one line saying so. After a prestige, a line in `secondary-ink` says how much more
-their duplicates pay. A second
-section counts the **waiting creations** per rarity, the rarest first, each with a "Create an item" button. With too many of them, a `warning-soft` line says why
-all buttons are disabled.
+The whole row opens the queue popup, except its action. On hover it lights up slightly (`surface-2`).
 
-**Free pulls** are named next to the balance, and a line in the section says that they are used first.
+Closed (no event) and paused queues have a `Banner`; actions are disabled and timers stand still at the pause.
 
-**Gift notice**: a `Notice` on top of every page, under the one about unlocks: "You got 5 Rare creations", or "You got
-gifts" with a list, where gifts of the same kind are added up. It says they are from the admin and links to the gacha.
+### A queue (popup)
 
-**Pulling** opens a sheet. Each pull has a build-up of one to five stages: every pull starts with the same quiet orb, and
-the lower the rarity's pull chance, the further it goes (rings, then rays and a shake, then faster and larger, then every
-colour). From 0.6 seconds for a common pull to 5.4 for the rarest. The chance decides, not the name, so it follows the
-admin's rarities:
-
-| Pull chance | Stages |
-| ----------- | ------ |
-| 20% or more | 1      |
-| Below 20%   | 2      |
-| Below 5%    | 3      |
-| Below 1%    | 4      |
-| Below 0.2%  | 5      |
-
-Then the result: the image in its `RarityFrame`, the rarity, the name, and "New!", what the duplicate was sold for, or what
-a creation is. "Show it" ends a build-up early. Several pulls follow each other by themselves; "Next" goes faster, and "Skip
-all" is there until the last one. Both ways end in a **recap of all of them**: per rarity what they gave, the rarest first,
-the images of the 20 rarest new items, and what the duplicates were sold for together. A single pull has no recap. Closing
-the sheet is skipping: nothing is lost. With reduced motion there is no build-up, and nothing moves on by itself.
-
-**Create an item** opens a sheet: on top a live preview (image in its `RarityFrame`, label, name), then the name, the
-description and the image. The rarity is fixed. A line under the name says while typing whether it is free; "An item with
-this name already exists." in `danger-ink` says nothing else about that item, and the button waits. Above the button, one
-line says that the player can't change or delete it afterwards. Closing the sheet keeps the creation. Afterwards a short
-confirmation shows under the list.
-
-An item made by a player says "Created by alice", quietly, where it is shown large: after a pull, in the collection and on
-the admin's sheet. One the admin added says nothing.
-
-**My items**: how many the player has of how many there are, a search field (name and description) and "Sort by": rarity,
-date or name, each both ways. By rarity, the grid is split into one section per rarity with its label and "12 of 74", also
-for a rarity they have nothing of. An item opens a sheet with its image large, its rarity and its description. Nothing
-says which items they miss.
-
-In Settings, the Gacha section says what a pull pays back on average to a player who has every item, without and with the
-highest prestige bonus, and warns (`warning-soft`) when the higher of the two reaches the price. It follows what is typed.
-
-### Passwords
-
-A new password is always typed twice; when the two differ, a line in `danger-ink` says so and the button stays
-disabled. "Change my password" (account menu, players only) also asks for the current one, and ends on a short "Password changed".
-"Forgot your password?" (under the login button) asks for the username, the admin's **reset code** and a new password,
-then logs in. The admin creates the code from the player's sheet: large and monospaced on `surface-2`, selected whole
-with one tap, with how long it works and a warning to send it privately. No copy button: browsers only allow it over
-HTTPS. An admin's sheet has no such button: one line says their password is the one in the `.env` file.
-
-### Order sheet
-
-Each player arranges their own board: "Change the order", a quiet link at the right above the activities (hidden with one
-activity), opens a sheet with one row per activity: a grip to drag it, its name, an up and a down `IconButton`.
-Dragging starts **only on the grip**, so the rest of the row still scrolls the list on a phone; the other rows make
-room as it moves. The buttons stay: they are the way for a keyboard and a screen reader. Nothing changes until "Save
-my order"; "Back to alphabetical" removes the player's order.
-
-### Discord sheet
-
-"Discord messages" in the account menu, only when the arcade has a bot. One field for the player's Discord user ID,
-where to find it in three steps on `surface-2`, and one primary button: "Turn on", or "Save" once they are on. The
-subtitle says whether they are on; "Turn off" (ghost) appears only then.
-
-### Achievements
-
-The title with the player's balance under it (and "Manage" beside it for an admin), then `TabLinks`: "Mine" and
-"Leaderboard".
-
-**Mine**: a "Sort by" field, then
-**every** achievement open in a list. A row has the name with the next reward (`secondary-ink`), what it
-counts with the progress in words ("2 of 3 cycles"), a `ProgressBar` to the next level, and the levels already unlocked.
-With "any activity" there is a row per activity. A repeatable achievement says "this run" after what it counts, and shows
-only this run. With nothing left to unlock, the reward and the bar are gone.
-A secret achievement they have says "Secret" there and never that levels are left; under the list, one line says how many
-secret achievements are left to find. With the
-meta-game off, there are no tabs: one line says so, with one button that opens the meta-game sheet.
-
-Above the list, a **Prestige** section, once there is a repeatable achievement or the player ever prestiged:
-how often they did, the achievements of this run with a `ProgressBar` to the threshold, what a prestige pays, and one
-primary button, disabled until it is possible. It asks first, in a sheet that says what starts over and what stays: a
-prestige can't be undone. It also says, in `secondary-ink`, how much more duplicates pay afterwards, unless that no longer
-grows. In Settings, its section says how many repeatable achievements a run offers, and warns
-(`warning-soft`) when that is below the threshold, because nobody can prestige then.
-
-One the admin gives shows no progress: only its reward, and "Unlocked" once the player has it.
-
-**Unlock notice**: a `Notice` on top of every page, above its content: "You unlocked 2 achievements", then for each its
-name, what the player did for it ("3 cycles on maimai") and what it paid. The newest three are named; "And 5 more: see
-your achievements" links to the page. It is not a sheet, because that could cover "Your turn", and it does not close by
-itself. Closing it closes it on the player's other devices too.
-
-**Leaderboard**: a second `TabLinks` under the first: "Achievements", "Prestiges" and "Items". One line says that whoever
-got there first is higher, then a row per player: rank, avatar, name, and the number ("14 achievements").
-The player's own row says "(you)".
-
-A row opens a sheet with "14 permanent · 2 prestiges" and `TabButtons`: "Achievements" and "Items", starting on items from
-the leaderboard for items. Achievements are one line each, like on "Mine" but without progress; a secret one the viewer
-doesn't have only says "Secret achievement". Items are grouped per rarity, the rarest first, with "3 of 14" and a small
-grid. Those the viewer doesn't have are one empty `RarityFrame` with their number and "You don't have them". The server
-sends nothing else about either.
-
-In the form, "Secret" is a second `Switch`, only there while the achievement is permanent.
-
-### Join by QR code
-
-A page from the account menu, for everyone, so a player can show it to a friend and the arcade can leave it on a TV. The
-title with one line, then, centred, the `QrCode`, as large as fits without scrolling, and the address under it. On an address that only works on this device (localhost) there is no code but a warning `Banner`, which
-links an admin to the settings.
-
-`QrCode` is dark on light in both themes, by setting the light theme on its own box: many phones can't read the reverse.
-
-### Meta-game sheet
-
-"Meta-game" in the account menu, for everyone. The subtitle says whether it is on, two short paragraphs say what it is
-and what switching does, and there is one button: "Turn on" (primary) or "Turn off" (text). It does not ask first:
-nothing is deleted, and the same button undoes it.
-
-### An activity on the board (fixed structure)
-
-1. Title row: activity name (Section) and `SeatDots`. With the meta-game on, one quiet line under the name says what a cycle
-   pays ("500 coins per cycle"); nothing when it pays nothing.
-2. **Playing**: one row per seat in use (avatar, name, time played); a turn offer shows as a row with "Offered"
-   and its countdown. Nobody: "No one is playing".
-3. **Up next**: label with the number waiting and "See all"; then exactly **three reserved rows** (position,
-   name, `Caught up` / `Priority` chips). Empty rows keep their space. The player's own row is tinted
-   `secondary-soft`.
-4. One full-width button: Join the queue / Leave the queue / Accept my turn / Done playing.
-
-### Status block
-
-At the top of the board, **always one place**: the turn offer if there is one, else the activity being played,
-else the best place in line. The other queues the player is in follow as small chips ("Also in line: SDVX #3"),
-which scroll to their activity. Not in any queue: quiet text instead of the `primary` block.
-
-### Queue sheet
-
-Opened from an activity's title or "See all": the full queue, playing then waiting. Tapping a player shows their
+The activity, then "1 seat, 4 waiting, 100 coins per cycle" (no coins with the meta-game off or when it pays nothing).
+"Playing" and "Waiting" with everyone on a row of their own, full names and labels; long lists scroll. "Leave the queue" or
+"Join the queue" at the end. Tapping a player shows their
 numbers: cycles tonight, forgiven cycles, catch-ups, skipped turns (numbers only, no sentence). "How is the order
 decided?" explains the fair queue in four short lines, with the maximum catch-up the board reports:
 
@@ -377,39 +227,186 @@ those cycles count as played, so they're lost.")
 
 **For the admin**, a player's details also hold the actions on them, only those possible now: "Put first" (waiting,
 not yet prioritized), "Set playing" (offered a turn, or a seat is free), "Remove from the queue" or, while they play,
-"End their play". They are text buttons: the sheet's one primary button stays the admin's own. Removing and ending
+"End their play". They are text actions. Removing and ending
 a play ask first, **in place** and naming the player, with the focus on "Cancel". "Add a player" at the bottom opens
 the player picker.
 
 ### Player picker
 
-Takes the queue sheet's place (never a sheet on a sheet for a next step); closing it goes back to the queue. A search
+Takes the queue popup's place; closing it goes back to the queue. A search
 field, then every account with where they are now ("Playing Wacca", "#2 in line here") in a list of fixed height.
-Players already in this queue are disabled. The picked one is tinted `secondary-soft`. At the bottom: "Add to the
-queue" (primary) and "Set playing now", disabled when every seat is taken, with one line saying so, or saying which
+Players already in this queue are disabled. The picked one has a check mark. At the bottom: "Add to the
+queue" (outlined) and "Set playing now", disabled when every seat is taken, with one line saying so, or saying which
 play it ends.
+
+### Your turn
+
+A popup that cannot be closed by tapping outside and has no cross: the activity, the countdown as a figure (72 px) with
+"left to accept", a 2 px line in `primary` that runs out, "Accept my turn" (outlined) and "Skip this turn" under it,
+centred. When accepting ends a play elsewhere, one line says so.
+
+### Gacha
+
+`TitleTabs` "Pull" and "My items", the balance at the right. No lines on either. With the meta-game off, one line
+says so, with one button that opens the meta-game popup; the same on Achievements.
+
+**Pull** is one thing, centred: a `BigNumber` with minus and plus (10 at first, or what they can afford when that is less), the button that says the price ("Pull
+for 1,000 coins", "Pull for free" when free pulls cover it) and under it "or use everything, 144 pulls". When it applies,
+one quiet line under that: free pulls are used first; a prestige makes duplicates pay more; they can't afford it; too
+many creations wait, so pulling is off until some are used (`danger-ink`). Disabled buttons always come with that line.
+
+**Waiting creations** are a sentence further down, not a section: "You found a [Rare] creation. Make your own item." With
+more: "You found 3 creations: 2 [Rare], 1 [Epic]." With several rarities, the link asks which one first.
+
+**My items**: a search field without a line ("Search your 15 items"; name and description) and a `SortMenu` (rarity, date, name, each both ways).
+Sorted by rarity, **one section per rarity**: its label and "2 of 4" once above it, then the images with only their name
+below. Space separates the sections.
+
+- **Rarer is larger.** Of the rarities shown, the two rarest have images of 220 px, the next two 160 px, the others 100 px.
+  On phones: two per row for the first four, three per row for the others. It goes by order, not by name: the admin makes the rarities.
+- **Short sections share a row** when they fit, 64 px apart, each under its own label.
+- A rarity they have nothing of has no section; one quiet line at the end says how many of those there are ("5 more rarities
+  to discover."). Nothing says which items they miss.
+- Sorted by date or name, it is one grid of 100 px images without labels.
+
+An item opens a popup: its image large, `RarityLabel`, description, "Created by lotte" (only for a player's item) and since
+when it is theirs.
+
+**Create an item** is a page (`/gacha/create/:rarityId`), not a popup, and **the item itself is the form**: the image (360
+px, "Choose a picture" on `surface-2` until there is one, then "Change picture" under it), the `RarityLabel`, the name typed at 34 px
+("Name your item"), under it whether it is free, and the description ("Tell its story"), all without lines. Beside each
+other on a computer, below each other on a phone (image 230 px). The button "Add it to the gacha" waits for all three and a
+free name. One line under it: "It's yours, and others can pull it right away. You can't change it afterwards." "‹ Gacha"
+leads back; leaving keeps the creation. "An item with this name already exists." in `danger-ink` says nothing else about that item.
+
+**Pulling** covers the screen: "3 of 10" and "Skip all" on top, the image, the label with "New!" or what the duplicate was
+sold for, the name at 30 px, its author, and "Next" at the bottom. Each pull has a build-up of one to five stages: every pull starts with the same quiet orb, and
+the lower the rarity's pull chance, the further it goes (rings, then rays and a shake, then faster and larger, then every
+colour). From 0.6 seconds for a common pull to 5.4 for the rarest. The chance decides, not the name, so it follows the
+admin's rarities:
+
+| Pull chance | Stages |
+| ----------- | ------ |
+| 20% or more | 1      |
+| Below 20%   | 2      |
+| Below 5%    | 3      |
+| Below 1%    | 4      |
+| Below 0.2%  | 5      |
+
+"Show it" ends a build-up early. Several pulls follow each other by themselves; "Next" goes faster, and "Skip
+all" is there until the last one. Both ways end in the recap. A single pull has no recap. Closing
+the popup is skipping: nothing is lost. With reduced motion there is no build-up, and nothing moves on by itself.
+
+**The recap** is a popup, "You pulled 10": the images of the 20 rarest new items, a row per rarity, the rarest first, with its label and what it
+gave, and what the duplicates were sold for.
+
+### Achievements
+
+`TitleTabs` "Mine" and "Leaderboard", the balance at the right. No lines on either.
+
+**Mine** opens with **the prestige**: a large `ProgressRing` ("5 / 8"), "3 more to prestige" and "It pays 500 coins and starts
+this run over." Once possible: "You can prestige" with the outlined button, which asks first and says what starts over,
+what stays, and how much more duplicates pay afterwards (unless that no longer grows). Tapping the ring shows how often
+they prestiged. It is only there once there is a repeatable achievement or the player ever prestiged.
+
+Then two sections, **"This run"** (what a prestige starts over) and **"Permanent"**, each with its own `SortMenu` on the
+line of its title: closest first, recently unlocked, biggest reward, name. A section without achievements isn't there. A row: `ProgressRing`, name, "4 of 5 cycles on any
+activity" or "Done for this run", and the next reward at the right. An achievement on "any activity" has a row per activity. Tapping a row shows
+its levels: what each asks and pays, and which they have. A secret one they have says "Secret", never that levels are
+left. One the admin gives has no progress: only its reward, and "Unlocked". At the end: "2 secret achievements left to find."
+
+**Leaderboard**: `TabLinks` "Achievements", "Prestiges", "Items". The top three side by side, their number as a figure (72
+px, 60 on phones) over rank and name; the others in rows without lines, the number right behind the name. "You" in 500. With the same number,
+whoever got there first is higher. Tapping a player opens their profile: "14 permanent, 2 prestiges" and `TabButtons`
+"Achievements" and "Items", starting on items from that leaderboard. A secret one the viewer doesn't have only says "Secret achievement". Items are
+grouped per rarity with "3 of 14"; those the viewer doesn't have are one empty image with their number and "You don't have
+them". The server sends nothing else about either.
+
+### Notices
+
+At the top of every page, above its content, one per kind. **Unlocks**: "You unlocked Night owl" (or "You unlocked 3 achievements"), what
+they did for it and what it paid; the newest three are named, "And 5 more" links to the page. **Gifts**: "You got 5 Rare
+creations", or "You got gifts" with a list where gifts of a kind are added up; from the admin, with a link to the gacha. Closing one closes it on the
+player's other devices too.
 
 ### Dinner
 
-One page for everyone, "Dinner", with at most one poll. The line under the title says what is open, until what time and
-how long that still is. Then, as sections:
+One page for everyone, with at most one poll. At the right of the title, the time left ("24:10 left to vote"). Then:
 
-1. **The admin's**: start a poll, end the current phase, hide it from players or show it. Starting and ending ask first.
-2. **What you can do now**: while voting, every restaurant as a row; tapping gives it the next rank ("1st", "2nd",
-   "3rd", in `primary`), tapping again takes it away. While ordering, the shortlist to choose from and a `TextArea`.
-   Both show what you answered before, and can be changed until the phase ends. "I don't want food" (ghost) is not
-   final either: voting or ordering undoes it.
-3. **Orders** (from ordering on): grouped **by restaurant**, ready to read out on the phone, with how many ordered and
-   who still has to.
-4. **Points**: a `ListRow` per restaurant with points; opening it shows who chose it first, second and third.
-5. **Restaurants** (admin): a list to manage, like Activities. Off: not in the next poll.
+1. **What you can do now.** Voting: "Tap up to three, your favourite first.", every restaurant as a row; tapping gives it the next rank ("1st" in
+   `primary-ink`), tapping again takes it away. "Send my vote" (outlined) and "I don't want food". Ordering: the shortlist to choose
+   from and a `TextArea`. Both show what they answered before and can be changed until the phase ends.
+2. **Orders** (from ordering on): grouped **by restaurant**, ready to read out on the phone, with how many ordered and who
+   still has to.
+3. **Points so far**: a row per restaurant; opening it shows who chose it first, second and third.
+4. **The admin's**: start a poll, end the phase, hide or show it, as text actions (the outlined button only when there is nothing to vote on); starting and ending ask first. Then
+   the restaurants, a list to manage. Off: not in the next poll.
 
-On the board, one `Banner` while a poll runs says what to do, until when, with a link. Not for someone who wants no food.
+### Log in, register, reset a password
 
-### "Your turn"
+A narrow column in the middle of the screen, without navigation: the arcade's logo and name, the fields, the outlined button,
+quiet links under it. A new password is always typed twice; when the two differ, a line in `danger-ink` says so and the button stays
+disabled. "Change my password" (account menu, players only) also asks for the current one, and ends on a short "Password changed".
+"Forgot your password?" (under the login button) asks for the username, the admin's **reset code** and a new password,
+then logs in. The admin creates the code from the player's popup: large, selected whole with one tap, with how long it works and a warning to send it privately. No copy button: browsers only allow it over
+HTTPS.
 
-A sheet that cannot be dismissed by tapping outside: the activity, a countdown ring in `primary`, "Accept my turn"
-(primary) and "Skip this turn". When accepting ends a play elsewhere, a `secondary-soft` note says so.
+### Join by QR code
+
+The `QrCode`, as large as fits without scrolling, centred, with the address under it and "Scan to join". On an address that
+only works on this device (localhost) there is a warning `Banner` instead of a code, which links an admin to the settings.
+The code is dark on light in both themes: many phones can't read the reverse.
+
+### Meta-game, Discord, your order (popups)
+
+- **Meta-game**: a `Switch` "I take part" and what switching does. It doesn't ask first: nothing is deleted.
+- **Discord messages**: one field for the player's Discord user ID, where to find it in three steps, "Turn on" or "Save"
+  (outlined), and "Turn off" (text) once they are on.
+- **Your order**: a row per activity with a grip. Dragging starts **only on the grip**, so the rest still scrolls on a phone. The grip
+  is also a button: the arrow keys move its row, for a keyboard and a screen reader. "Save my order"
+  (outlined) and "Back to alphabetical" (text).
+
+### Admin: lists to manage
+
+Activities, achievements, items, rarities, players and restaurants are one kind of page: the title with "Add ..." (`add`)
+at the right, then `ListRow`s. What is off stays in its place, muted, with "Off" in its detail line. On and off is only in
+the list. Adding and editing open a popup; it holds "Delete" where that is possible.
+
+- **Activities**: "2 seats, pays 500 coins". Switching off asks first **only when someone is on it**, and says what happens to
+  them. While the queues are paused, a `warning` banner says why rows and switches are disabled. An empty reward is the
+  default from Settings, which the hint names.
+- **Achievements**: the detail line is the rule in words ("3 cycles, resets after prestige"). The popup asks for the parts of that sentence: what
+  counts, where, and a row per level (what to reach, its reward, remove), "Resets after prestige" and "Secret" as
+  switches (secret only while it is permanent; neither resets for "Times prestiged" and "Given by the admin"). Once complete, it shows
+  the sentence, and what saving unlocks and pays at once, asked from the server; the button waits for that answer. Once
+  somebody has it, a note says so, and what it counts and the levels they have are disabled. One given by the admin has a
+  "Give" text action in its row: a player picker, then a question naming the player and what it pays.
+- **Items**: the rarities as rows: label, number of items, share of the pulls. **No item is on this page**: the admin plays too, and only
+  opening a rarity shows its items, as a grid like My items. "Change the rarities" is quiet text under the list.
+- **Rarities**: saved as a whole. A row per rarity: its label (opens the rest: name, colour, effect, maximum creation chance, what a duplicate pays,
+  a preview in both themes), its pull chance as a field, a grip to move it (as in "Your order"). "Adds up to 100%" beside
+  the button, which waits for that. "Remove this rarity" is disabled while it has items, and says how many; a line in `danger-ink` says how many waiting creations would be lost.
+- **Players**: a search field, a row per account, "Banned" as a second section when someone is. A player's popup is a choice: give coins,
+  free pulls or creations (not with their meta-game off), a password reset code, and "Ban this player" in `danger-ink`. A
+  banned one only has "Unban". For an admin, one line says their password is the one in the `.env` file.
+
+### Rarities
+
+The admin picks each rarity's colour and one **effect**: none, shine (a streak of light now and then), glow (a soft
+pulse in its colour) or rainbow (shifting colours instead of its own). The rainbow's colours are fixed: it stands for
+every colour. With reduced motion, nothing moves: the glow and the rainbow stay, standing still.
+
+### Admin: settings and branding
+
+**Settings**: `TabLinks` Queue, Dinner, Prestige, Gacha, QR code, Backup, each with its own address. A tab is a column of
+`NumberField`s and one "Save". Warnings stay with their field: Prestige says how many repeatable achievements a run offers and warns when that is
+below the threshold; Gacha says what a pull pays back on average, without and with the highest prestige bonus, and warns
+when the higher reaches the price (it follows what is typed). Backup has no fields: what is in the file, a warning to keep it private, one button.
+
+**Branding**: the fields at the left, at the right a live preview of the board in both themes, which are the only framed
+boxes in the app. Below each other on a phone.
+
+After saving, a short confirmation stands beside the button.
 
 ## Words
 
@@ -422,12 +419,14 @@ A sheet that cannot be dismissed by tapping outside: the activity, a countdown r
 
 ## Never
 
-- A box around content: a border on all sides or a filled panel. Lines and space do it.
-- A tall or stretched solid button on a computer.
-- A second solid button on a screen or in a sheet, or an outlined one.
+- A filled button. (Tried: solid, a soft tint, black. The thin outline was chosen.)
+- Two outlined buttons on one screen or in one popup, or a button stretched wider than its words.
+- A box around content, or a line between two sections.
+- A horizontal progress bar.
+- The same label on every item of a group.
+- A label replaced by an icon or a dot.
 - A weight above 500, or a second font.
 - A fixed colour for anything brand-related, or `primary` on information (use `secondary`).
-- A label replaced by an icon or a dot.
-- A list that grows the board: long lists live in a sheet.
+- A queue that wraps, or a list that grows the board.
 - Emoji as icons; icons are inline SVG with `currentColor`.
-- Text below 12 px, or contrast below 4.5:1 (3:1 for 24 px and up).
+- Text below 12 px (except the bottom bar), or contrast below 4.5:1 (3:1 for 24 px and up).

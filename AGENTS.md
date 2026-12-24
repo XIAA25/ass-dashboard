@@ -27,7 +27,7 @@ follows the reference project's dashboards. Read versions from `package.json`.
 - `src/main.tsx`, `src/App.tsx`: entry and routes
 - `src/api/`: the HTTP layer and one file per backend area (`auth.ts`, `branding.ts`, ...)
 - `src/auth/`: the login gate and admin-only routes
-- `src/board/`: the home screen: activity cards, the player's status, the "your turn" dialog, the admin's evening
+- `src/board/`: the home screen: activity rows, the player's status, the "your turn" popup, the admin's evening
   controls, and the pure functions saying where a player is (`places.ts`)
 - `src/achievements/`: how an achievement is worded, and how a player's list is sorted
 - `src/gacha/`: the gacha's chances as people read and type them, how long a pull's build-up is and what its recap
@@ -64,13 +64,14 @@ needs something it does not describe extends DESIGN.md first, then the code.
 
 - Build screens from `src/components/ui/` only; do not restyle a component from the outside. Every page starts with
   `Page`, and its parts are `Section`s.
-- Light and flat: no boxes around content, at most one solid (`primary`) button per screen or sheet, font weights 400
-  and 500 only. Go through the checklist in DESIGN.md before adding something to a screen.
+- Light and flat: sections are set apart by space, lines are only for the rows of a list, at most one outlined button per
+  screen or popup and never a filled one, font weights 400 and 500 only. Go through the checklist in DESIGN.md before
+  adding something to a screen, and read its "Never" list.
 - Colours only through the tokens of `src/index.css`: neutrals (`bg`, `surface`, `surface-2`, `border`,
-  `border-strong`, `fg`, `fg-muted`, `fg-subtle`), brand (`primary`, `on-primary`, `primary-hover`,
+  `border-strong`, `outline`, `fg`, `fg-muted`, `fg-subtle`), brand (`primary`, `on-primary`, `primary-hover`,
   `primary-soft`, `primary-ink`, and the same for `secondary`), status (`success`, `warning`, `danger` and their
   `-soft`). **Never** a fixed colour (`bg-blue-600`, `#2563eb`, an inline `style` colour).
-- `primary` is for what a player acts on, `secondary` for information (DESIGN.md, principle 6).
+- `primary` is for what a player can add, join or choose, `secondary` for information (DESIGN.md, principle 8).
 - Text on a brand surface is `text-on-primary` / `text-on-secondary` (chosen for contrast). Brand colours used
   as text on a surface are `text-primary-ink` / `text-secondary-ink`.
 - New shades are derived in `index.css` with `color-mix()` from the raw variables, never added as fixed values.
