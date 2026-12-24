@@ -12,7 +12,7 @@ import { DEFAULT_BRANDING } from '../theme/branding'
 const WHOLE_NUMBER = /^\d+$/
 
 /**
- * Adds an activity, or edits one (DESIGN.md, Admin pages). On/off is not here: it is the switch in the list, and
+ * Adds an activity, or edits one (DESIGN.md, Lists to manage). On/off is not here: it is the switch in the list, and
  * saving keeps it as it is. The backend checks the name and the ranges again and words any refusal.
  */
 export function ActivityPopup({

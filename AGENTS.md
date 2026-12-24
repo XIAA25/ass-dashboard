@@ -34,7 +34,8 @@ follows the reference project's dashboards. Read versions from `package.json`.
   holds, searching and sorting a collection, and gifts with the notice about them
 - `src/dinner/`: the dinner poll: voting, ordering, the order list, the admin's restaurants
 - `src/components/`: the app shell; `src/components/ui/`: the component set of DESIGN.md
-- `src/pages/`: one component per screen
+- `src/pages/`: one component per screen, with the popups only that screen opens; `src/pages/settings/`: the tabs of the
+  admin's settings
 - `src/theme/`: the branding (colours, name, logo) and each player's theme (light, dark, device), and how they
   are applied
 - `src/lib/`: small helpers with no screen of their own (server time, durations, waiting until typing stops)

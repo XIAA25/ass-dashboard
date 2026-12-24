@@ -6,7 +6,7 @@ import { Button, ErrorMessage, Popup, TextField } from './ui'
 
 const FORM_ID = 'change-password-form'
 
-/** A player changes their own password (DESIGN.md, Passwords). */
+/** A player changes their own password (DESIGN.md, Log in, register, reset a password). */
 export function ChangePasswordPopup({ onClose }: { onClose: () => void }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')

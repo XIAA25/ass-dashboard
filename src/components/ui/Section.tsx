@@ -5,7 +5,6 @@ export function Section({
   title,
   label,
   control,
-  className,
   children,
 }: {
   title?: ReactNode
@@ -13,17 +12,11 @@ export function Section({
   label?: string
   /** At the right of the title: how it is sorted, what can be added. */
   control?: ReactNode
-  /** Until the last screen moved to the new design. */
-  className?: string
   children: ReactNode
 }) {
   const titleId = useId()
   return (
-    <section
-      aria-labelledby={title ? titleId : undefined}
-      aria-label={title ? undefined : label}
-      className={className}
-    >
+    <section aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : label}>
       {title && (
         <div className="-mt-3 mb-1 flex min-h-11 items-center justify-between gap-6">
           <h2 id={titleId} className="text-sm font-normal tracking-normal text-fg-subtle">

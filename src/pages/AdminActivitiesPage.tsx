@@ -20,7 +20,7 @@ import { DEFAULT_BRANDING } from '../theme/branding'
 import { ActivityPopup } from './ActivityPopup'
 
 /**
- * The admin's list of activities (DESIGN.md, Admin pages): add, edit, switch on and off. There is no delete: the
+ * The admin's list of activities (DESIGN.md, Lists to manage): add, edit, switch on and off. There is no delete: the
  * history refers to activities, so they are only switched off (queue spec Q-D5).
  */
 export function AdminActivitiesPage() {

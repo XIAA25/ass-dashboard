@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import type { RarityEffect } from '../../api/types'
 import { textColorOn } from '../../theme/branding'
 
@@ -55,16 +55,5 @@ export function ItemImage({
         </span>
       )}
     </span>
-  )
-}
-
-/** Until the last screen moved to the new design: `ItemImage` replaces it. */
-export function RarityFrame({ rarity, children }: { rarity: RarityLook; children: ReactNode }) {
-  return (
-    <div {...look(rarity)} className="rarity aspect-square w-full rounded-xl p-[3px]">
-      <div className="flex size-full items-center justify-center overflow-hidden rounded-[9px] bg-surface-2">
-        {children}
-      </div>
-    </div>
   )
 }

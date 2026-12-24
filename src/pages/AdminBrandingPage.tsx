@@ -18,7 +18,7 @@ import { brandVariables } from '../theme/branding'
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 /**
- * The admin brands the installation: name, primary and secondary colours, the currency's name, logo (DESIGN.md, Brand). The preview
+ * The admin brands the installation: name, primary and secondary colours, the currency's name, logo (DESIGN.md, Settings and branding). The preview
  * shows the unsaved values in both themes, on its own boxes only (the brand variables and the theme are set on
  * them), so the rest of the app does not change until saving.
  */

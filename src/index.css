@@ -139,12 +139,6 @@
     margin: 0;
   }
 
-  /* Section labels: "Playing", "Up next". */
-  .label {
-    font-size: 13px;
-    color: var(--fg-subtle);
-  }
-
   /* Times and countdowns: figures of equal width, so they do not shake as they change. */
   .timer {
     font-variant-numeric: tabular-nums;

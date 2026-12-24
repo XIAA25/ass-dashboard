@@ -8,7 +8,7 @@ import { ChoiceRow, ErrorMessage, Popup, Question, SearchField, Spinner } from '
 import { DEFAULT_BRANDING } from '../theme/branding'
 
 /**
- * Gives an achievement by hand (DESIGN.md, Admin pages): choose a player, then confirm, because it pays them and can't be
+ * Gives an achievement by hand (DESIGN.md, Lists to manage): choose a player, then confirm, because it pays them and can't be
  * undone.
  */
 export function GiveAchievementPopup({ rule, onClose }: { rule: AchievementRule; onClose: () => void }) {

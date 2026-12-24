@@ -9,7 +9,7 @@ import { Button, ErrorMessage, List, ListRow, Page, Spinner, Switch } from '../c
 import { AchievementPopup } from './AchievementPopup'
 import { GiveAchievementPopup } from './GiveAchievementPopup'
 
-/** The admin's list of achievements (DESIGN.md, Admin pages): add, edit, switch on and off. Never deleted. */
+/** The admin's list of achievements (DESIGN.md, Lists to manage): add, edit, switch on and off. Never deleted. */
 export function AdminAchievementsPage() {
   const rules = useAchievementRules()
   const activities = useActivities()

@@ -7,7 +7,7 @@ import { NewPasswordFields } from '../components/NewPasswordFields'
 import { Button, ErrorMessage, QuietLink, TextField } from '../components/ui'
 import { AuthLayout } from './AuthLayout'
 
-/** A player who forgot their password sets a new one with the code the admin gave them (DESIGN.md, Passwords). */
+/** A player who forgot their password sets a new one with the code the admin gave them (DESIGN.md, Log in, register, reset a password). */
 export function ForgotPasswordPage() {
   const me = useMe()
   const queryClient = useQueryClient()

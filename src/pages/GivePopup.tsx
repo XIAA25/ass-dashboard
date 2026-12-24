@@ -13,7 +13,7 @@ const MAX: Record<Gift['kind'], number> = { COINS: 1_000_000, FREE_PULLS: 1000, 
 /** What the field starts with: a modest gift, that is right more often than an empty field. */
 const FIRST: Record<Gift['kind'], string> = { COINS: '100', FREE_PULLS: '1', CREATIONS: '1' }
 
-/** The admin gives a player something for the gacha (DESIGN.md, Admin pages). The button says exactly what. */
+/** The admin gives a player something for the gacha (DESIGN.md, Lists to manage). The button says exactly what. */
 export function GivePopup({ user, kind, onClose }: { user: User; kind: Gift['kind']; onClose: () => void }) {
   const { currencyName } = useBranding().data ?? DEFAULT_BRANDING
   const rarities = useRarities()

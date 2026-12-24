@@ -66,7 +66,7 @@ interface LevelFields {
 const EMPTY_LEVEL: LevelFields = { threshold: '', reward: '', fixed: false }
 
 /**
- * Adds an achievement, or edits one (DESIGN.md, Admin pages): the parts of a sentence, and the sentence they make.
+ * Adds an achievement, or edits one (DESIGN.md, Lists to manage): the parts of a sentence, and the sentence they make.
  * On/off is the switch in the list. Before saving, the backend says what it unlocks and pays: that can't be undone. It
  * also checks everything again and words any refusal.
  */

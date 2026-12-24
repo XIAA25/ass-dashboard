@@ -82,17 +82,14 @@ export function MyItems({ rarities }: { rarities: RarityProgress[] }) {
   )
 }
 
-/** One item, to look at. `since` only for the player's own. */
-export function ItemPopup({
+/** One item, to look at. */
+function ItemPopup({
   item,
   rarity,
-  mine = true,
   onClose,
 }: {
   item: OwnedItem
   rarity: Pick<RarityProgress, 'name' | 'color' | 'effect'> | undefined
-  /** Whether it is from the player's own collection: then it says since when. */
-  mine?: boolean
   onClose: () => void
 }) {
   return (
@@ -109,11 +106,9 @@ export function ItemPopup({
         <p className="mt-3 w-full text-[15px] leading-[1.55] wrap-break-word whitespace-pre-line text-fg-muted">
           {item.description}
         </p>
-        {mine && (
-          <p className="mt-3 text-[13px] text-fg-subtle">
-            Yours since {new Date(item.unlockedAt).toLocaleDateString(undefined, { dateStyle: 'long' })}
-          </p>
-        )}
+        <p className="mt-3 text-[13px] text-fg-subtle">
+          Yours since {new Date(item.unlockedAt).toLocaleDateString(undefined, { dateStyle: 'long' })}
+        </p>
       </div>
     </Popup>
   )
