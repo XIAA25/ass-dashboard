@@ -149,7 +149,7 @@ All in `src/components/ui/`. A screen composes them; it does not restyle them.
 | `RarityLabel`                                        | A rarity's name on the admin's colour, with its effect                                                                                                                                                                                                               | Wherever a rarity is named, once per group. Dark or white text, whichever reads best                                                                                                          |
 | `BrandMark`                                          | The arcade's logo and name. Until a logo is uploaded, `DefaultLogo`: a grinning pixel alien, drawn for this project, in `primary`                                                                                                                                    | Sidebar and login; the logo is also the tab icon. `DefaultLogo` is 10 pixels high, so give it a height of 20, 30, 50 px                                                                       |
 | `ItemImage`                                          | An item's image: a square, cropped, 12 px corners, no border                                                                                                                                                                                                         | Only the rarity's effect shows around it (glow, shine, rainbow)                                                                                                                               |
-| `PullBuildUp`                                        | The build-up before a pull is shown, in five stages                                                                                                                                                                                                                  | Brand colours until the last stage: only its length says how rare the pull is                                                                                                                 |
+| `PullCapsule`                                        | The capsule a pull comes out of, in one to five stages, then its opening                                                                                                                                                                                             | Only the wait says how rare the pull is: the rarity's colour shows when it opens                                                                                                              |
 | `Banner`                                             | One line above the content: `info` is quiet text, `warning` is tinted                                                                                                                                                                                                | For closed and paused queues                                                                                                                                                                  |
 | `Notice`                                             | News on one line at the top of a page, in `secondary-ink`: what it is, an arrow, one detail, a cross. No box                                                                                                                                                         | Tapping it opens a popup with the rest, and the line is gone; the cross removes it unread. Never covers the page                                                                              |
 | `ErrorMessage`                                       | A line on `danger-soft`                                                                                                                                                                                                                                              | Text from `toUserMessage`                                                                                                                                                                     |
@@ -293,9 +293,18 @@ free name. One line under it: "It's yours, and others can pull it right away. Yo
 leads back; leaving keeps the creation. "An item with this name already exists." in `danger-ink` says nothing else about that item.
 
 **Pulling** covers the screen: "3 of 10" and "Skip all" on top, the image, the label with "New!" or what the duplicate was
-sold for, the name at 30 px, its author, and "Next" at the bottom. Each pull has a build-up of one to five stages: every pull starts with the same quiet orb, and
-the lower the rarity's pull chance, the further it goes (rings, then rays and a shake, then faster and larger, then every
-colour). From 0.6 seconds for a common pull to 5.4 for the rarest. The chance decides, not the name, so it follows the
+sold for, the name at 30 px, its author, and "Next" at the bottom. Each pull comes out of
+a **capsule** like those of a gacha machine: the upper half clear, the lower in `primary`, with only a dark shape inside. It
+opens after one to five stages, and the lower the rarity's pull chance, the more there are:
+
+1. It falls and bounces once.
+2. It rocks twice.
+3. It leaves the ground, and light comes through the seam.
+4. More light, the room gets darker, and it trembles.
+5. More again, then the light goes out. A moment of silence.
+
+Then the halves fly apart and the image grows out of it. Only now the rarity's colour shows, as light, rings and sparks: hardly any for
+a common pull, so many in a row stay calm. A rarity with the rainbow effect opens in every colour. On white the light from the seam is amber, and the room stays white. From 0.6 seconds for a common pull to 5.4 for the rarest. The chance decides, not the name, so it follows the
 admin's rarities:
 
 | Pull chance | Stages |
@@ -308,7 +317,7 @@ admin's rarities:
 
 "Show it" ends a build-up early. Several pulls follow each other by themselves; "Next" goes faster, and "Skip
 all" is there until the last one. Both ways end in the recap. A single pull has no recap. Closing
-the popup is skipping: nothing is lost. With reduced motion there is no build-up, and nothing moves on by itself.
+the popup is skipping: nothing is lost. With reduced motion there is no capsule, and nothing moves on by itself.
 
 **The recap** is a popup, "You pulled 10": the images of the 20 rarest new items, a row per rarity, the rarest first, with its label and what it
 gave, and what the duplicates were sold for.
