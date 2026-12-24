@@ -52,7 +52,7 @@ export function ruleSentence(
   if (statistic === 'GIVEN_BY_ADMIN') return STATISTIC_WORDS[statistic]
   // While the activities load, or before one is chosen, the general words stand in for its name.
   const activity = activities.find((one) => one.id === activityId)?.name
-  const where = scope === null || scope === 'ALL_ACTIVITIES' ? '' : ` on ${activity ?? SCOPE_WORDS[scope]}`
+  const where = scope === null ? '' : ` on ${activity ?? SCOPE_WORDS[scope]}`
   const [only] = levels
   if (levels.length === 1 && only.threshold === 1) return `${levelWords(statistic, 1)}${where}`
   const thresholds = levels.map((level) => level.threshold.toLocaleString()).join(', ')

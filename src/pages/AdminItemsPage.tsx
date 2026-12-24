@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { counted } from '../achievements/words'
 import { toUserMessage } from '../api/errors'
 import { useRarities } from '../api/gacha'
@@ -13,7 +12,6 @@ import { EditItemPopup } from './EditItemPopup'
  */
 export function AdminItemsPage() {
   const rarities = useRarities()
-  const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
   const list = rarities.data ?? []
 
@@ -42,7 +40,7 @@ export function AdminItemsPage() {
                   </span>
                 }
                 arrow={false}
-                onSelect={() => navigate(`/admin/items/${rarity.id}`)}
+                to={`/admin/items/${rarity.id}`}
               />
             ))}
           </List>

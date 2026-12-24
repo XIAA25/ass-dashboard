@@ -68,23 +68,25 @@ try {
 
   const players = page.getByRole('list', { name: 'Players', exact: true })
   const banned = page.getByRole('list', { name: 'Banned' })
-  const sheet = page.getByRole('dialog', { name: ann.username })
+  const sheet = page.getByRole('dialog', { name: ann.username, exact: true })
+  const question = page.getByRole('dialog', { name: `Ban ${ann.username}?` })
 
   // 1. Banning.
   await openAdminPage(page, 'Players')
   await page.getByLabel('Find a player').fill(ann.username)
   await players.getByRole('button', { name: new RegExp(ann.username) }).click()
   await sheet.getByRole('button', { name: 'Ban this player' }).click()
+  await question.waitFor()
   await page.screenshot({ path: join(OUT, 'desktop-question.png') })
-  await sheet.getByRole('button', { name: 'Cancel' }).click()
+  await question.getByRole('button', { name: 'Cancel' }).click()
   check(
     'banning asks first, and Cancel changes nothing',
     (await queue()) === `${ann.username}||${bob.username}`,
     await queue(),
   )
   await sheet.getByRole('button', { name: 'Ban this player' }).click()
-  await sheet.getByRole('button', { name: `Ban ${ann.username}` }).click()
-  await sheet.waitFor({ state: 'hidden' })
+  await question.getByRole('button', { name: `Ban ${ann.username}` }).click()
+  await question.waitFor({ state: 'hidden' })
   await banned.getByRole('button', { name: new RegExp(ann.username) }).waitFor()
   check(
     'the player moves to the Banned list',
@@ -110,8 +112,8 @@ try {
   await annPage.screenshot({ path: join(OUT, 'phone-login-dark.png') })
 
   // 3. The player picker.
-  await page.getByRole('link', { name: 'Board', exact: true }).last().click()
-  await page.getByRole('article', { name: activity.name }).getByRole('button', { name: 'See all' }).click()
+  await page.getByRole('link', { name: 'Board', exact: true }).click()
+  await page.getByRole('button', { name: activity.name, exact: true }).click()
   await page.getByRole('button', { name: 'Add a player' }).click()
   const picker = page.getByRole('dialog', { name: 'Add a player' })
   await picker.getByLabel('Find a player').fill(`b${RUN}`)

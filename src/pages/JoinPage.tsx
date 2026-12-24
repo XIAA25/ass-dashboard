@@ -17,7 +17,7 @@ export function JoinPage() {
   // Without an address from the admin: the one this page is open on, unless only this device can open that.
   const address = playerAddress ?? (isThisDevice(window.location.hostname) ? null : window.location.origin)
   return (
-    <Page title="Join by QR code" back={{ to: '/account', label: 'Account' }} width="form">
+    <Page title="Join by QR code" back={{ to: '/account', label: 'Account' }} width="wide">
       {address ? (
         // As large as fits without scrolling, for a TV across the room.
         <div className="mx-auto flex w-[min(100%,max(220px,calc(100dvh-340px)))] flex-col items-center text-center">

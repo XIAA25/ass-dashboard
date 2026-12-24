@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { UnlockNotice } from '../achievements/UnlockNotice'
 import { useMe } from '../api/auth'
 import { useBranding } from '../api/branding'
@@ -38,9 +38,9 @@ function Sidebar({ me, pages }: { me: User; pages: NavPage[] }) {
   const branding = useBranding().data ?? DEFAULT_BRANDING
   return (
     <div className="fixed inset-y-0 left-0 z-30 hidden w-52 flex-col overflow-y-auto border-r border-border bg-bg px-3 pt-7 pb-5 lg:flex">
-      <div className="px-3 pb-6">
+      <header className="px-3 pb-6">
         <BrandMark name={branding.name} logoUrl={branding.logoUrl} />
-      </div>
+      </header>
       <nav aria-label="Main" className="flex flex-col">
         {pages.map((page) => (
           <SideLink key={page.path} to={page.path} icon={<page.icon size={18} />}>
@@ -105,10 +105,11 @@ function BottomBar({ pages }: { pages: NavPage[] }) {
           {page.label}
         </NavLink>
       ))}
-      <NavLink to="/account" aria-current={inAccount ? 'page' : undefined} className={barItem(inAccount)}>
+      {/* Not a NavLink: that only knows its own address. */}
+      <Link to="/account" aria-current={inAccount ? 'page' : undefined} className={barItem(inAccount)}>
         <AccountIcon size={20} />
         Account
-      </NavLink>
+      </Link>
     </nav>
   )
 }

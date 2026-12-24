@@ -50,10 +50,35 @@ export async function logIn(page, username, password) {
   await page.waitForURL((url) => !url.pathname.endsWith('/login'))
 }
 
-/** Opens an admin page from the header's Admin menu (a wide window; on phones the pages are in the account menu). */
+/** Opens an admin page from the sidebar (a wide window; on phones the pages are on the Account page). */
 export async function openAdminPage(page, name) {
-  await page.getByRole('button', { name: 'Admin', exact: true }).click()
-  await page.getByRole('menuitem', { name, exact: true }).click()
+  await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name, exact: true }).click()
+}
+
+/** Opens a tab of the admin's settings. */
+export async function openSettings(page, tab) {
+  await openAdminPage(page, 'Settings')
+  await page
+    .getByRole('navigation', { name: 'Settings' })
+    .getByRole('link', { name: tab, exact: true })
+    .click()
+  await page.getByRole('region', { name: tab, exact: true }).waitFor()
+}
+
+/** Opens the Account page: at the foot of the sidebar under the player's name, or last in a phone's bar. */
+export async function openAccount(page) {
+  await page.locator('a[href="/account"]:visible').click()
+  await page.getByRole('list', { name: 'Account' }).waitFor()
+}
+
+/** A line of the Account page ("Theme", "Meta-game", "Discord messages", "Change my password"). */
+export const accountLine = (page, title) =>
+  page.getByRole('list', { name: 'Account' }).getByRole('button', { name: new RegExp(`^${title}`) })
+
+export async function logOut(page) {
+  await openAccount(page)
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.waitForURL('**/login')
 }
 
 export const css = (locator, property) =>

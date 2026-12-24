@@ -68,9 +68,19 @@ function statusOf(place: Place, now: number): { title: string; detail: ReactNode
   }
 }
 
-function whoIsNext(activity: BoardActivity): string {
+/** Always one line: a very long name is cut, what is said about it is not. */
+function About({ name, children }: { name: string; children: string }) {
+  return (
+    <span className="timer flex">
+      <span className="truncate">{name}</span>
+      <span className="shrink-0 whitespace-pre"> {children}</span>
+    </span>
+  )
+}
+
+function whoIsNext(activity: BoardActivity): ReactNode {
   const next = activity.offered[0] ?? activity.waiting[0]
-  return next ? `${next.username} is next` : 'Nobody is waiting'
+  return next ? <About name={next.username}>is next</About> : 'Nobody is waiting'
 }
 
 /** Whoever has played the longest: most likely the next to stop. */
@@ -80,13 +90,13 @@ function whoPlays(activity: BoardActivity, now: number): ReactNode {
   )[0]
   if (longest?.playStartedAt) {
     return (
-      <span className="timer">
-        {longest.username} has been playing for {durationTo(longest.playStartedAt, now)}
-      </span>
+      <About
+        name={longest.username}
+      >{`has been playing for ${durationTo(longest.playStartedAt, now)}`}</About>
     )
   }
   const offered = activity.offered[0]
-  return offered ? `${offered.username} is up` : null
+  return offered ? <About name={offered.username}>is up</About> : null
 }
 
 function durationTo(from: number | string, to: number | string): string {

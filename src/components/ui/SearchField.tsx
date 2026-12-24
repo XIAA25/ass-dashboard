@@ -1,6 +1,9 @@
 import type { InputHTMLAttributes } from 'react'
 
-/** Searches the list below it (DESIGN.md): quiet, with a line only while someone types in it. */
+/**
+ * Searches the list below it (DESIGN.md): quiet, with a line only while someone types in it. Not `type="search"`: there
+ * the browser takes the first Escape to empty the field, instead of closing the popup it is in.
+ */
 export function SearchField({
   label,
   onChange,
@@ -13,7 +16,9 @@ export function SearchField({
 }) {
   return (
     <input
-      type="search"
+      type="text"
+      role="searchbox"
+      enterKeyHint="search"
       aria-label={label}
       autoComplete="off"
       onChange={(event) => onChange(event.target.value)}

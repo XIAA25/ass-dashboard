@@ -6,7 +6,17 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, openAdminPage, outDir, RUN } from './lib.mjs'
+import {
+  adminCredentials,
+  BASE,
+  check,
+  finish,
+  logIn,
+  openAccount,
+  openAdminPage,
+  outDir,
+  RUN,
+} from './lib.mjs'
 
 const OUT = outDir('coins')
 const browser = await chromium.launch()
@@ -56,17 +66,15 @@ try {
   const { currencyName } = await (await adminApi.get(`${BASE}/api/branding`)).json()
   originalSettings = await settings()
 
-  // 1. The Admin menu.
-  await page.getByRole('button', { name: 'Admin', exact: true }).click()
-  const menu = page.getByRole('menu', { name: 'Admin' })
+  // 1. The admin pages in the sidebar.
+  const menu = page.getByRole('navigation', { name: 'Admin' })
   check(
-    'the Admin menu lists the admin pages',
-    (await menu.getByRole('menuitem').allInnerTexts()).join() ===
-      'Activities,Manage achievements,Manage items,Players,Settings,Branding',
+    'the sidebar lists the admin pages',
+    (await menu.getByRole('link').allInnerTexts()).map((text) => text.trim()).join() ===
+      'Activities,Achievements,Items,Players,Settings,Branding',
     await menu.innerText(),
   )
-  await page.screenshot({ path: join(OUT, 'admin-menu-light.png') })
-  await page.keyboard.press('Escape')
+  await page.screenshot({ path: join(OUT, 'sidebar-light.png') })
 
   // 2. The default, on the settings page.
   await openAdminPage(page, 'Settings')
@@ -78,8 +86,8 @@ try {
     await reward.inputValue(),
   )
   await reward.fill('120')
-  await page.getByRole('button', { name: 'Save queue settings' }).click()
-  await page.getByText('Saved. Players see the new values').waitFor()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByText('Saved. It counts from the next turn.').waitFor()
   check('saving stores it', (await settings()).coinsPerCycle === 120, JSON.stringify(await settings()))
 
   // 3. An activity with the default and one with its own amount.
@@ -91,9 +99,9 @@ try {
     await page.getByRole('button', { name: 'Add an activity' }).click()
     const form = page.getByRole('dialog', { name: 'Add an activity' })
     await form.getByLabel('Name').fill(name)
-    await form.getByLabel('Minimum cycle time').fill('0')
-    await form.getByText('for the default from Settings, now 120.').waitFor()
-    await form.getByLabel('Reward per cycle').fill(amount)
+    await form.getByLabel('Shortest play that counts').fill('0')
+    await form.getByText('Empty: 120, from Settings.').waitFor()
+    await form.getByLabel('per cycle').fill(amount)
     if (amount) await page.screenshot({ path: join(OUT, 'activity-form-light.png') })
     await form.getByRole('button', { name: 'Add the activity' }).click()
     await form.waitFor({ state: 'hidden' })
@@ -119,11 +127,20 @@ try {
   await playerPage.goto(`${BASE}/`)
   const card = (name) => playerPage.getByRole('article', { name })
   await card(chore).waitFor()
+  /** What an activity's own popup says under its name. */
+  const facts = async (name) => {
+    await playerPage.getByRole('button', { name, exact: true }).click()
+    const popup = playerPage.getByRole('dialog', { name })
+    const text = await popup.innerText()
+    await popup.getByRole('button', { name: 'Close' }).click()
+    await popup.waitFor({ state: 'hidden' })
+    return text
+  }
   check(
-    'the board says what each activity pays',
-    (await card(chore).innerText()).includes(`500 ${currencyName} per cycle`) &&
-      (await card(popular).innerText()).includes(`120 ${currencyName} per cycle`),
-    await card(chore).innerText(),
+    'an activity says what it pays',
+    (await facts(chore)).includes(`500 ${currencyName} per cycle`) &&
+      (await facts(popular)).includes(`120 ${currencyName} per cycle`),
+    await facts(chore),
   )
   await playerPage.screenshot({ path: join(OUT, 'board-light.png') })
   await playOnce(popular)
@@ -135,8 +152,8 @@ try {
   await ok(await phoneContext.request.post(`${BASE}/api/authentication/login`, { data: admin }))
   const phone = await phoneContext.newPage()
   await phone.goto(`${BASE}/`)
-  await phone.getByRole('button', { name: 'Account' }).click()
-  await phone.getByRole('menuitem', { name: 'Players' }).click()
+  await openAccount(phone)
+  await phone.getByRole('navigation', { name: 'Admin pages' }).getByRole('link', { name: 'Players' }).click()
   await phone.getByLabel('Find a player').fill(player)
   await phone
     .getByRole('list', { name: 'Players', exact: true })
@@ -144,11 +161,15 @@ try {
     .click()
   await phone.getByRole('button', { name: `Give ${currencyName}` }).click()
   const give = phone.getByRole('dialog', { name: `Give ${currencyName} to ${player}` })
-  check('nothing to give yet', await give.getByRole('button', { name: 'Give', exact: true }).isDisabled())
+  await give.getByLabel('Amount').fill('')
+  check(
+    'without an amount nothing can be given',
+    await give.getByRole('button', { name: 'Give', exact: true }).isDisabled(),
+  )
   await give.getByLabel('Amount').fill('1500')
   await phone.screenshot({ path: join(OUT, 'phone-give-dark.png') })
   await give.getByRole('button', { name: /^Give 1.?500 / }).click()
-  await give.getByRole('status').waitFor()
+  await phone.getByRole('dialog', { name: `${player} got 1,500 ${currencyName}` }).waitFor()
   check('the player gets it at once', (await balance()) === 2120, await balance())
 
   // 6. Without the meta-game.
@@ -156,7 +177,7 @@ try {
   await playOnce(chore)
   await playerPage.reload()
   await card(chore).waitFor()
-  check('the board says nothing about it then', !(await card(chore).innerText()).includes('per cycle'))
+  check('the activity says nothing about it then', !(await facts(chore)).includes('per cycle'))
   const refused = await adminApi.post(`${BASE}/api/admin/users/${playerId}/coins`, { data: { amount: 5 } })
   await phone.reload()
   await phone.getByLabel('Find a player').fill(player)

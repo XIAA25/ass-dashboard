@@ -9,7 +9,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, openAdminPage, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, openSettings, outDir, RUN } from './lib.mjs'
 
 const OUT = outDir('dinner')
 const TIMEOUT = 12_000 // the dinner is polled every 5 s
@@ -97,7 +97,7 @@ try {
   await ann.page.getByRole('region', { name: 'Your status' }).waitFor()
   check(
     'without a poll the board says nothing about dinner',
-    (await ann.page.getByText('Dinner:').count()) === 0,
+    (await ann.page.getByText(/^Dinner (vote closes|orders close)/).count()) === 0,
   )
   await page.getByRole('button', { name: 'Start a dinner poll' }).click()
   await sheet.getByRole('button', { name: 'Cancel' }).click()
@@ -108,7 +108,7 @@ try {
   await confirm(page, 'Start a dinner poll', 'Start the poll')
   check(
     'the board tells players to vote, and until when',
-    await visible(ann.page.getByText(/Dinner: vote for a restaurant before \d+:\d+/)),
+    await visible(ann.page.getByText(/Dinner vote closes at \d+:\d+/)),
   )
   await ann.page.screenshot({ path: join(OUT, 'phone-board-dark.png') })
 
@@ -162,8 +162,12 @@ try {
 
   // 5. Who voted for what, by tapping (it used to need a mouse).
   const points = ann.page.getByRole('list', { name: 'Points' })
-  check('points add up: 3 and 3', await visible(points.getByText('6 points')), await points.innerText())
-  await points.getByRole('button', { name: SUSHI }).click()
+  check(
+    'points add up: 3 and 3',
+    await visible(points.getByRole('listitem').filter({ hasText: SUSHI }).getByText('6', { exact: true })),
+    await points.innerText(),
+  )
+  await points.getByRole('button', { name: new RegExp(`^${SUSHI}`) }).click()
   const voters = await ann.page.getByRole('dialog').innerText()
   check(
     'a restaurant shows who chose it',
@@ -180,11 +184,11 @@ try {
   )
   check('the admin still sees it, marked hidden', await visible(page.getByText(/^Hidden:/)))
   await page.getByRole('button', { name: 'Show to players' }).click()
-  await visible(ann.page.getByRole('heading', { name: 'Your vote' }))
+  await visible(ann.page.getByRole('region', { name: 'Your vote' }))
 
   // 7. Ordering, also for someone who missed the vote.
   await confirm(page, 'End voting now', 'End voting')
-  check('ordering opens for players', await visible(ann.page.getByRole('heading', { name: 'Your order' })))
+  check('ordering opens for players', await visible(ann.page.getByRole('region', { name: 'Your order' })))
   check(
     'only the shortlist can be chosen',
     (await ann.page.getByRole('radio').count()) === 2 &&
@@ -196,12 +200,12 @@ try {
     await who.page.getByRole('button', { name: /my order$/ }).click()
   }
   await orderFood(ann, SUSHI, '8 salmon maki\nno wasabi')
-  check('the order is confirmed', await visible(ann.page.getByText('Your order is in.')))
+  check('the order is confirmed', await visible(ann.page.getByText(/^Your order is in\./)))
   const cid = await player('cid')
   await cid.page.goto(`${BASE}/`)
   await cid.page.getByRole('link', { name: 'Order', exact: true }).click()
   await orderFood(cid, THAI, 'Green curry')
-  check('someone who missed the vote can order', await visible(cid.page.getByText('Your order is in.')))
+  check('someone who missed the vote can order', await visible(cid.page.getByText(/^Your order is in\./)))
   check(
     'the admin sees who still has to order',
     await visible(page.getByText(`2 of 3 ordered. Still to order: ${bob.username}.`)),
@@ -222,7 +226,7 @@ try {
     read,
   )
   await ann.page.reload()
-  await ann.page.getByRole('heading', { name: 'Your order' }).waitFor()
+  await ann.page.getByRole('region', { name: 'Your order' }).waitFor()
   check(
     'after a reload the order is still in the form',
     (await ann.page.getByLabel('What you want').inputValue()) === '12 salmon maki',
@@ -233,36 +237,39 @@ try {
 
   // 8. Closed: the list stays, the board goes quiet.
   await confirm(page, 'End ordering now', 'End ordering')
-  check('the list stays after closing', await visible(cid.page.getByText('The poll is closed.')))
+  check('the list stays after closing', await visible(cid.page.getByText('The poll is closed')))
   check(
     'nobody can order any more',
-    (await cid.page.getByRole('heading', { name: 'Your order' }).count()) === 0 &&
+    (await cid.page.getByRole('region', { name: 'Your order' }).count()) === 0 &&
       (await cid.page.getByRole('region', { name: `Orders at ${THAI}` }).count()) === 1,
   )
   await cid.page.goto(`${BASE}/`)
   await cid.page.getByRole('region', { name: 'Your status' }).waitFor()
-  check('the board no longer mentions dinner', (await cid.page.getByText('Dinner:').count()) === 0)
+  check(
+    'the board no longer mentions dinner',
+    (await cid.page.getByText(/^Dinner (vote closes|orders close)/).count()) === 0,
+  )
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.waitForTimeout(400) // colours fade when the theme changes
   await page.screenshot({ path: join(OUT, 'desktop-closed-dark.png'), fullPage: true })
 
-  // 9. The times, in Settings; the header still fits a tablet.
-  await openAdminPage(page, 'Settings')
+  // 9. The times, in Settings; the page still fits a tablet.
+  await openSettings(page, 'Dinner')
   const voting = page.getByLabel('Time to vote')
   await voting.waitFor()
   const before = await voting.inputValue()
   await voting.fill('45')
-  await page.getByRole('button', { name: 'Save dinner settings' }).click()
-  await page.getByText('Saved.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByText('Saved. It counts from the next poll.').waitFor()
   await page.reload()
   await voting.waitFor()
   check('the time to vote is saved', (await voting.inputValue()) === '45', await voting.inputValue())
   await voting.fill(before)
-  await page.getByRole('button', { name: 'Save dinner settings' }).click()
-  await page.getByText('Saved.', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByText('Saved. It counts from the next poll.').waitFor()
   for (const width of [768, 1024]) {
     await page.setViewportSize({ width, height: 900 })
-    check(`the admin's header fits ${width} px`, await fitsWidth(page))
+    check(`the settings fit ${width} px`, await fitsWidth(page))
   }
 } catch (error) {
   check('the test ran to the end', false, error.stack ?? error)

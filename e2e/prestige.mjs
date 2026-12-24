@@ -149,7 +149,7 @@ try {
   await sheet.waitFor({ state: 'hidden' })
 
   // 2. The settings.
-  await page.goto(`${BASE}/admin/settings`)
+  await page.goto(`${BASE}/admin/settings/prestige`)
   const threshold = page.getByLabel('Needed for a prestige')
   await threshold.fill('1000')
   check(
@@ -161,7 +161,7 @@ try {
   await page.screenshot({ path: join(OUT, 'desktop-settings.png') })
   await threshold.fill('2')
   await page.getByLabel('Prestige reward').fill('500')
-  await page.getByRole('button', { name: 'Save prestige settings' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
   await page.getByText('Saved.').waitFor()
   const saved = await (await adminApi.get(SETTINGS)).json()
   check(
@@ -176,22 +176,27 @@ try {
   const playerPage = await playerContext.newPage()
   await playerPage.goto(`${BASE}/achievements`)
   const main = playerPage.locator('main')
-  const button = playerPage.getByRole('button', { name: 'Prestige', exact: true })
+  const button = main.getByRole('button', { name: 'Prestige', exact: true }).first()
   const row = playerPage
-    .getByRole('list', { name: 'Your achievements' })
+    .getByRole('list', { name: 'This run' })
     .getByRole('listitem')
     .filter({ hasText: regular })
   await row.waitFor()
   check(
-    'halfway: the progress shows and the button waits',
-    (await main.innerText()).includes('1 of 2 unlocked this run') && (await button.isDisabled()),
+    'halfway: the progress shows and there is no button yet',
+    (await main.getByRole('button', { name: '1 of 2 unlocked this run' }).isVisible()) &&
+      (await main.innerText()).includes('1 more to prestige') &&
+      (await button.count()) === 0,
     await main.innerText(),
   )
+  await row.getByRole('button').click()
+  const levels = playerPage.getByRole('dialog', { name: regular })
   check(
     'a repeatable achievement says it is about this run',
-    (await row.innerText()).includes('Cycles on all activities together · this run'),
-    await row.innerText(),
+    (await levels.innerText()).includes('Cycles on all activities together, this run'),
+    await levels.innerText(),
   )
+  await playerPage.keyboard.press('Escape')
   const early = await playerApi.post(`${BASE}/api/achievements/prestige`)
   check('the server refuses a prestige that is too early', early.status() === 409, early.status())
 
@@ -208,8 +213,9 @@ try {
   await confirm.waitFor()
   await playerPage.waitForLoadState('networkidle')
   check(
-    'the confirmation says what duplicates pay from then on',
-    (await confirm.innerText()).includes('your duplicates in the gacha pay 1% more.'),
+    'the confirmation says what it pays, and what duplicates pay from then on',
+    (await confirm.innerText()).includes(`You get 500 ${currencyName}.`) &&
+      (await confirm.innerText()).includes('your duplicates in the gacha pay 1% more.'),
     await confirm.innerText(),
   )
   await playerPage.screenshot({ path: join(OUT, 'phone-confirm-dark.png') })
@@ -217,7 +223,7 @@ try {
   await confirm.waitFor({ state: 'hidden' })
   check('"Not yet" changes nothing', (await mine()).prestige.timesPrestiged === 0, 'prestiged')
   await button.click()
-  await confirm.getByRole('button', { name: `Prestige for 500 ${currencyName}` }).click()
+  await confirm.getByRole('button', { name: 'Prestige' }).click()
   await confirm.waitFor({ state: 'hidden' })
   // 300 for the run, 500 for the prestige, 50 for "times prestiged".
   check(
@@ -227,13 +233,15 @@ try {
   )
   check(
     'the run starts over, on the same page',
-    (await main.innerText()).includes('0 of 2 unlocked this run') &&
-      (await main.innerText()).includes('Prestiged once') &&
+    (await main.getByRole('button', { name: '0 of 2 unlocked this run' }).isVisible()) &&
       (await row.innerText()).includes('0 of 1 cycles') &&
-      !(await row.innerText()).includes('Unlocked:') &&
-      (await button.isDisabled()),
+      (await button.count()) === 0,
     await main.innerText(),
   )
+  await main.getByRole('button', { name: '0 of 2 unlocked this run' }).click()
+  const history = playerPage.getByRole('dialog', { name: 'You prestiged once' })
+  check('the ring tells how often they prestiged', await history.isVisible(), await main.innerText())
+  await playerPage.keyboard.press('Escape')
   const again = await playerApi.post(`${BASE}/api/achievements/prestige`)
   check('a second prestige right after is refused', again.status() === 409, again.status())
 
@@ -310,8 +318,8 @@ try {
 
   // 8. Fixed once somebody has it.
   await page.goto(`${BASE}/admin/achievements`)
-  await line.getByRole('button').click()
-  const edit = page.getByRole('dialog', { name: `Edit ${regular}` })
+  await line.getByRole('button').first().click()
+  const edit = page.getByRole('dialog', { name: regular })
   check(
     'whether it resets is fixed once somebody has it',
     await edit.getByRole('switch', { name: 'Resets after prestige' }).isDisabled(),

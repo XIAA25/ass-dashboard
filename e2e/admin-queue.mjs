@@ -66,7 +66,7 @@ try {
   const sheetOf = (activity) => page.getByRole('dialog', { name: activity.name })
   const picker = page.getByRole('dialog', { name: 'Add a player' })
   const openSheet = async (activity) => {
-    await page.getByRole('article', { name: activity.name }).getByRole('button', { name: 'See all' }).click()
+    await page.getByRole('button', { name: activity.name, exact: true }).click()
     await sheetOf(activity).waitFor()
   }
   const sheet = sheetOf(solo)
@@ -201,7 +201,7 @@ try {
     .click()
   check(
     'the picker warns that setting playing ends the play elsewhere',
-    (await picker.innerText()).includes(`Set playing now ends ${cid.username}'s play on ${solo.name}.`),
+    (await picker.innerText()).includes(`Set playing now ends ${cid.username}’s play on ${solo.name}.`),
     await picker.innerText(),
   )
   await page.screenshot({ path: join(OUT, 'desktop-picker.png') })
@@ -214,18 +214,23 @@ try {
   )
   await page.keyboard.press('Escape')
 
-  // 8. Escape closes one sheet at a time.
+  // 8. The question about ending a play takes the place of the queue; Escape changes nothing.
   await openSheet(solo)
   await pick({ username: admin.username }, 'Set playing now')
   await sheet.getByRole('button', { name: 'Done playing' }).click()
-  const donePrompt = page.getByRole('dialog', { name: `End your play on ${solo.name}?` })
+  const donePrompt = page.getByRole('dialog', { name: 'End your play?' })
   await donePrompt.waitFor()
   await page.keyboard.press('Escape')
   await donePrompt.waitFor({ state: 'hidden' })
-  check('Escape closes the question and leaves the queue sheet open', await sheet.isVisible(), 'both closed')
+  check(
+    'Escape closes the question, and the play goes on',
+    (await queue(solo)).playing === admin.username,
+    JSON.stringify(await queue(solo)),
+  )
+  await openSheet(solo)
 
   // 9. Paused: nothing can be done.
-  await rowOf({ username: admin.username }).click()
+  await rowOf({ username: 'You' }).click()
   await adminApi.post(`${BASE}/api/admin/queue/pause`)
   const addButton = sheet.getByRole('button', { name: 'Add a player' })
   await addButton.and(page.locator(':disabled')).waitFor({ timeout: TIMEOUT })
@@ -251,13 +256,15 @@ try {
   // 11. A player sees none of it.
   const playerPage = await bob.context.newPage()
   await playerPage.goto(`${BASE}/`)
-  await playerPage.getByRole('article', { name: solo.name }).getByRole('button', { name: 'See all' }).click()
+  await playerPage.getByRole('button', { name: solo.name, exact: true }).click()
   const playerSheet = playerPage.getByRole('dialog', { name: solo.name })
-  await rowOf(bob, playerSheet).click()
+  await rowOf({ username: 'You' }, playerSheet).click()
   await playerSheet.getByLabel(`${bob.username}'s details`).waitFor()
   check(
     'a player sees no admin action',
-    (await playerSheet.getByRole('group').count()) === (await playerSheet.locator('details').count()) &&
+    // Only the group with the player's numbers.
+    (await playerSheet.getByRole('group').count()) === 1 &&
+      (await playerSheet.getByRole('button', { name: 'Remove from the queue' }).count()) === 0 &&
       (await playerSheet.getByRole('button', { name: 'Add a player' }).count()) === 0,
     await playerSheet.innerText(),
   )

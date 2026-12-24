@@ -7,7 +7,7 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, openAdminPage, outDir, RUN } from './lib.mjs'
+import { adminCredentials, BASE, check, finish, logIn, openSettings, outDir, RUN } from './lib.mjs'
 
 const OUT = outDir('pulls')
 const browser = await chromium.launch()
@@ -85,16 +85,20 @@ try {
   const page = await playerContext.newPage()
   await page.goto(`${BASE}/`)
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Gacha' }).click()
-  const once = page.getByRole('button', { name: /^Pull once for 100 / })
+  const once = page.getByRole('button', { name: /^Pull for 100 / })
   await once.waitFor()
   check(
     'without coins nothing can be pulled, and the page says why',
-    (await once.isDisabled()) && (await page.locator('main').innerText()).includes("can't afford a pull yet"),
+    (await once.isDisabled()) && (await page.locator('main').innerText()).includes('can’t afford a pull yet'),
   )
 
   // 2. One pull, with its build-up.
   await giveCoins(1000)
   await page.reload()
+  const number = page.getByLabel('Number of pulls')
+  await number.waitFor()
+  check('it proposes as many as they can afford, ten at most', (await number.inputValue()) === '10')
+  await number.fill('1')
   await once.click()
   const reveal = page.getByRole('dialog', { name: 'Your pulls' })
   await reveal.getByRole('img', { name: 'Pulling…' }).waitFor()
@@ -113,39 +117,43 @@ try {
 
   // 3. Several, one by one, then skipping: the recap holds all of them.
   await addItem(omega, first.id, 'The last of them.')
-  await page.getByLabel('Or a number of times').fill('50')
-  await page.getByText(/You can afford 9\./).waitFor()
+  await number.fill('50')
+  await page.getByText(/You can afford 9 pulls\./).waitFor()
   check(
     'more than one can afford is refused before asking',
-    await page.getByRole('button', { name: /^Pull 50 for / }).isDisabled(),
+    await page.getByRole('button', { name: /^Pull for 5.?000 / }).isDisabled(),
   )
-  await page.getByLabel('Or a number of times').fill('3')
+  await number.fill('3')
   await page.screenshot({ path: join(OUT, 'pull-light.png') })
   const before = (await gacha()).balance
-  await page.getByRole('button', { name: /^Pull 3 for 300 / }).click()
-  await reveal.getByRole('heading', { name: 'Pull 1 of 3' }).waitFor()
+  await page.getByRole('button', { name: /^Pull for 300 / }).click()
+  await reveal.getByText('1 of 3', { exact: true }).waitFor()
   await reveal.getByRole('button', { name: 'Show it' }).click()
   await reveal.getByRole('status').waitFor()
   await reveal.getByRole('button', { name: 'Next' }).click()
-  await reveal.getByRole('heading', { name: 'Pull 2 of 3' }).waitFor()
+  await reveal.getByText('2 of 3', { exact: true }).waitFor()
   await reveal.getByRole('button', { name: 'Skip all' }).click()
-  const recap = page.getByRole('dialog', { name: 'What you got' })
+  const recap = page.getByRole('dialog', { name: /^You pulled \d/ })
   await recap.waitFor()
   const counts = await recap.getByRole('list', { name: 'Per rarity' }).innerText()
   const total = [...counts.matchAll(/(\d+) (?:new|duplicates?)/g)].reduce((sum, [, n]) => sum + Number(n), 0)
-  check('skipping halfway shows a recap of all three', counts.includes(first.name) && total === 3, counts)
+  check(
+    'skipping halfway shows a recap of all three',
+    counts.includes(first.name) && total === 3 && (await recap.innerText()).includes('You pulled 3'),
+    counts,
+  )
   await page.screenshot({ path: join(OUT, 'recap-light.png') })
   await page.keyboard.press('Escape')
   await recap.waitFor({ state: 'hidden' })
   check('three pulls were paid', (await gacha()).balance < before)
 
   // 4. They also move on by themselves, up to the recap.
-  await page.getByLabel('Or a number of times').fill('2')
-  await page.getByRole('button', { name: /^Pull 2 for / }).click()
+  await number.fill('2')
+  await page.getByRole('button', { name: /^Pull for 200 / }).click()
   await reveal.getByRole('button', { name: 'See the recap' }).waitFor({ timeout: 15_000 })
   check('they play one after the other without a tap', true)
   await reveal.getByRole('button', { name: 'See the recap' }).click()
-  await recap.getByRole('button', { name: 'Done' }).click()
+  await recap.getByRole('button', { name: 'Close' }).click()
 
   // 5. The rarest plays the whole build-up. The answer is made up: a real one takes a thousand pulls.
   await saveRarities(original)
@@ -155,6 +163,7 @@ try {
       json: { pulls: [{ kind: 'CREATION', rarityId: rarest.id, item: null, coins: 0 }], gacha: state },
     })
   })
+  await number.fill('1')
   const started = Date.now()
   await once.click()
   for (const stage of [1, 2, 3, 4, 5]) {
@@ -177,9 +186,9 @@ try {
   await onlyPull(first.id)
   await giveCoins(5000)
   await page.reload()
-  await page.getByRole('button', { name: /^Pull as many as I can: / }).click()
+  await page.getByRole('button', { name: /^or use everything, / }).click()
   await reveal.getByRole('button', { name: 'Skip all' }).click()
-  await recap.getByRole('button', { name: 'Done' }).click()
+  await recap.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('link', { name: 'My items' }).click()
   const group = page.getByRole('region', { name: first.name, exact: true })
   await group.getByRole('button', { name: alpha }).waitFor()
@@ -190,28 +199,33 @@ try {
     (await group.innerText()).includes(`2 of ${state.rarities[0].items}`) && !collection.includes(hidden),
     collection,
   )
+  /** A small menu on a computer (on a phone it is a popup). */
+  const sortBy = async (option) => {
+    await page.getByRole('button', { name: /^Sort by/ }).click()
+    await page.getByRole('menuitemradio', { name: option, exact: true }).click()
+  }
   const names = async () =>
     (await page.getByRole('list', { name: 'Items' }).getByRole('button').allInnerTexts()).join()
-  await page.getByLabel('Sort by').selectOption('name')
+  await sortBy('Name, A to Z')
   const byName = await names()
-  await page.getByLabel('Sort by').selectOption('name-reversed')
+  await sortBy('Name, Z to A')
   check(
     'it sorts by name, both ways',
     byName === `${alpha},${omega}` && (await names()) === `${omega},${alpha}`,
     byName,
   )
-  await page.getByLabel('Sort by').selectOption('oldest')
+  await sortBy('Oldest first')
   check('and by when they were found', (await names()) === `${alpha},${omega}`, await names())
   await page.screenshot({ path: join(OUT, 'items-light.png') })
-  await page.getByLabel('Search').fill('THE LAST')
+  await page.getByLabel('Search your items').fill('THE LAST')
   check('searching looks in the description too', (await names()) === omega, await names())
-  await page.getByLabel('Search').fill('nothing like this')
+  await page.getByLabel('Search your items').fill('nothing like this')
   await page.getByText('None of your items match.').waitFor()
-  await page.getByLabel('Search').fill('')
+  await page.getByLabel('Search your items').fill('')
   await page.getByRole('button', { name: alpha }).click()
   const item = page.getByRole('dialog', { name: alpha })
   check('an item opens with its description', (await item.innerText()).includes('The first of them.'))
-  await page.waitForFunction(() => document.querySelector('[role=dialog] img')?.naturalWidth === 200)
+  await page.waitForFunction(() => document.querySelector('dialog img')?.naturalWidth === 200)
   check('and its image', true)
   await page.screenshot({ path: join(OUT, 'item-light.png') })
 
@@ -221,8 +235,8 @@ try {
   await ok(await phoneContext.request.post(`${BASE}/api/authentication/login`, { data: player }))
   const phone = await phoneContext.newPage()
   await phone.goto(`${BASE}/gacha`)
-  await phone.getByLabel('Or a number of times').fill('10')
-  await phone.getByRole('button', { name: /^Pull 10 for / }).click()
+  await phone.getByLabel('Number of pulls').fill('10')
+  await phone.getByRole('button', { name: /^Pull for 1.?000 / }).click()
   const phoneReveal = phone.getByRole('dialog', { name: 'Your pulls' })
   await phoneReveal.getByRole('status').waitFor()
   check(
@@ -232,13 +246,13 @@ try {
   )
   await phone.screenshot({ path: join(OUT, 'phone-result-dark.png') })
   await phoneReveal.getByRole('button', { name: 'Skip all' }).click()
-  await phone.getByRole('dialog', { name: 'What you got' }).getByText('10 creations').first().waitFor()
+  await phone.getByRole('dialog', { name: 'You pulled 10' }).getByText('10 creations').first().waitFor()
   await phone.screenshot({ path: join(OUT, 'phone-recap-dark.png') })
-  await phone.getByRole('button', { name: 'Done' }).click()
+  await phone.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   await phone.getByText(/You have 10 creations waiting/).waitFor()
   check(
     'with ten creations waiting the player cannot pull',
-    await phone.getByRole('button', { name: /^Pull once for / }).isDisabled(),
+    await phone.getByRole('button', { name: /^Pull for / }).isDisabled(),
   )
   check(
     'the page fits a phone',
@@ -260,7 +274,7 @@ try {
   )
   await adminPage.screenshot({ path: join(OUT, 'rarity-waiting-light.png') })
   await sheet.getByRole('button', { name: 'Done' }).click()
-  await openAdminPage(adminPage, 'Settings')
+  await openSettings(adminPage, 'Gacha')
   const average = adminPage.getByText('A player who has every item gets back')
   const base = (await (await ok(await api.get(`${BASE}/api/admin/settings/gacha`))).json())
     .averageDuplicateReturn
@@ -289,10 +303,11 @@ try {
   )
   await card.scrollIntoViewIfNeeded()
   await adminPage.screenshot({ path: join(OUT, 'settings-light.png') })
-  await adminPage.getByRole('button', { name: 'Save gacha settings' }).click()
-  await adminPage.getByText('Saved.', { exact: true }).waitFor()
+  await adminPage.getByRole('button', { name: 'Save' }).click()
+  await adminPage.getByText('Saved. It counts from the next pull.').waitFor()
   await phone.goto(`${BASE}/gacha`)
-  const cheap = phone.getByRole('button', { name: /^Pull once for 1 / })
+  await phone.getByLabel('Number of pulls').fill('1')
+  const cheap = phone.getByRole('button', { name: /^Pull for 1 / })
   await cheap.waitFor()
   check('the new price and limit count at once', await cheap.isEnabled())
 } catch (error) {
