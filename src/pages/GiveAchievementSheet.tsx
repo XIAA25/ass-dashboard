@@ -99,7 +99,7 @@ function ConfirmSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button size="lg" disabled={busy} onClick={() => void handleGive()}>
+          <Button disabled={busy} onClick={() => void handleGive()}>
             Give it
           </Button>
           <Button variant="ghost" disabled={busy} onClick={onBack}>

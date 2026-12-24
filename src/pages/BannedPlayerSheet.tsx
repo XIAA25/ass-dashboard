@@ -32,7 +32,7 @@ export function BannedPlayerSheet({ user, onClose }: { user: BannedUser; onClose
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button size="lg" disabled={busy} onClick={() => void handleUnban()}>
+          <Button disabled={busy} onClick={() => void handleUnban()}>
             Unban
           </Button>
         </>

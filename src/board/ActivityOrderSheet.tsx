@@ -109,7 +109,7 @@ export function ActivityOrderSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button size="lg" disabled={busy} onClick={() => void save(list.map((activity) => activity.id))}>
+          <Button disabled={busy} onClick={() => void save(list.map((activity) => activity.id))}>
             Save my order
           </Button>
           <Button variant="ghost" disabled={busy} onClick={() => void save([])}>

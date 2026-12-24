@@ -73,7 +73,7 @@ export function PrestigeCard({
           footer={
             <>
               {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-              <Button size="lg" disabled={busy} onClick={() => void handlePrestige()}>
+              <Button disabled={busy} onClick={() => void handlePrestige()}>
                 Prestige for {reward}
               </Button>
               <Button variant="ghost" disabled={busy} onClick={close}>

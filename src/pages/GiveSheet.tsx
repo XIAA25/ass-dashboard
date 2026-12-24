@@ -59,11 +59,7 @@ export function GiveSheet({ user, kind, onClose }: { user: User; kind: Gift['kin
       <Sheet
         title={`Give ${what} to ${user.username}`}
         onClose={onClose}
-        footer={
-          <Button size="lg" onClick={onClose}>
-            Done
-          </Button>
-        }
+        footer={<Button onClick={onClose}>Done</Button>}
       >
         <p role="status" className="pb-2 text-[15px]">
           {user.username} got {gift}. They see a notice about it.
@@ -79,7 +75,7 @@ export function GiveSheet({ user, kind, onClose }: { user: User; kind: Gift['kin
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || !valid}>
+          <Button type="submit" form={FORM_ID} disabled={busy || !valid}>
             {valid ? `Give ${gift}` : 'Give'}
           </Button>
         </>

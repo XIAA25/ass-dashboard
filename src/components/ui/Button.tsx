@@ -1,33 +1,32 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'md' | 'lg'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'rounded-lg bg-primary px-5 text-on-primary enabled:hover:bg-primary-hover',
+  primary: 'rounded-lg bg-primary px-4 text-on-primary enabled:hover:bg-primary-hover',
   secondary: 'rounded-md text-primary-ink enabled:hover:text-fg',
   ghost: 'rounded-md text-fg-subtle enabled:hover:text-fg',
   danger: 'rounded-md text-danger-ink enabled:hover:text-fg',
 }
 
-const SIZES: Record<Size, string> = {
-  md: 'h-11 text-sm',
-  lg: 'h-12 text-[15px]',
-}
-
 /**
- * DESIGN.md: only `primary` is solid, one per screen or sheet. The others are text alone, still 44 px high to tap: a
- * row of them needs `gap-6`, because nothing else sets them apart.
+ * DESIGN.md: slim, and only `primary` is solid, one per screen or sheet. The others are text alone: a row of them needs
+ * `gap-6`, because nothing else sets them apart. The invisible `after` edge adds 4 px above and below, so a thumb still
+ * has at least 44 px. On a phone a stacked button is as wide as its container, from `sm` as wide as its text.
  */
 export function Button({
   variant = 'primary',
-  size = 'md',
+  wide = false,
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant
+  /** As wide as its container on a computer too: for a centred screen, such as the login. */
+  wide?: boolean
+}) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`relative inline-flex h-10 items-center justify-center gap-2 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:-inset-y-1 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 ${wide ? '' : 'sm:w-fit'} ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   )

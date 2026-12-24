@@ -92,7 +92,7 @@ export function PullTab({ gacha, currencyName }: { gacha: PlayerGacha; currencyN
             </p>
           )
         )}
-        <Button size="lg" disabled={!possible(1)} onClick={() => void handlePull(1)}>
+        <Button disabled={!possible(1)} onClick={() => void handlePull(1)}>
           Pull once {forPrice(1)}
         </Button>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">

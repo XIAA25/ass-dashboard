@@ -178,11 +178,7 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
           </p>
         )}
         {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-        <Button
-          size="lg"
-          disabled={busy || total !== ALWAYS || incomplete !== undefined}
-          onClick={() => void save()}
-        >
+        <Button disabled={busy || total !== ALWAYS || incomplete !== undefined} onClick={() => void save()}>
           Save the rarities
         </Button>
         {savedMessage && (

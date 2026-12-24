@@ -48,13 +48,13 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
   // Not for someone with the meta-game off: they have no gacha to use it in.
   const giveButtons = user.metaGameOptIn && (
     <>
-      <Button variant="secondary" size="lg" disabled={busy} onClick={() => setGiving('COINS')}>
+      <Button variant="secondary" disabled={busy} onClick={() => setGiving('COINS')}>
         Give {currencyName}
       </Button>
-      <Button variant="secondary" size="lg" disabled={busy} onClick={() => setGiving('FREE_PULLS')}>
+      <Button variant="secondary" disabled={busy} onClick={() => setGiving('FREE_PULLS')}>
         Give free pulls
       </Button>
-      <Button variant="secondary" size="lg" disabled={busy} onClick={() => setGiving('CREATIONS')}>
+      <Button variant="secondary" disabled={busy} onClick={() => setGiving('CREATIONS')}>
         Give creations
       </Button>
     </>
@@ -77,11 +77,7 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
       <Sheet
         title={`Reset code for ${user.username}`}
         onClose={onClose}
-        footer={
-          <Button size="lg" onClick={onClose}>
-            Done
-          </Button>
-        }
+        footer={<Button onClick={onClose}>Done</Button>}
       >
         <div className="flex flex-col gap-4 pb-2">
           {/* One tap selects all of it. No copy button: browsers only allow those over HTTPS, not on a home network. */}
@@ -109,11 +105,11 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
         footer={
           <>
             {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-            <Button key="ban" variant="danger" size="lg" disabled={busy} onClick={() => void handleBan()}>
+            <Button key="ban" variant="danger" disabled={busy} onClick={() => void handleBan()}>
               Ban {user.username}
             </Button>
             {/* The focus goes to the harmless choice. */}
-            <Button key="cancel" variant="ghost" size="lg" autoFocus onClick={() => setConfirmingBan(false)}>
+            <Button key="cancel" variant="ghost" autoFocus onClick={() => setConfirmingBan(false)}>
               Cancel
             </Button>
           </>
@@ -134,14 +130,13 @@ export function PlayerSheet({ user, onClose }: { user: User; onClose: () => void
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button size="lg" disabled={busy} onClick={() => void handleCreate()}>
+          <Button disabled={busy} onClick={() => void handleCreate()}>
             Create a reset code
           </Button>
           {giveButtons}
           <Button
             key="ask"
             variant="danger"
-            size="lg"
             disabled={busy}
             onClick={() => {
               setError(null)

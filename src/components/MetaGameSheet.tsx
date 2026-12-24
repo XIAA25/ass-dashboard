@@ -33,7 +33,6 @@ export function MetaGameSheet({ optedIn, onClose }: { optedIn: boolean; onClose:
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
           <Button
             variant={optedIn ? 'secondary' : 'primary'}
-            size="lg"
             disabled={busy}
             onClick={() => void handleSwitch()}
           >

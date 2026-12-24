@@ -83,7 +83,6 @@ export function AdminEventBar({ board }: { board: Board }) {
             <>
               <Button
                 variant="danger"
-                size="lg"
                 onClick={() => {
                   setConfirmingEnd(false)
                   void run(() => sessionAction('end'))

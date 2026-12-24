@@ -57,7 +57,6 @@ export function PlayerPickerSheet({
                 : 'A seat is free.'}
           </p>
           <Button
-            size="lg"
             disabled={disabled || !pickedUser}
             onClick={() => pickedUser && onAction('add', pickedUser.id)}
           >

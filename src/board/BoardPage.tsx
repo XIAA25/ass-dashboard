@@ -159,7 +159,6 @@ export function BoardPage() {
           footer={
             <>
               <Button
-                size="lg"
                 onClick={() => {
                   setConfirmDoneFor(null)
                   void actions.run(doneActivity.id, 'done')

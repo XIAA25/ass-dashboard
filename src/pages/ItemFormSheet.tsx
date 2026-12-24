@@ -76,15 +76,10 @@ export function ItemFormSheet({
         footer={
           <>
             {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-            <Button variant="secondary" size="lg" disabled={busy} onClick={() => setConfirming(false)}>
+            <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>
               Cancel
             </Button>
-            <Button
-              variant="danger"
-              size="lg"
-              disabled={busy}
-              onClick={() => void run(() => deleteItem(item.id))}
-            >
+            <Button variant="danger" disabled={busy} onClick={() => void run(() => deleteItem(item.id))}>
               Delete it
             </Button>
           </>
@@ -106,11 +101,11 @@ export function ItemFormSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || !complete}>
+          <Button type="submit" form={FORM_ID} disabled={busy || !complete}>
             {item ? 'Save changes' : 'Add the item'}
           </Button>
           {item && (
-            <Button variant="danger" size="lg" disabled={busy} onClick={() => setConfirming(true)}>
+            <Button variant="danger" disabled={busy} onClick={() => setConfirming(true)}>
               Delete this item
             </Button>
           )}

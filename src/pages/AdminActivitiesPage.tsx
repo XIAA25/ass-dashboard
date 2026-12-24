@@ -134,7 +134,6 @@ export function AdminActivitiesPage() {
             <>
               <Button
                 variant="danger"
-                size="lg"
                 onClick={() => {
                   setConfirmingOff(null)
                   void setEnabled(switchingOff, false)

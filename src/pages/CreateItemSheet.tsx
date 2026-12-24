@@ -73,7 +73,7 @@ export function CreateItemSheet({
           <p className="text-center text-[13px] text-fg-muted">
             It is in the gacha at once, and yours. You can’t change or delete it afterwards.
           </p>
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || !complete}>
+          <Button type="submit" form={FORM_ID} disabled={busy || !complete}>
             Add it to the gacha
           </Button>
         </>

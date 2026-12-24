@@ -51,7 +51,7 @@ export function DiscordSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || typed === '' || typed === savedId}>
+          <Button type="submit" form={FORM_ID} disabled={busy || typed === '' || typed === savedId}>
             {savedId ? 'Save' : 'Turn on'}
           </Button>
           {savedId && (

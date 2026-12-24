@@ -145,12 +145,7 @@ export function ActivityCard({
 
         <div className="flex flex-col gap-2">
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button
-            variant={action.variant}
-            disabled={!open || busy}
-            onClick={() => onAction(action.action)}
-            className="w-full"
-          >
+          <Button variant={action.variant} disabled={!open || busy} onClick={() => onAction(action.action)}>
             {action.label}
           </Button>
         </div>

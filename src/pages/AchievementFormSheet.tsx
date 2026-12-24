@@ -158,7 +158,7 @@ export function AchievementFormSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || !complete || previewing}>
+          <Button type="submit" form={FORM_ID} disabled={busy || !complete || previewing}>
             {rule ? 'Save changes' : 'Add the achievement'}
           </Button>
         </>

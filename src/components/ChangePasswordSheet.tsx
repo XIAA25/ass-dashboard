@@ -31,15 +31,7 @@ export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
 
   if (changed) {
     return (
-      <Sheet
-        title="Password changed"
-        onClose={onClose}
-        footer={
-          <Button size="lg" onClick={onClose}>
-            Close
-          </Button>
-        }
-      >
+      <Sheet title="Password changed" onClose={onClose} footer={<Button onClick={onClose}>Close</Button>}>
         <p className="pb-2 text-[15px] text-fg-muted">Use the new one the next time you log in.</p>
       </Sheet>
     )
@@ -55,7 +47,6 @@ export function ChangePasswordSheet({ onClose }: { onClose: () => void }) {
           <Button
             type="submit"
             form={FORM_ID}
-            size="lg"
             disabled={busy || currentPassword === '' || newPassword === '' || newPassword !== repeated}
           >
             Change my password

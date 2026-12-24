@@ -77,7 +77,7 @@ export function ActivityFormSheet({
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
           {/* Outside the form element (the footer stays visible while the fields scroll), so linked by id. */}
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || !complete}>
+          <Button type="submit" form={FORM_ID} disabled={busy || !complete}>
             {activity ? 'Save changes' : 'Add the activity'}
           </Button>
         </>

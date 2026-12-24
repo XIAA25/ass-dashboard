@@ -71,7 +71,6 @@ export function AdminPollCard({ poll }: { poll: DinnerPoll | null }) {
           footer={
             <>
               <Button
-                size="lg"
                 onClick={() => {
                   setAsking(null)
                   void run(() => dinnerPollAction(asking))

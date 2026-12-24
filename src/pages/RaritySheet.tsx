@@ -67,14 +67,12 @@ export function RaritySheet({
       onClose={onClose}
       footer={
         <>
-          <Button size="lg" onClick={onClose}>
-            Done
-          </Button>
-          <Button variant="danger" size="lg" disabled={last || rarity.items > 0} onClick={onRemove}>
+          <Button onClick={onClose}>Done</Button>
+          <Button variant="danger" disabled={last || rarity.items > 0} onClick={onRemove}>
             Remove this rarity
           </Button>
           {rarity.items > 0 && (
-            <p className="text-center text-[13px] text-fg-subtle">
+            <p className="text-center sm:text-left text-[13px] text-fg-subtle">
               It still has {rarity.items}{' '}
               {rarity.items === 1 ? 'item. Move or delete it' : 'items. Move or delete them'} first.
             </p>

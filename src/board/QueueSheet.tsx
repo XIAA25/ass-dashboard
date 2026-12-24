@@ -70,12 +70,7 @@ export function QueueSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button
-            variant={action.variant}
-            size="lg"
-            disabled={!open || busy}
-            onClick={() => onAction(action.action)}
-          >
+          <Button variant={action.variant} disabled={!open || busy} onClick={() => onAction(action.action)}>
             {action.label}
           </Button>
           {admin && (

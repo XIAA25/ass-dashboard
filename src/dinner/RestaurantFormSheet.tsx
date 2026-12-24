@@ -46,7 +46,7 @@ export function RestaurantFormSheet({
       footer={
         <>
           {error !== null && <ErrorMessage>{toUserMessage(error)}</ErrorMessage>}
-          <Button type="submit" form={FORM_ID} size="lg" disabled={busy || name.trim() === ''}>
+          <Button type="submit" form={FORM_ID} disabled={busy || name.trim() === ''}>
             {restaurant ? 'Save changes' : 'Add the restaurant'}
           </Button>
         </>
