@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar me={me} pages={pages} />
       <main className="grid grid-cols-[minmax(0,max-content)] justify-center gap-6 px-5 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] lg:gap-8 lg:px-10 lg:pt-9 lg:pb-16">
         {/* `w-0 min-w-full`: the notices take the page's width instead of setting it. */}
-        <div className="flex w-0 min-w-full flex-col gap-3 empty:hidden">
+        <div className="-my-2 flex w-0 min-w-full flex-col empty:hidden">
           <UnlockNotice metaGameOptIn={me.metaGameOptIn} />
           <GiftNotice metaGameOptIn={me.metaGameOptIn} />
         </div>

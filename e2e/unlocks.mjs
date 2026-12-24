@@ -143,15 +143,18 @@ try {
   await playerPage.goto(`${BASE}/`)
   const notice = playerPage.getByRole('region', { name: 'You unlocked 2 achievements' })
   await notice.waitFor()
-  const noticeText = await notice.innerText()
+  await notice.getByRole('button', { name: 'You unlocked 2 achievements' }).click()
+  const details = playerPage.getByRole('dialog', { name: 'You unlocked 2 achievements' })
+  await details.waitFor()
+  const detailsText = await details.innerText()
   check(
-    'the notice names both, with what the player did for them',
+    'the notice opens both, with what the player did for them',
     [regular, `1 cycle on ${games[0]}`, together, '2 cycles on all activities together'].every((part) =>
-      noticeText.includes(part),
+      detailsText.includes(part),
     ),
-    noticeText,
+    detailsText,
   )
-  await notice.getByRole('button', { name: 'Close' }).click()
+  await details.getByRole('button', { name: 'Close' }).click()
   await notice.waitFor({ state: 'detached' })
   await playerPage
     .getByRole('navigation', { name: 'Main' })
