@@ -1,8 +1,10 @@
 import type { Branding } from '../api/types'
+import { defaultFavicon } from './defaultLogo'
 
 /**
  * Applies the arcade's branding to the whole app: the two brand colours as CSS variables on the document root
- * (index.css derives every shade from them), the name as the tab title, the logo as the tab icon.
+ * (index.css derives every shade from them), the name as the tab title, the logo as the tab icon
+ * (without one, the default logo in the main colour).
  *
  * Components never use a fixed colour for brand elements (DESIGN.md), so one call re-themes every screen. Text
  * on each brand colour is black or white, chosen here for contrast, so any colour an admin picks stays readable.
@@ -32,7 +34,7 @@ export function applyBranding(branding: Branding): void {
     root.style.setProperty(name, value)
   }
   document.title = branding.name
-  setFavicon(branding.logoUrl ?? '/favicon.svg')
+  setFavicon(branding.logoUrl ?? defaultFavicon(branding.primaryColor))
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(branding))
   } catch {

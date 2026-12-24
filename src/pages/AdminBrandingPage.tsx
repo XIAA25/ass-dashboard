@@ -4,6 +4,7 @@ import { brandingKeys, removeLogo, updateBranding, uploadLogo, useBranding } fro
 import { toUserMessage } from '../api/errors'
 import type { Branding } from '../api/types'
 import {
+  DefaultLogo,
   Button,
   CaughtUpChip,
   ColorField,
@@ -147,7 +148,11 @@ function Logo({
       <div className="flex min-h-11 items-center gap-5">
         <span className="flex flex-1 items-center gap-3 text-[15px]">
           Logo
-          {url && <img src={url} alt="Current logo" className="max-h-8 max-w-16 object-contain" />}
+          {url ? (
+            <img src={url} alt="Current logo" className="max-h-8 max-w-16 object-contain" />
+          ) : (
+            <DefaultLogo className="h-5" />
+          )}
         </span>
         <label
           htmlFor="branding-logo"

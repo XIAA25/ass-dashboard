@@ -2,7 +2,7 @@
 export { AnswerList, AnswerRow, RadioRow } from './AnswerRow'
 export { BareTextArea, BareTitleField } from './BareFields'
 export { BigNumber } from './BigNumber'
-export { BrandMark } from './Brand'
+export { BrandMark, DefaultLogo } from './Brand'
 export { Button, IconButton } from './Button'
 export { CaughtUpChip, PriorityChip } from './Chip'
 export { ChoiceRow } from './ChoiceRow'
