@@ -441,7 +441,8 @@ every colour. With reduced motion, nothing moves: the glow and the rainbow stay,
 **Settings**: `TabLinks` Queue, Dinner, Prestige, Gacha, QR code, Backup, each with its own address. A tab is a column of
 `NumberField`s and one "Save". Warnings stay with their field: Prestige says how many repeatable achievements a run offers and warns when that is
 below the threshold; Gacha says what a pull pays back on average, without and with the highest prestige bonus, and warns
-when the higher reaches the price (it follows what is typed). Backup has no fields: what is in the file, a warning to keep it private, one button.
+when the higher reaches the price (it follows what is typed). Its last row is the `SwitchField` "Allow NSFW pictures", saved with the
+rest: the line under it says what the suggestions can hold now. Backup has no fields: what is in the file, a warning to keep it private, one button.
 
 **Branding**: the fields at the left, at the right a live preview of the board in both themes, which are the only framed
 boxes in the app. Below each other on a phone.

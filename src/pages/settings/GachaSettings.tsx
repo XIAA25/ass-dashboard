@@ -4,7 +4,7 @@ import { useBranding } from '../../api/branding'
 import { toUserMessage } from '../../api/errors'
 import { gachaKeys, updateGachaSettings, useGachaSettings } from '../../api/gacha'
 import type { GachaSettings as GachaSettingsData } from '../../api/types'
-import { ErrorMessage, NumberField, Spinner } from '../../components/ui'
+import { ErrorMessage, NumberField, Spinner, SwitchField } from '../../components/ui'
 import { SettingsForm } from './SettingsForm'
 import { SettingsNote } from './SettingsNote'
 import { DEFAULT_BRANDING } from '../../theme/branding'
@@ -29,6 +29,7 @@ function GachaSettingsForm({ saved }: { saved: GachaSettingsData }) {
   const [typedLimit, setTypedLimit] = useState<string | null>(null)
   const [typedBonus, setTypedBonus] = useState<string | null>(null)
   const [typedPrestiges, setTypedPrestiges] = useState<string | null>(null)
+  const [switchedNsfw, setSwitchedNsfw] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [savedMessage, setSavedMessage] = useState(false)
@@ -36,6 +37,7 @@ function GachaSettingsForm({ saved }: { saved: GachaSettingsData }) {
   const limit = typedLimit ?? String(saved.maxWaitingCreations)
   const bonus = typedBonus ?? String(saved.prestigeBonusPercent)
   const prestiges = typedPrestiges ?? String(saved.maxBonusPrestiges)
+  const nsfw = switchedNsfw ?? saved.nsfwPicturesAllowed
   const complete = [price, limit, bonus, prestiges].every((value) => WHOLE_NUMBER.test(value))
   const highestBonus =
     WHOLE_NUMBER.test(bonus) && WHOLE_NUMBER.test(prestiges) ? Number(bonus) * Number(prestiges) : 0
@@ -52,13 +54,17 @@ function GachaSettingsForm({ saved }: { saved: GachaSettingsData }) {
         maxWaitingCreations: Number(limit),
         prestigeBonusPercent: Number(bonus),
         maxBonusPrestiges: Number(prestiges),
+        nsfwPicturesAllowed: nsfw,
       })
       queryClient.setQueryData(gachaKeys.settings, updated)
       void queryClient.invalidateQueries({ queryKey: gachaKeys.mine })
+      // Found with the setting as it was.
+      queryClient.removeQueries({ queryKey: gachaKeys.allPictureSuggestions })
       setTypedPrice(null)
       setTypedLimit(null)
       setTypedBonus(null)
       setTypedPrestiges(null)
+      setSwitchedNsfw(null)
       setSavedMessage(true)
     } catch (failure) {
       setError(failure)
@@ -71,7 +77,7 @@ function GachaSettingsForm({ saved }: { saved: GachaSettingsData }) {
     <SettingsForm
       disabled={busy || !complete}
       error={error}
-      saved={savedMessage && 'Saved. It counts from the next pull.'}
+      saved={savedMessage && 'Saved.'}
       onSave={handleSave}
     >
       <NumberField
@@ -137,6 +143,20 @@ function GachaSettingsForm({ saved }: { saved: GachaSettingsData }) {
         value={limit}
         onChange={(event) => {
           setTypedLimit(event.target.value)
+          setSavedMessage(false)
+        }}
+      />
+      <SwitchField
+        label="Allow NSFW pictures"
+        hint={
+          nsfw
+            ? 'Suggestions for new items can include nudity and other explicit pictures. Everyone can pull these items.'
+            : 'The search keeps explicit pictures out of the suggestions as well as it can.'
+        }
+        checked={nsfw}
+        disabled={busy}
+        onChange={(allowed) => {
+          setSwitchedNsfw(allowed)
           setSavedMessage(false)
         }}
       />

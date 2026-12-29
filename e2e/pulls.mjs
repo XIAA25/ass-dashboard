@@ -312,10 +312,29 @@ try {
     'a price below what duplicates pay is warned about',
     /costs them nothing/.test(await card.innerText()),
   )
+  const nsfw = adminPage.getByRole('switch', { name: 'Allow NSFW pictures' })
+  const nsfwBefore = (await nsfw.getAttribute('aria-checked')) === 'true'
+  if (!nsfwBefore) await nsfw.click()
+  check(
+    'allowing NSFW pictures says that everyone can pull these items',
+    await adminPage.getByText(/can include nudity .* Everyone can pull these items\./).isVisible(),
+  )
   await card.scrollIntoViewIfNeeded()
   await adminPage.screenshot({ path: join(OUT, 'settings-light.png') })
   await adminPage.getByRole('button', { name: 'Save' }).click()
-  await adminPage.getByText('Saved. It counts from the next pull.').waitFor()
+  await adminPage.getByText('Saved.', { exact: true }).waitFor()
+  await adminPage.reload()
+  await nsfw.waitFor()
+  const nsfwStored = await nsfw.getAttribute('aria-checked')
+  await nsfw.click()
+  await adminPage.getByRole('button', { name: 'Save' }).click()
+  await adminPage.getByText('Saved.', { exact: true }).waitFor()
+  const { nsfwPicturesAllowed } = await (await ok(await api.get(`${BASE}/api/admin/settings/gacha`))).json()
+  check(
+    'whether NSFW pictures are allowed is saved, on and off',
+    nsfwStored === 'true' && nsfwPicturesAllowed === false,
+    `${nsfwStored} ${nsfwPicturesAllowed}`,
+  )
   await phone.goto(`${BASE}/gacha`)
   await phone.getByLabel('Number of pulls').fill('1')
   const cheap = phone.getByRole('button', { name: /^Pull for 1 / })

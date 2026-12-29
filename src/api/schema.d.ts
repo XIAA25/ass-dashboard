@@ -1671,6 +1671,8 @@ export interface components {
              * @description 0-1000
              */
             maxBonusPrestiges: number;
+            /** @description Whether pictures suggested for a new item may be explicit */
+            nsfwPicturesAllowed: boolean;
         };
         GachaSettingsDto: {
             /** Format: int32 */
@@ -1681,6 +1683,7 @@ export interface components {
             prestigeBonusPercent?: number;
             /** Format: int32 */
             maxBonusPrestiges?: number;
+            nsfwPicturesAllowed?: boolean;
             /** Format: double */
             averageDuplicateReturn?: number;
         };

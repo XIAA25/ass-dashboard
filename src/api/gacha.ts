@@ -25,6 +25,7 @@ export const gachaKeys = {
   player: (userId: number) => ['gacha', 'player', userId] as const,
   unseenGifts: ['gacha', 'unseen-gifts'] as const,
   nameCheck: (name: string) => ['gacha', 'name-check', name] as const,
+  allPictureSuggestions: ['gacha', 'picture-suggestions'] as const,
   pictureSuggestions: (name: string) => ['gacha', 'picture-suggestions', name] as const,
   suggestedPicture: (address: string) => ['gacha', 'suggested-picture', address] as const,
 }
