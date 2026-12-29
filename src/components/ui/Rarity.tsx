@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { RarityEffect } from '../../api/types'
 import { textColorOn } from '../../theme/branding'
 
@@ -36,6 +36,7 @@ export function ItemImage({
   src,
   alt = '',
   placeholder,
+  children,
 }: {
   rarity: RarityLook
   /** Null while there is none: an empty square. */
@@ -44,10 +45,14 @@ export function ItemImage({
   alt?: string
   /** What stands in an empty square. */
   placeholder?: string
+  /** Takes the place of the plain picture, with the same effect around it. */
+  children?: ReactNode
 }) {
   return (
     <span {...look(rarity)} className="item-image block aspect-square w-full">
-      {src ? (
+      {children ? (
+        children
+      ) : src ? (
         <img src={src} alt={alt} loading="lazy" className="size-full rounded-xl bg-surface-2 object-cover" />
       ) : (
         <span className="flex size-full items-center justify-center rounded-xl bg-surface-2 text-3xl text-fg-subtle">

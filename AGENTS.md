@@ -32,7 +32,7 @@ follows the reference project's dashboards. Read versions from `package.json`.
 - `src/achievements/`: how an achievement is worded, and how a player's list is sorted
 - `src/gacha/`: the gacha's chances as people read and type them, how long a pull's build-up is, how its
   capsule is drawn, and what its recap
-  holds, searching and sorting a collection, and gifts with the notice about them
+  holds, searching and sorting a collection, gifts with the notice about them, and pictures from the web for a new item
 - `src/dinner/`: the dinner poll: voting, ordering, the order list, the admin's restaurants
 - `src/components/`: the app shell; `src/components/ui/`: the component set of DESIGN.md
 - `src/pages/`: one component per screen, with the popups only that screen opens; `src/pages/settings/`: the tabs of the

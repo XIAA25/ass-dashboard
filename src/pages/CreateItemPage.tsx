@@ -15,8 +15,10 @@ import {
   RarityLabel,
   Spinner,
 } from '../components/ui'
+import { PictureSuggestions } from '../gacha/PictureSuggestions'
+import { cutOut } from '../lib/crop'
+import { useChosenPicture } from '../lib/useChosenPicture'
 import { useDebounced } from '../lib/useDebounced'
-import { useObjectUrl } from '../lib/useObjectUrl'
 
 const BACK = { to: '/gacha', label: 'Gacha' }
 
@@ -50,24 +52,24 @@ function CreateItemForm({ rarity, onSaved }: { rarity: RarityProgress; onSaved: 
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [image, setImage] = useState<File | null>(null)
+  const { chosen, choose, adjust } = useChosenPicture()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const imageUrl = useObjectUrl(image)
 
   const trimmedName = name.trim()
   const checkedName = useDebounced(trimmedName)
   const nameCheck = useItemNameCheck(checkedName)
   // Only an answer about the name as it is now. Without one, saving checks it again.
   const taken = checkedName === trimmedName ? nameCheck.data?.taken : undefined
-  const complete = trimmedName !== '' && description.trim() !== '' && image !== null && taken !== true
+  const complete = trimmedName !== '' && description.trim() !== '' && chosen !== null && taken !== true
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!image) return
+    if (!chosen) return
     setBusy(true)
     setError(null)
     try {
+      const image = await cutOut(chosen.file, chosen.crop)
       const gacha = await saveCreation({ name, description, rarityId: rarity.id, image })
       onSaved()
       queryClient.setQueryData(gachaKeys.mine, gacha)
@@ -89,7 +91,7 @@ function CreateItemForm({ rarity, onSaved }: { rarity: RarityProgress; onSaved: 
       className="flex flex-col gap-1 sm:mt-6 sm:flex-row sm:gap-14"
     >
       <div className="w-[230px] shrink-0 sm:w-[min(360px,42%)]">
-        <PictureField rarity={rarity} src={imageUrl} onChoose={setImage} />
+        <PictureField rarity={rarity} chosen={chosen} onChoose={choose} onAdjust={adjust} />
       </div>
       <div className="min-w-0 flex-1 sm:pt-7">
         <h1 className="sr-only">Create an item</h1>
@@ -117,6 +119,9 @@ function CreateItemForm({ rarity, onSaved }: { rarity: RarityProgress; onSaved: 
               ? 'An item with this name already exists.'
               : 'This name is free.'}
         </p>
+        <div className="mt-2">
+          <PictureSuggestions name={checkedName} chosen={chosen?.file ?? null} onChoose={choose} />
+        </div>
         <div className="mt-5">
           <BareTextArea
             aria-label="Description"

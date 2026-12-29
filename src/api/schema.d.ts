@@ -1180,6 +1180,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gacha/picture-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pictures for an item with this name, the best match first, at most 60
+         * @description Empty when nothing is found, or when the search doesn't work or is switched off.
+         */
+        get: operations["suggestPictures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gacha/picture-suggestions/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One suggested picture, with sides of at most 1600 pixels
+         * @description 404 when its site doesn't give it. To use it, upload it like any other image.
+         */
+        get: operations["getSuggestedPicture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gacha/leaderboard": {
         parameters: {
             query?: never;
@@ -1631,6 +1671,8 @@ export interface components {
              * @description 0-1000
              */
             maxBonusPrestiges: number;
+            /** @description Whether pictures suggested for a new item may be explicit */
+            nsfwPicturesAllowed: boolean;
         };
         GachaSettingsDto: {
             /** Format: int32 */
@@ -1641,6 +1683,7 @@ export interface components {
             prestigeBonusPercent?: number;
             /** Format: int32 */
             maxBonusPrestiges?: number;
+            nsfwPicturesAllowed?: boolean;
             /** Format: double */
             averageDuplicateReturn?: number;
         };
@@ -2299,6 +2342,9 @@ export interface components {
             username?: string;
             rarities?: components["schemas"]["CollectionRarityDto"][];
             items?: components["schemas"]["OwnedItemDto"][];
+        };
+        PictureSuggestionDto: {
+            imageUrl?: string;
         };
         LeaderboardEntryDto: {
             /** Format: int32 */
@@ -4223,6 +4269,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlayerCollectionDto"];
+                };
+            };
+        };
+    };
+    suggestPictures: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PictureSuggestionDto"][];
+                };
+            };
+        };
+    };
+    getSuggestedPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };

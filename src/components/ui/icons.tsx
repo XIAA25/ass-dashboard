@@ -29,6 +29,18 @@ export const CloseIcon = (props: IconProps) => (
   </Svg>
 )
 
+export const MinusIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M5 12h14" />
+  </Svg>
+)
+
+export const PlusIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M5 12h14M12 5v14" />
+  </Svg>
+)
+
 export const ArrowUpIcon = (props: IconProps) => (
   <Svg {...props}>
     <path d="M12 19V5M5 12l7-7 7 7" />

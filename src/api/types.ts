@@ -109,6 +109,9 @@ export type PulledItem = WithAuthor<Schemas['PulledItemDto']>
 
 export type ItemNameCheck = AllRequired<Schemas['ItemNameCheckDto']>
 
+/** A picture from the web for an item's name. */
+export type PictureSuggestion = AllRequired<Schemas['PictureSuggestionDto']>
+
 /** What an admin gave the player. `rarityName` is null unless it is about creations. */
 export type Gift = AllRequired<Omit<Schemas['GiftDto'], 'rarityName'>> & { rarityName: string | null }
 

@@ -292,6 +292,20 @@ other on a computer, below each other on a phone (image 230 px). The button "Add
 free name. One line under it: "It's yours, and others can pull it right away. You can't change it afterwards." "‹ Gacha"
 leads back; leaving keeps the creation. "An item with this name already exists." in `danger-ink` says nothing else about that item.
 
+**Pictures from the web** (`PictureSuggestions`): once a name is typed, a row of six small squares under it, 8 px apart, corners of
+8 px. "Pick a picture, or choose your own." above it, "Other pictures" at the right for the next six. Nothing is picked by itself;
+the picked one has a 2 px outline in `fg`, and is shown large where the picture goes. A picture that was picked or uploaded stays
+when the name changes. While searching: "Looking for pictures…" above six `surface-2` squares, and each picture appears when it is
+there. Without any: "No pictures found. Choose your own.", without a row. The admin's popup has the same under its name field; for
+an existing item only once its name is changed.
+
+**Moving and zooming a picture** (`PictureCrop`): a picture that was just chosen, from the web or the device, is dragged in its square
+until the right part shows. It stops at the picture's edges. Under it, 44 px high, a slider between a minus and a plus zooms up to
+3 times, as do two fingers, and the arrow keys move it. Then "Drag to move" at the left and "Change picture" at the right: the
+picture itself no longer opens the file picker. The small suggestions stay cropped around their middle, and another picture starts
+there too. In the admin's popup the picture is 230 px. The picture an item has already can't be moved, because only the square
+is kept.
+
 **Pulling** covers the screen: "3 of 10" and "Skip all" on top, the image, the label with "New!" or what the duplicate was
 sold for, the name at 30 px, its author, and "Next" at the bottom. Each pull comes out of
 a **capsule** like those of a gacha machine: the upper half clear, the lower in `primary`, with only a dark shape inside. It
@@ -427,7 +441,8 @@ every colour. With reduced motion, nothing moves: the glow and the rainbow stay,
 **Settings**: `TabLinks` Queue, Dinner, Prestige, Gacha, QR code, Backup, each with its own address. A tab is a column of
 `NumberField`s and one "Save". Warnings stay with their field: Prestige says how many repeatable achievements a run offers and warns when that is
 below the threshold; Gacha says what a pull pays back on average, without and with the highest prestige bonus, and warns
-when the higher reaches the price (it follows what is typed). Backup has no fields: what is in the file, a warning to keep it private, one button.
+when the higher reaches the price (it follows what is typed). Its last row is the `SwitchField` "Allow NSFW pictures", saved with the
+rest: the line under it says what the suggestions can hold now. Backup has no fields: what is in the file, a warning to keep it private, one button.
 
 **Branding**: the fields at the left, at the right a live preview of the board in both themes, which are the only framed
 boxes in the app. Below each other on a phone.

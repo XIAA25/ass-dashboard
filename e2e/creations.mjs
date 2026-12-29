@@ -7,7 +7,20 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import {
+  adminCredentials,
+  BASE,
+  check,
+  chosenPicture,
+  dragPicture,
+  fakePictureSearch,
+  finish,
+  logIn,
+  outDir,
+  RUN,
+  shownPart,
+  suggestedPictures,
+} from './lib.mjs'
 
 const OUT = outDir('creations')
 const browser = await chromium.launch()
@@ -103,7 +116,7 @@ try {
     mimeType: 'image/png',
     buffer: picture,
   })
-  await form.getByRole('img', { name: 'Your picture' }).waitFor()
+  await chosenPicture(form).waitFor()
   const add = form.getByRole('button', { name: 'Add it to the gacha' })
   check(
     'a name in use is told while typing, and cannot be saved',
@@ -120,18 +133,75 @@ try {
     await waiting.innerText(),
   )
 
-  // 4. Creating.
+  // 4. Creating, first with a picture from the web.
+  const searched = await fakePictureSearch(page, picture)
+  const suggestions = suggestedPictures(form)
   await create.click()
+  await form.getByLabel('Name').fill('Potato')
+  await form.getByText('Pick a picture, or choose your own.').waitFor()
+  await suggestions.nth(5).waitFor()
+  check('a name gets six pictures, and one that fails is replaced', (await suggestions.count()) === 6)
+  await form.getByLabel('Description').fill('Made by a player.')
+  check(
+    'none is picked by itself, and an item needs an image',
+    (await add.isDisabled()) && (await form.getByRole('button', { pressed: true }).count()) === 0,
+  )
+  await suggestions.nth(2).click()
+  const shownPicture = chosenPicture(form)
+  await shownPicture.waitFor()
+  check(
+    'the picked picture is shown as the item’s, and marked in the row',
+    (await suggestions.nth(2).getAttribute('aria-pressed')) === 'true' && (await add.isEnabled()),
+  )
+  await page.screenshot({ path: join(OUT, 'form-suggestions-light.png') })
+  // The picture is 300 x 200: half a square wider than it is high.
+  const near = (part, ...expected) => part.every((value, index) => Math.abs(value - expected[index]) < 0.02)
+  const start = await shownPart(form)
+  await dragPicture(page, form, 0.1, 0.4)
+  const moved = await shownPart(form)
+  await dragPicture(page, form, 0.6, 0)
+  await dragPicture(page, form, -0.1, 0)
+  const back = await shownPart(form)
+  check(
+    'the picture starts in its middle, and can be dragged up to its edges',
+    near(start, 0.25, 0, 1.5, 1) && near(moved, 0.15, 0, 1.5, 1) && near(back, 0.1, 0, 1.5, 1),
+    JSON.stringify([start, moved, back]),
+  )
+  await form.getByLabel('Zoom').fill('2')
+  const larger = await shownPart(form)
+  await shownPicture.press('ArrowUp')
+  const byKey = await shownPart(form)
+  check(
+    'it zooms around its middle, and the arrow keys move it',
+    near(larger, 0.7, 0.5, 3, 2) && near(byKey, 0.7, 0.47, 3, 2),
+    JSON.stringify([larger, byKey]),
+  )
+  await suggestions.nth(3).click()
+  await form.locator('input[type=range][value="1"]').waitFor()
+  await page.waitForFunction(
+    (picture) => picture.style.left === '-25%',
+    await shownPicture.locator('img').elementHandle(),
+  )
+  check('another picture starts in its middle again', near(await shownPart(form), 0.25, 0, 1.5, 1))
+  await form.getByRole('button', { name: 'Other pictures' }).click()
+  await form.getByRole('button', { name: 'Picture 1 of 1' }).waitFor()
+  check('“Other pictures” shows the next ones without a new search', searched.length === 1, searched.join())
   await form.getByLabel('Name').fill(mine)
   await form.getByText('This name is free.').waitFor()
-  await form.getByLabel('Description').fill('Made by a player.')
-  check('an item needs an image', await add.isDisabled())
+  await suggestions.nth(5).waitFor()
+  check(
+    'another name gets new pictures, and the picked one stays',
+    searched.join() === `Potato,${mine}` && (await shownPicture.isVisible()),
+    searched.join(),
+  )
   await form.locator('input[type=file]').setInputFiles({
     name: 'mine.png',
     mimeType: 'image/png',
     buffer: picture,
   })
-  await form.getByRole('img', { name: 'Your picture' }).waitFor()
+  await shownPicture.waitFor()
+  check('their own picture replaces it', (await form.getByRole('button', { pressed: true }).count()) === 0)
+  await suggestions.nth(0).click()
   check(
     'the item is shown as it will be: its name where it is typed, and its rarity',
     (await form.getByLabel('Name').inputValue()) === mine &&
@@ -187,14 +257,41 @@ try {
       data: { username: author, password: 'player-password' },
     }),
   )
+  await fakePictureSearch(phone, picture)
   await phone.goto(`${BASE}/gacha`)
   await phone.getByRole('link', { name: 'Make your own item' }).click()
-  await phone.getByRole('form', { name: 'Create an item' }).waitFor()
+  const phoneForm = phone.getByRole('form', { name: 'Create an item' })
+  await phoneForm.getByLabel('Name').fill('Potato')
+  await suggestedPictures(phoneForm).nth(5).waitFor()
+  await suggestedPictures(phoneForm).nth(0).click()
+  await chosenPicture(phoneForm).waitFor()
+  // Two fingers, moving from a quarter of the square apart to half of it.
+  await chosenPicture(phoneForm).scrollIntoViewIfNeeded()
+  const box = await chosenPicture(phoneForm).boundingBox()
+  const touch = await phone.context().newCDPSession(phone)
+  const fingers = (apart) =>
+    [-1, 1].map((way, id) => ({
+      id,
+      x: box.x + box.width / 2 + (way * apart * box.width) / 2,
+      y: box.y + box.height / 2,
+    }))
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(0.25) })
+  for (const apart of [0.3, 0.4, 0.5]) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(apart) })
+  }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  const pinched = Number(await phoneForm.getByLabel('Zoom').inputValue())
+  check('two fingers zoom', Math.abs(pinched - 2) < 0.1, String(pinched))
   check(
     'the form fits a phone',
     await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   )
   await phone.screenshot({ path: join(OUT, 'phone-form-dark.png') })
+  await phone.unroute('**/api/gacha/picture-suggestions?*')
+  await phone.route('**/api/gacha/picture-suggestions?*', (route) => route.fulfill({ json: [] }))
+  await phoneForm.getByLabel('Name').fill('Nothing like it')
+  await phoneForm.getByText('No pictures found. Choose your own.').waitFor()
+  check('a name without pictures says so', (await suggestedPictures(phoneForm).count()) === 0)
 } catch (error) {
   check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))
   let index = 0
