@@ -21,6 +21,8 @@ interface RequestOptions {
   json?: unknown
   /** A multipart body, for uploads. The browser sets the boundary, so no Content-Type is set here. */
   formData?: FormData
+  /** Ends the request early, when its answer is no longer needed. */
+  signal?: AbortSignal
 }
 
 async function send(path: string, options: RequestOptions): Promise<Response> {
@@ -38,6 +40,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
       headers,
       body,
       credentials: 'same-origin',
+      signal: options.signal,
     })
   } catch (cause) {
     // fetch only rejects when no response arrived at all; an HTTP error is a resolved promise.

@@ -15,6 +15,7 @@ import {
   RarityLabel,
   Spinner,
 } from '../components/ui'
+import { PictureSuggestions } from '../gacha/PictureSuggestions'
 import { useDebounced } from '../lib/useDebounced'
 import { useObjectUrl } from '../lib/useObjectUrl'
 
@@ -117,6 +118,9 @@ function CreateItemForm({ rarity, onSaved }: { rarity: RarityProgress; onSaved: 
               ? 'An item with this name already exists.'
               : 'This name is free.'}
         </p>
+        <div className="mt-2">
+          <PictureSuggestions name={checkedName} chosen={image} onChoose={setImage} />
+        </div>
         <div className="mt-5">
           <BareTextArea
             aria-label="Description"

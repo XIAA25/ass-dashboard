@@ -40,6 +40,8 @@ export function PictureField({
           // Closing the picker without choosing keeps the picture there was.
           const file = event.target.files?.[0]
           if (file) onChoose(file)
+          // Another picture can replace it (PictureSuggestions): choosing the same file again must count as a change.
+          event.target.value = ''
         }}
         className="sr-only"
       />

@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { apiJson, apiVoid } from './client'
+import { apiBlob, apiJson, apiVoid } from './client'
 import type {
   AdminItem,
   GachaSettings,
   Gift,
   ItemNameCheck,
   OwnedItem,
+  PictureSuggestion,
   PlayerCollection,
   PlayerGacha,
   PullOutcome,
@@ -24,6 +25,8 @@ export const gachaKeys = {
   player: (userId: number) => ['gacha', 'player', userId] as const,
   unseenGifts: ['gacha', 'unseen-gifts'] as const,
   nameCheck: (name: string) => ['gacha', 'name-check', name] as const,
+  pictureSuggestions: (name: string) => ['gacha', 'picture-suggestions', name] as const,
+  suggestedPicture: (address: string) => ['gacha', 'suggested-picture', address] as const,
 }
 
 /** The player's balance, the price, and per rarity what they have. Fetched on every visit: a cycle may just have paid. */
@@ -65,6 +68,36 @@ export function useItemNameCheck(name: string) {
     queryFn: () => apiJson<ItemNameCheck>(`/gacha/items/name-check?name=${encodeURIComponent(name)}`),
     enabled: name !== '',
     staleTime: 0,
+  })
+}
+
+/** Pictures from the web for an item with this name, the best match first. Not asked for an empty one. */
+export function usePictureSuggestions(name: string) {
+  return useQuery<PictureSuggestion[]>({
+    queryKey: gachaKeys.pictureSuggestions(name),
+    queryFn: ({ signal }) =>
+      apiJson<PictureSuggestion[]>(`/gacha/picture-suggestions?name=${encodeURIComponent(name)}`, { signal }),
+    enabled: name !== '',
+    // A second search would swap the pictures while the player is choosing.
+    staleTime: Infinity,
+  })
+}
+
+/**
+ * One of those, as a file that can be uploaded like the player's own. It fails when its site doesn't give it, which is
+ * normal. Loaded here and not by an `<img>`, so one that is no longer shown stops loading: a browser has only a few
+ * requests at a time.
+ *
+ * @param address the suggestion's `imageUrl`
+ */
+export function useSuggestedPicture(address: string) {
+  return useQuery<File>({
+    queryKey: gachaKeys.suggestedPicture(address),
+    queryFn: async ({ signal }) => {
+      const picture = await apiBlob(address.replace(/^\/api/, ''), { signal })
+      return new File([picture], 'picture', { type: picture.type })
+    },
+    staleTime: Infinity,
   })
 }
 

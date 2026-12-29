@@ -81,5 +81,32 @@ export async function logOut(page) {
   await page.waitForURL('**/login')
 }
 
+/**
+ * Answers the picture search in the browser itself, so a test never searches the web: eight suggestions, of which the
+ * second can't be downloaded. Returns the names that were searched.
+ */
+export async function fakePictureSearch(page, picture) {
+  const searched = []
+  await page.route('**/api/gacha/picture-suggestions?*', (route) => {
+    searched.push(new URL(route.request().url()).searchParams.get('name'))
+    const search = searched.length
+    return route.fulfill({
+      json: Array.from({ length: 8 }, (_, index) => ({
+        imageUrl: `/api/gacha/picture-suggestions/${search}-${index}/image`,
+      })),
+    })
+  })
+  await page.route('**/api/gacha/picture-suggestions/*/image', (route) =>
+    route.request().url().includes('-1/image')
+      ? route.fulfill({ status: 404, json: { status: 404 } })
+      : route.fulfill({ contentType: 'image/png', body: picture }),
+  )
+  return searched
+}
+
+/** The pictures of the row that can be picked. */
+export const suggestedPictures = (form) =>
+  form.getByRole('group', { name: 'Pictures from the web' }).locator('button:enabled')
+
 export const css = (locator, property) =>
   locator.evaluate((element, name) => getComputedStyle(element)[name], property)

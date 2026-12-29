@@ -7,7 +7,17 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, finish, logIn, outDir, RUN } from './lib.mjs'
+import {
+  adminCredentials,
+  BASE,
+  check,
+  fakePictureSearch,
+  finish,
+  logIn,
+  outDir,
+  RUN,
+  suggestedPictures,
+} from './lib.mjs'
 
 const OUT = outDir('creations')
 const browser = await chromium.launch()
@@ -120,18 +130,46 @@ try {
     await waiting.innerText(),
   )
 
-  // 4. Creating.
+  // 4. Creating, first with a picture from the web.
+  const searched = await fakePictureSearch(page, picture)
+  const suggestions = suggestedPictures(form)
   await create.click()
+  await form.getByLabel('Name').fill('Potato')
+  await form.getByText('Pick a picture, or choose your own.').waitFor()
+  await suggestions.nth(5).waitFor()
+  check('a name gets six pictures, and one that fails is replaced', (await suggestions.count()) === 6)
+  await form.getByLabel('Description').fill('Made by a player.')
+  check(
+    'none is picked by itself, and an item needs an image',
+    (await add.isDisabled()) && (await form.getByRole('button', { pressed: true }).count()) === 0,
+  )
+  await suggestions.nth(2).click()
+  const shownPicture = form.getByRole('img', { name: 'Your picture' })
+  await shownPicture.waitFor()
+  check(
+    'the picked picture is shown as the item’s, and marked in the row',
+    (await suggestions.nth(2).getAttribute('aria-pressed')) === 'true' && (await add.isEnabled()),
+  )
+  await page.screenshot({ path: join(OUT, 'form-suggestions-light.png') })
+  await form.getByRole('button', { name: 'Other pictures' }).click()
+  await form.getByRole('button', { name: 'Picture 1 of 1' }).waitFor()
+  check('“Other pictures” shows the next ones without a new search', searched.length === 1, searched.join())
   await form.getByLabel('Name').fill(mine)
   await form.getByText('This name is free.').waitFor()
-  await form.getByLabel('Description').fill('Made by a player.')
-  check('an item needs an image', await add.isDisabled())
+  await suggestions.nth(5).waitFor()
+  check(
+    'another name gets new pictures, and the picked one stays',
+    searched.join() === `Potato,${mine}` && (await shownPicture.isVisible()),
+    searched.join(),
+  )
   await form.locator('input[type=file]').setInputFiles({
     name: 'mine.png',
     mimeType: 'image/png',
     buffer: picture,
   })
-  await form.getByRole('img', { name: 'Your picture' }).waitFor()
+  await shownPicture.waitFor()
+  check('their own picture replaces it', (await form.getByRole('button', { pressed: true }).count()) === 0)
+  await suggestions.nth(0).click()
   check(
     'the item is shown as it will be: its name where it is typed, and its rarity',
     (await form.getByLabel('Name').inputValue()) === mine &&
@@ -187,14 +225,23 @@ try {
       data: { username: author, password: 'player-password' },
     }),
   )
+  await fakePictureSearch(phone, picture)
   await phone.goto(`${BASE}/gacha`)
   await phone.getByRole('link', { name: 'Make your own item' }).click()
-  await phone.getByRole('form', { name: 'Create an item' }).waitFor()
+  const phoneForm = phone.getByRole('form', { name: 'Create an item' })
+  await phoneForm.getByLabel('Name').fill('Potato')
+  await suggestedPictures(phoneForm).nth(5).waitFor()
+  await suggestedPictures(phoneForm).nth(0).click()
   check(
     'the form fits a phone',
     await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   )
   await phone.screenshot({ path: join(OUT, 'phone-form-dark.png') })
+  await phone.unroute('**/api/gacha/picture-suggestions?*')
+  await phone.route('**/api/gacha/picture-suggestions?*', (route) => route.fulfill({ json: [] }))
+  await phoneForm.getByLabel('Name').fill('Nothing like it')
+  await phoneForm.getByText('No pictures found. Choose your own.').waitFor()
+  check('a name without pictures says so', (await suggestedPictures(phoneForm).count()) === 0)
 } catch (error) {
   check('the E2E script ran to the end', false, error instanceof Error ? error.message : String(error))
   let index = 0

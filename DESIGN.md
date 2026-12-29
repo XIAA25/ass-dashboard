@@ -292,6 +292,13 @@ other on a computer, below each other on a phone (image 230 px). The button "Add
 free name. One line under it: "It's yours, and others can pull it right away. You can't change it afterwards." "‹ Gacha"
 leads back; leaving keeps the creation. "An item with this name already exists." in `danger-ink` says nothing else about that item.
 
+**Pictures from the web** (`PictureSuggestions`): once a name is typed, a row of six small squares under it, 8 px apart, corners of
+8 px. "Pick a picture, or choose your own." above it, "Other pictures" at the right for the next six. Nothing is picked by itself;
+the picked one has a 2 px outline in `fg`, and is shown large where the picture goes. A picture that was picked or uploaded stays
+when the name changes. While searching: "Looking for pictures…" above six `surface-2` squares, and each picture appears when it is
+there. Without any: "No pictures found. Choose your own.", without a row. The admin's popup has the same under its name field; for
+an existing item only once its name is changed.
+
 **Pulling** covers the screen: "3 of 10" and "Skip all" on top, the image, the label with "New!" or what the duplicate was
 sold for, the name at 30 px, its author, and "Next" at the bottom. Each pull comes out of
 a **capsule** like those of a gacha machine: the upper half clear, the lower in `primary`, with only a dark shape inside. It

@@ -13,6 +13,8 @@ import {
   TextArea,
   TextField,
 } from '../components/ui'
+import { PictureSuggestions } from '../gacha/PictureSuggestions'
+import { useDebounced } from '../lib/useDebounced'
 import { useObjectUrl } from '../lib/useObjectUrl'
 
 /** Adds an item, or edits or deletes one (DESIGN.md, Lists to manage). */
@@ -38,6 +40,10 @@ export function EditItemPopup({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const chosenImageUrl = useObjectUrl(image)
+
+  const settledName = useDebounced(name.trim())
+  // An item that keeps its name has its picture already.
+  const searchedName = settledName === item?.name ? '' : settledName
 
   const rarity = rarities.find((candidate) => candidate.id === chosenRarityId) ?? rarities[0]
   const imageUrl = chosenImageUrl ?? item?.imageUrl
@@ -91,17 +97,20 @@ export function EditItemPopup({
         <div className="w-44">
           <PictureField rarity={rarity} src={imageUrl ?? null} onChoose={setImage} />
         </div>
-        <TextField
-          id="item-name"
-          label="Name"
-          hint="Every item needs its own name, in any rarity."
-          value={name}
-          maxLength={60}
-          required
-          autoComplete="off"
-          data-autofocus
-          onChange={(event) => setName(event.target.value)}
-        />
+        <div>
+          <TextField
+            id="item-name"
+            label="Name"
+            hint="Every item needs its own name, in any rarity."
+            value={name}
+            maxLength={60}
+            required
+            autoComplete="off"
+            data-autofocus
+            onChange={(event) => setName(event.target.value)}
+          />
+          <PictureSuggestions name={searchedName} chosen={image} onChoose={setImage} />
+        </div>
         <TextArea
           id="item-description"
           label="Description"

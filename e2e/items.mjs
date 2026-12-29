@@ -7,7 +7,19 @@
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
-import { adminCredentials, BASE, check, css, finish, logIn, openAdminPage, outDir, RUN } from './lib.mjs'
+import {
+  adminCredentials,
+  BASE,
+  check,
+  css,
+  fakePictureSearch,
+  finish,
+  logIn,
+  openAdminPage,
+  outDir,
+  RUN,
+  suggestedPictures,
+} from './lib.mjs'
 
 const OUT = outDir('items')
 const browser = await chromium.launch()
@@ -51,13 +63,18 @@ try {
   )
 
   // 2. Adding an item.
+  await fakePictureSearch(page, picture)
   await page.getByRole('button', { name: 'Add an item' }).click()
   const form = page.getByRole('dialog', { name: 'Add an item' })
   await form.getByLabel('Name').fill(kirby)
   await form.getByLabel('Description').fill('Eats everything.')
   await form.getByLabel('Rarity').selectOption(String(second.id))
   const add = form.getByRole('button', { name: 'Add the item' })
+  await suggestedPictures(form).nth(5).waitFor()
   check('an item needs an image', await add.isDisabled())
+  await suggestedPictures(form).nth(0).click()
+  await form.getByRole('img', { name: 'Your picture' }).waitFor()
+  check('a picture from the web will do', await add.isEnabled())
   await form.locator('input[type=file]').setInputFiles({
     name: 'kirby.png',
     mimeType: 'image/png',
@@ -147,9 +164,20 @@ try {
   // 6. On a phone in the dark, without motion: moving the item, and removing the rarity.
   await ok(await phoneContext.request.post(`${BASE}/api/authentication/login`, { data: admin }))
   const phone = await phoneContext.newPage()
+  const searchedWhileEditing = await fakePictureSearch(phone, picture)
   await phone.goto(`${BASE}/admin/items/${second.id}`)
   await phone.getByRole('button', { name: kirby }).click()
   const edit = phone.getByRole('dialog', { name: kirby })
+  // Its own name is typed again: by then a search for it would have started.
+  await edit.getByLabel('Name').fill('Potato')
+  await suggestedPictures(edit).nth(5).waitFor()
+  await edit.getByLabel('Name').fill(kirby)
+  await suggestedPictures(edit).nth(0).waitFor({ state: 'hidden' })
+  check(
+    'editing suggests pictures only once the name is changed',
+    searchedWhileEditing.join() === 'Potato',
+    searchedWhileEditing.join(),
+  )
   await edit.getByLabel('Rarity').selectOption(String(changed[0].id))
   // A large WebP, which the server stores smaller and as another type.
   const webp = await page.evaluate(() => {
