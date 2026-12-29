@@ -108,5 +108,28 @@ export async function fakePictureSearch(page, picture) {
 export const suggestedPictures = (form) =>
   form.getByRole('group', { name: 'Pictures from the web' }).locator('button:enabled')
 
+/** The chosen picture, which can be dragged. */
+export const chosenPicture = (form) => form.getByRole('button', { name: /^Your picture/ })
+
+/** Which part of the chosen picture shows, in squares: how far its left and top are cut off, and its size. */
+export const shownPart = (form) =>
+  chosenPicture(form)
+    .locator('img')
+    .evaluate(({ style }) =>
+      ['left', 'top', 'width', 'height'].map((side) => Math.abs(Number.parseFloat(style[side]) / 100)),
+    )
+
+/** Drags the chosen picture with the mouse, by parts of the square's side. */
+export async function dragPicture(page, form, right, down) {
+  await chosenPicture(form).scrollIntoViewIfNeeded()
+  const box = await chosenPicture(form).boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + right * box.width, y + down * box.height, { steps: 5 })
+  await page.mouse.up()
+}
+
 export const css = (locator, property) =>
   locator.evaluate((element, name) => getComputedStyle(element)[name], property)

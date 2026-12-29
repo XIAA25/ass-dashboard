@@ -299,6 +299,13 @@ when the name changes. While searching: "Looking for pictures…" above six `sur
 there. Without any: "No pictures found. Choose your own.", without a row. The admin's popup has the same under its name field; for
 an existing item only once its name is changed.
 
+**Moving and zooming a picture** (`PictureCrop`): a picture that was just chosen, from the web or the device, is dragged in its square
+until the right part shows. It stops at the picture's edges. Under it, 44 px high, a slider between a minus and a plus zooms up to
+3 times, as do two fingers, and the arrow keys move it. Then "Drag to move" at the left and "Change picture" at the right: the
+picture itself no longer opens the file picker. The small suggestions stay cropped around their middle, and another picture starts
+there too. In the admin's popup the picture is 230 px. The picture an item has already can't be moved, because only the square
+is kept.
+
 **Pulling** covers the screen: "3 of 10" and "Skip all" on top, the image, the label with "New!" or what the duplicate was
 sold for, the name at 30 px, its author, and "Next" at the bottom. Each pull comes out of
 a **capsule** like those of a gacha machine: the upper half clear, the lower in `primary`, with only a dark shape inside. It

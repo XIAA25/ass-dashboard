@@ -14,8 +14,9 @@ import {
   TextField,
 } from '../components/ui'
 import { PictureSuggestions } from '../gacha/PictureSuggestions'
+import { cutOut } from '../lib/crop'
+import { useChosenPicture } from '../lib/useChosenPicture'
 import { useDebounced } from '../lib/useDebounced'
-import { useObjectUrl } from '../lib/useObjectUrl'
 
 /** Adds an item, or edits or deletes one (DESIGN.md, Lists to manage). */
 export function EditItemPopup({
@@ -35,19 +36,17 @@ export function EditItemPopup({
   const [name, setName] = useState(item?.name ?? '')
   const [description, setDescription] = useState(item?.description ?? '')
   const [chosenRarityId, setChosenRarityId] = useState(item?.rarityId ?? rarityId)
-  const [image, setImage] = useState<File | null>(null)
+  const { chosen, choose, adjust } = useChosenPicture()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const chosenImageUrl = useObjectUrl(image)
 
   const settledName = useDebounced(name.trim())
   // An item that keeps its name has its picture already.
   const searchedName = settledName === item?.name ? '' : settledName
 
   const rarity = rarities.find((candidate) => candidate.id === chosenRarityId) ?? rarities[0]
-  const imageUrl = chosenImageUrl ?? item?.imageUrl
-  const complete = name.trim() !== '' && description.trim() !== '' && imageUrl !== undefined
+  const complete = name.trim() !== '' && description.trim() !== '' && (chosen !== null || item !== null)
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true)
@@ -68,7 +67,10 @@ export function EditItemPopup({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    void run(() => saveItem(item?.id ?? null, { name, description, rarityId: chosenRarityId, image }))
+    void run(async () => {
+      const image = chosen && (await cutOut(chosen.file, chosen.crop))
+      await saveItem(item?.id ?? null, { name, description, rarityId: chosenRarityId, image })
+    })
   }
 
   if (item && confirming) {
@@ -94,8 +96,14 @@ export function EditItemPopup({
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-[22px]">
-        <div className="w-44">
-          <PictureField rarity={rarity} src={imageUrl ?? null} onChoose={setImage} />
+        <div className="w-[230px] max-w-full">
+          <PictureField
+            rarity={rarity}
+            chosen={chosen}
+            currentUrl={item?.imageUrl}
+            onChoose={choose}
+            onAdjust={adjust}
+          />
         </div>
         <div>
           <TextField
@@ -109,7 +117,7 @@ export function EditItemPopup({
             data-autofocus
             onChange={(event) => setName(event.target.value)}
           />
-          <PictureSuggestions name={searchedName} chosen={image} onChoose={setImage} />
+          <PictureSuggestions name={searchedName} chosen={chosen?.file ?? null} onChoose={choose} />
         </div>
         <TextArea
           id="item-description"

@@ -1208,7 +1208,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * One suggested picture, with sides of at most 800 pixels
+         * One suggested picture, with sides of at most 1600 pixels
          * @description 404 when its site doesn't give it. To use it, upload it like any other image.
          */
         get: operations["getSuggestedPicture"];

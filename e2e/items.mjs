@@ -12,6 +12,8 @@ import {
   BASE,
   check,
   css,
+  chosenPicture,
+  dragPicture,
   fakePictureSearch,
   finish,
   logIn,
@@ -73,14 +75,14 @@ try {
   await suggestedPictures(form).nth(5).waitFor()
   check('an item needs an image', await add.isDisabled())
   await suggestedPictures(form).nth(0).click()
-  await form.getByRole('img', { name: 'Your picture' }).waitFor()
+  await chosenPicture(form).waitFor()
   check('a picture from the web will do', await add.isEnabled())
   await form.locator('input[type=file]').setInputFiles({
     name: 'kirby.png',
     mimeType: 'image/png',
     buffer: picture,
   })
-  await form.getByRole('img', { name: 'Your picture' }).waitFor()
+  await chosenPicture(form).waitFor()
   await page.screenshot({ path: join(OUT, 'item-form-light.png') })
   await add.click()
   await form.waitFor({ state: 'hidden' })
@@ -97,9 +99,10 @@ try {
   const tile = page.getByRole('list', { name: 'Items' }).getByRole('button', { name: kirby })
   await tile.waitFor()
   await tile.scrollIntoViewIfNeeded()
+  // Its square of 200 x 200, cut out of 300 x 200.
   await page.waitForFunction((name) => {
     const image = [...document.querySelectorAll('li button')].find((b) => b.innerText.includes(name))
-    return image?.querySelector('img')?.naturalWidth === 300
+    return image?.querySelector('img')?.naturalWidth === 200
   }, kirby)
   check('its page shows the item with its image', true)
   await page.screenshot({ path: join(OUT, 'rarity-items-light.png') })
@@ -187,6 +190,8 @@ try {
     const drawing = canvas.getContext('2d')
     drawing.fillStyle = 'teal'
     drawing.fillRect(0, 0, 2000, 1000)
+    drawing.fillStyle = 'crimson'
+    drawing.fillRect(0, 0, 1000, 1000)
     return canvas.toDataURL('image/webp').split(',')[1]
   })
   await edit.locator('input[type=file]').setInputFiles({
@@ -194,6 +199,10 @@ try {
     mimeType: 'image/webp',
     buffer: Buffer.from(webp, 'base64'),
   })
+  // Half teal, half crimson: the crimson part is dragged into the square.
+  await chosenPicture(edit).locator('img:not(.invisible)').waitFor()
+  await dragPicture(phone, edit, 0.45, 0)
+  await dragPicture(phone, edit, 0.45, 0)
   await phone.screenshot({ path: join(OUT, 'phone-item-dark.png') })
   await edit.getByRole('button', { name: 'Save' }).click()
   await edit.waitFor({ state: 'hidden' })
@@ -207,11 +216,17 @@ try {
     const image = new Image()
     image.src = address
     await image.decode()
-    return `${image.naturalWidth} x ${image.naturalHeight}`
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const drawing = canvas.getContext('2d')
+    drawing.drawImage(image, 0, 0)
+    const reds = [5, canvas.width - 5].map((x) => drawing.getImageData(x, 400, 1, 1).data[0] > 200)
+    return `${canvas.width} x ${canvas.height}, red: ${reds}`
   }, moved.imageUrl)
   check(
-    'a large WebP is stored at 800 pixels, as a JPEG or PNG',
-    size === '800 x 400' && /image\/(png|jpeg)/.test(stored.headers()['content-type']),
+    'only the square it was dragged to is stored, at 800 pixels, as a JPEG or PNG',
+    size === '800 x 800, red: true,true' && /image\/(png|jpeg)/.test(stored.headers()['content-type']),
     `${size} ${stored.headers()['content-type']}`,
   )
   await phone.goto(`${BASE}/admin/items/rarities`)
