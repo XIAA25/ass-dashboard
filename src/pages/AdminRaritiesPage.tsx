@@ -5,10 +5,17 @@ import { gachaKeys, updateRarities, useRarities } from '../api/gacha'
 import type { Rarity } from '../api/types'
 import { Button, ErrorMessage, Page, PercentField, RarityLabel, ReorderList, Spinner } from '../components/ui'
 import { ALWAYS, parsePercent, percentText } from '../gacha/chances'
+import { idealNumbers } from '../gacha/completion'
+import { IdealNumbersSections } from './IdealNumbersSections'
 import { RarityPopup, type RarityDraft } from './RarityPopup'
 
 const MAX_RARITIES = 20
 const WHOLE_NUMBER = /^\d+$/
+
+// The columns of the list. A number too long for its column grows to the left, over the space beside the label.
+const NUMBERS = 'flex shrink-0 items-center gap-2.5 sm:gap-6'
+const ITEMS = 'flex w-7 justify-end whitespace-pre tabular-nums sm:w-10'
+const IDEAL = 'flex w-9 justify-end whitespace-pre tabular-nums sm:w-10'
 
 const BACK = { to: '/admin/items', label: 'Items' }
 
@@ -35,11 +42,20 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [savedMessage, setSavedMessage] = useState(false)
+  const [planned, setPlanned] = useState('')
 
   const edited = drafts.find((draft) => draft.key === editingKey)
   const chances = drafts.map((draft) => parsePercent(draft.pullChance))
   const total = chances.reduce<number>((sum, chance) => sum + (chance ?? 0), 0)
   const incomplete = drafts.find((draft) => !isComplete(draft))
+  // They follow what is typed, before it is saved.
+  const odds = drafts.map((draft, index) => ({
+    name: nameOf(draft),
+    items: draft.items,
+    pullChance: chances[index],
+    maxCreationChance: parsePercent(draft.maxCreationChance),
+  }))
+  const ideal = idealNumbers(odds, plannedNumber(planned))
 
   function replace(next: RarityDraft[]) {
     setDrafts(next)
@@ -113,6 +129,12 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
       }
     >
       <div>
+        {/* Each number says what it is to a screen reader. As wide as the columns of the rows, and their grip. */}
+        <div aria-hidden="true" className={`${NUMBERS} justify-end pr-10 pb-1 text-[13px] text-fg-subtle`}>
+          <span className={ITEMS}>Items</span>
+          <span className={IDEAL}>Ideal</span>
+          <span className="w-21 text-right">Pull chance</span>
+        </div>
         <ReorderList
           label="Rarities"
           lines
@@ -128,12 +150,22 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
               >
                 <RarityLabel rarity={{ ...draft, name }} />
               </button>
-              <PercentField
-                label={`Pull chance of ${name}`}
-                aria-invalid={chances[index] === null}
-                value={draft.pullChance}
-                onChange={(event) => change(draft.key, { pullChance: event.target.value })}
-              />
+              <div className={NUMBERS}>
+                <span className={ITEMS}>
+                  {draft.items.toLocaleString()}
+                  <span className="sr-only">{draft.items === 1 ? ' item' : ' items'}</span>
+                </span>
+                <span className={`${IDEAL} text-fg-subtle`}>
+                  <span className="sr-only">ideally </span>
+                  {ideal.items[index]?.toLocaleString() ?? '–'}
+                </span>
+                <PercentField
+                  label={`Pull chance of ${name}`}
+                  aria-invalid={chances[index] === null}
+                  value={draft.pullChance}
+                  onChange={(event) => change(draft.key, { pullChance: event.target.value })}
+                />
+              </div>
             </>
           )}
         </ReorderList>
@@ -162,6 +194,7 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
           <p className="text-[13px] text-fg-subtle">From the most common to the rarest.</p>
         </div>
       </div>
+      <IdealNumbersSections rarities={odds} ideal={ideal} planned={planned} onPlan={setPlanned} />
       {edited && (
         <RarityPopup
           rarity={edited}
@@ -180,6 +213,11 @@ function RaritiesForm({ saved }: { saved: Rarity[] }) {
 
 function nameOf(draft: RarityDraft): string {
   return draft.name.trim() || 'New rarity'
+}
+
+/** Null when nothing is planned, or while it is not a number from 1 to 999. */
+function plannedNumber(text: string): number | null {
+  return /^[1-9]\d{0,2}$/.test(text) ? Number(text) : null
 }
 
 function toDraft(rarity: Rarity): RarityDraft {

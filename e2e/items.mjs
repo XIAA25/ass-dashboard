@@ -3,7 +3,8 @@
 //   BASE_URL=http://localhost:8081 npm run e2e:items
 //
 // Adding, moving and deleting items with a real image, names that exist, and changing the rarities: chances that must
-// add up, colours and effects, and a rarity that can only go once it is empty. Puts the rarities back.
+// add up, colours and effects, the ideal number of items, and a rarity that can only go once it is empty. Puts the
+// rarities back.
 
 import { chromium } from 'playwright'
 import { join } from 'node:path'
@@ -142,6 +143,34 @@ try {
   await page.screenshot({ path: join(OUT, 'rarity-sheet-light.png') })
   await sheet.getByRole('button', { name: 'Done' }).click()
 
+  // The ideal numbers follow what is typed. The sums themselves are tested by `npm test`.
+  const rows = page.getByRole('list', { name: 'Rarities' }).getByRole('listitem')
+  const idealOf = async (name) =>
+    (await rows.filter({ hasText: name }).first().innerText()).match(/ideally\s+(\S+)/)?.[1]
+  check(
+    'a rarity that is never pulled has no ideal number',
+    (await idealOf(tier)) === '–',
+    await idealOf(tier),
+  )
+  const planned = page.getByLabel(/^Planned items in /)
+  const rarest = (await page.getByText(/^Planned items in /).innerText()).replace('Planned items in ', '')
+  await planned.fill('2')
+  await page.getByText(`as ${rarest} with 2 items: about`).waitFor()
+  const idealWithTwo = await idealOf(first.name)
+  await planned.fill('4')
+  await page.getByText(`as ${rarest} with 4 items: about`).waitFor()
+  const idealWithFour = await idealOf(first.name)
+  const digits = (text) => Number(text.replace(/\D/g, ''))
+  check(
+    'planning more of the rarest rarity asks for more of the others',
+    (await idealOf(rarest)) === '4' && digits(idealWithFour) > digits(idealWithTwo),
+    `${idealWithTwo}, then ${idealWithFour}`,
+  )
+  const totals = await page.getByRole('region', { name: 'Pulls to get every item' }).innerText()
+  check('it says how many pulls everything takes', (totals.match(/about \d/g) ?? []).length === 2, totals)
+  await page.screenshot({ path: join(OUT, 'rarities-planned-light.png'), fullPage: true })
+  await planned.fill('')
+
   const save = page.getByRole('button', { name: 'Save', exact: true })
   await page.getByLabel(`Pull chance of ${tier}`).fill('0,5')
   await page.getByText('Adds up to 100.5%. Take away 0.5% to reach 100%.').waitFor()
@@ -237,7 +266,7 @@ try {
     'the page fits a phone',
     await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   )
-  await phone.screenshot({ path: join(OUT, 'phone-rarities-dark.png') })
+  await phone.screenshot({ path: join(OUT, 'phone-rarities-dark.png'), fullPage: true })
   await phoneLabel.click()
   const rarity = phone.getByRole('dialog', { name: 'Edit the rarity' })
   check(
