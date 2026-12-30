@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.mjs\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "api:types": "openapi-typescript http://localhost:8080/api-docs -o src/api/schema.d.ts",

@@ -425,7 +425,10 @@ the list. Adding and editing open a popup; it holds "Delete" where that is possi
   opening a rarity shows its items, as a grid like My items. "Change the rarities" is quiet text under the list.
 - **Rarities**: saved as a whole. A row per rarity: its label (opens the rest: name, colour, effect, maximum creation chance, what a duplicate pays,
   a preview in both themes), its pull chance as a field, a grip to move it (as in "Your order"). "Adds up to 100%" beside
-  the button, which waits for that. "Remove this rarity" is disabled while it has items, and says how many; a line in `danger-ink` says how many waiting creations would be lost.
+  the button, which waits for that. Before the chance, two numbers without a line under them: the items it has and, quieter, its
+  **ideal** number; the names of the columns stand once above the list. Below it, two sections: "Ideal numbers" says what they are
+  based on and has a `NumberField` to try out another number (not saved), "Pulls to get every item" has the total now and with the
+  ideal numbers. All of it follows what is typed. "Remove this rarity" is disabled while it has items, and says how many; a line in `danger-ink` says how many waiting creations would be lost.
 - **Players**: a search field, a row per account, "Banned" as a second section when someone is. A player's popup is a choice: give coins,
   free pulls or creations (not with their meta-game off), a password reset code, and "Ban this player" in `danger-ink`. A
   banned one only has "Unban". For an admin, one line says their password is the one in the `.env` file.
